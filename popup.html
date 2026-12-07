@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <style>
-    :root {
+    /* ===== 4 套主题 CSS 变量（与 reader.js THEMES 一致） ===== */
+    body[data-theme="obsidian"] {
       --bg: #121214;
       --surface: #1c1c1f;
       --border: #2a2a2e;
@@ -11,7 +12,59 @@
       --muted: #a1a1aa;
       --accent: #e11d48;
       --accent-hover: #be123c;
+      --seg-active-bg: #2e2e34;
+      --seg-active-text: #fff;
+      --hover-bg: #27272c;
+      --badge-bg: rgba(225, 29, 72, 0.15);
+      --badge-text: #fb7185;
+      --item-title: #e4e4e7;
     }
+    body[data-theme="sepia"] {
+      --bg: #efe6d0;
+      --surface: #f7f1e3;
+      --border: #d5c8aa;
+      --text: #3b3224;
+      --muted: #786a54;
+      --accent: #b45309;
+      --accent-hover: #924006;
+      --seg-active-bg: #e6d8bc;
+      --seg-active-text: #3b3224;
+      --hover-bg: #e8ddc6;
+      --badge-bg: rgba(180, 83, 9, 0.12);
+      --badge-text: #924006;
+      --item-title: #3b3224;
+    }
+    body[data-theme="paper"] {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --border: #e2e4e9;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --seg-active-bg: #e2e4e9;
+      --seg-active-text: #1f2328;
+      --hover-bg: #eaecf0;
+      --badge-bg: rgba(37, 99, 235, 0.1);
+      --badge-text: #1d4ed8;
+      --item-title: #1f2328;
+    }
+    body[data-theme="forest"] {
+      --bg: #0f1a16;
+      --surface: #162620;
+      --border: #243b32;
+      --text: #dcebe4;
+      --muted: #8ca89c;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --seg-active-bg: #1c3029;
+      --seg-active-text: #dcebe4;
+      --hover-bg: #1c3029;
+      --badge-bg: rgba(16, 185, 129, 0.12);
+      --badge-text: #34d399;
+      --item-title: #dcebe4;
+    }
+
     * { box-sizing: border-box; }
     body {
       width: 340px;
@@ -20,6 +73,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
+      transition: background 0.2s, color 0.2s;
     }
     .header {
       display: flex;
@@ -28,12 +82,27 @@
       margin-bottom: 14px;
     }
     .header h3 { margin: 0; font-size: 15px; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .badge {
       font-size: 11px;
-      background: rgba(225, 29, 72, 0.15);
-      color: #fb7185;
+      background: var(--badge-bg);
+      color: var(--badge-text);
       padding: 2px 6px;
       border-radius: 4px;
+    }
+    .lang-select {
+      font-size: 11px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
     }
     .btn-primary {
       width: 100%;
@@ -83,8 +152,8 @@
       transition: all 0.15s;
     }
     .seg-btn.active {
-      background: #2e2e34;
-      color: #fff;
+      background: var(--seg-active-bg);
+      color: var(--seg-active-text);
       font-weight: 600;
     }
 
@@ -124,13 +193,13 @@
       cursor: pointer;
       border-left: 3px solid var(--accent);
     }
-    .history-item:hover { background: #27272c; }
+    .history-item:hover { background: var(--hover-bg); }
     .item-title {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       margin-bottom: 4px;
-      color: #e4e4e7;
+      color: var(--item-title);
     }
     .item-meta {
       display: flex;
@@ -140,16 +209,24 @@
     }
   </style>
 </head>
-<body>
+<body data-theme="obsidian">
   <div class="header">
     <h3>ChunkReader</h3>
-    <span class="badge">v1.0.0</span>
+    <div class="header-right">
+      <select id="langSelect" class="lang-select">
+        <option value="auto">Auto</option>
+        <option value="zh_CN">中文</option>
+        <option value="en">EN</option>
+        <option value="fr">FR</option>
+      </select>
+      <span class="badge">v1.2.0</span>
+    </div>
   </div>
 
   <button id="startBtn" class="btn-primary">开始 / 切换阅读模式</button>
 
   <div class="section">
-    <div class="label-row"><span>默认交互模式</span></div>
+    <div class="label-row"><span id="modeLabelText">默认交互模式</span></div>
     <div class="seg-group" id="modeGroup">
       <button class="seg-btn" data-val="card">沉浸卡片模式</button>
       <button class="seg-btn" data-val="focus">原位网页聚焦</button>
@@ -158,7 +235,7 @@
 
   <div class="section">
     <div class="label-row">
-      <span>单块目标字数</span>
+      <span id="chunkSizeText">单块目标字数</span>
       <span class="val-tag" id="chunkSizeLabel">500 字</span>
     </div>
     <input type="range" id="chunkSizeRange" min="150" max="1500" step="50" value="500" />
@@ -166,14 +243,14 @@
 
   <div class="section">
     <div class="label-row">
-      <span>沉浸正文字号</span>
+      <span id="fontSizeText">沉浸正文字号</span>
       <span class="val-tag" id="fontSizeLabel">18 px</span>
     </div>
     <input type="range" id="fontSizeRange" min="14" max="24" step="1" value="18" />
   </div>
 
   <div class="section">
-    <div class="label-row"><span>阅读配色主题</span></div>
+    <div class="label-row"><span id="themeText">阅读配色主题</span></div>
     <div class="theme-grid" id="themeGroup">
       <div class="theme-chip" data-val="obsidian" style="background:#141416;color:#e4e4e7;">暗夜黑</div>
       <div class="theme-chip" data-val="sepia" style="background:#f4ecd8;color:#3d3527;">暖纸黄</div>
@@ -183,7 +260,7 @@
   </div>
 
   <div class="section">
-    <div class="label-row"><span>最近阅读进度</span></div>
+    <div class="label-row"><span id="historyText">最近阅读进度</span></div>
     <div id="historyList" class="history-list"></div>
   </div>
 
