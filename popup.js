@@ -1,10 +1,14 @@
 const DEFAULT_SETTINGS = {
   mode: 'card',
   cardLayout: 'paged',
+  pageAnim: 'book',
   chunkSize: 500,
   fontSize: 18,
   theme: 'obsidian',
-  fontFamily: 'sans'
+  fontFamily: 'sans',
+  ttsRate: 1.0,
+  ttsVoiceURI: '',
+  ttsAutoNext: true
 };
 
 async function getSettings() {
@@ -32,7 +36,6 @@ async function initUI() {
     });
   });
 
-  // 字数滑块
   const rangeEl = document.getElementById('chunkSizeRange');
   const labelEl = document.getElementById('chunkSizeLabel');
   rangeEl.value = settings.chunkSize;
@@ -44,7 +47,6 @@ async function initUI() {
     await saveSettings({ chunkSize: Number(rangeEl.value) });
   });
 
-  // 字号滑块
   const fontRangeEl = document.getElementById('fontSizeRange');
   const fontLabelEl = document.getElementById('fontSizeLabel');
   fontRangeEl.value = settings.fontSize;
@@ -56,7 +58,6 @@ async function initUI() {
     await saveSettings({ fontSize: Number(fontRangeEl.value) });
   });
 
-  // 主题选择
   const themeChips = document.querySelectorAll('#themeGroup .theme-chip');
   themeChips.forEach(chip => {
     chip.classList.toggle('active', chip.dataset.val === settings.theme);
@@ -70,9 +71,10 @@ async function initUI() {
   document.getElementById('startBtn').addEventListener('click', async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
+    // 先注入开源 StPageFlip 库，再注入主阅读器脚本
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      files: ['reader.js']
+      files: ['page-flip.browser.js', 'reader.js']
     });
     window.close();
   });
