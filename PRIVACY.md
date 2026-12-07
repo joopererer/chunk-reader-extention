@@ -12,4 +12,4 @@ ChunkReader is designed with a strict local-first architecture. We do not collec
 - ChunkReader uses no analytics, no tracking scripts, no external servers, and no remote code.
 
 ## Contact
-If you have any questions about this privacy policy, please open an issue on our GitHub repository: `[https://github.com/joopererer/ChunkReader/issues](https://github.com/joopererer/chunk-reader-extention/issues)`
+If you have any questions about this privacy policy, please open an issue on our GitHub repository: [https://github.com/joopererer/ChunkReader/issues](https://github.com/joopererer/chunk-reader-extention/issues)
