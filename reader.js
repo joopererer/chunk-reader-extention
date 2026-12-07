@@ -15,7 +15,7 @@
       focusTint: 'rgba(225, 29, 72, 0.07)', speakTint: 'rgba(225, 29, 72, 0.22)'
     },
     sepia: {
-      bg: '#efe6d0', surface: '#f8f2e4', topbar: '#e6dcc3', border: '#d5c8aa',
+      bg: '#efe6d0', surface: '#f7f1e3', topbar: '#e6dcc3', border: '#d5c8aa',
       text: '#3b3224', muted: '#786a54', accent: '#b45309', accentText: '#ffffff', quoteBg: '#ede3cc',
       focusTint: 'rgba(180, 83, 9, 0.08)', speakTint: 'rgba(180, 83, 9, 0.20)'
     },
@@ -231,8 +231,7 @@
 
   let settings = {
     mode: 'card',
-    cardLayout: 'paged',
-    pageAnim: 'book', // 'book' (StPageFlip 仿真书籍) | 'fade' (渐入渐出)
+    cardLayout: 'paged', // 'paged' (渐入渐出卡片) | 'scroll' (上下流式)
     chunkSize: 500,
     fontSize: 18,
     theme: 'obsidian',
@@ -245,11 +244,8 @@
   let chunks = [];
   let currentIndex = 0;
   let savedNotes = [];
-  let isTransitioning = false;
-  let pageFlipInstance = null;
-  let ignoreFlipEvent = false;
+  let fadeTimer = null;
 
-  // 保存当前正在播放的 utterance 引用防止被垃圾回收中断
   window.__crActiveUtterance = null;
 
   const ttsState = {
@@ -495,7 +491,6 @@
         font-weight: 600;
       }
 
-      /* 设置浮层 */
       .settings-popover {
         position: fixed;
         top: 64px;
@@ -562,7 +557,7 @@
       }
       .voice-select:focus { border-color: var(--accent); }
 
-      /* ==================== 翻页舞台 (支持 StPageFlip 真实卷曲与 Fade 渐隐) ==================== */
+      /* ==================== 居中卡片阅读舞台 ==================== */
       .stage-paged {
         flex: 1;
         margin-top: 56px;
@@ -570,107 +565,30 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 20px;
+        padding: 24px;
         overflow: hidden;
       }
       .stage-paged.hidden { display: none; }
 
-      /* StPageFlip 书籍容器 */
-      .flipbook-stage {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .flipbook-stage.hidden { display: none; }
-
-      .stf__parent {
-        position: relative;
-        display: block;
-        margin: 0 auto;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-        border-radius: 12px;
-        user-select: none;
-      }
-      .stf__wrapper {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        box-sizing: border-box;
-      }
-      .stf__block {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        box-sizing: border-box;
-        perspective: 2000px;
-      }
-      .stf__item {
-        display: none;
-        position: absolute;
-        transform-style: preserve-3d;
-        box-sizing: border-box;
-      }
-      .stf__outerShadow, .stf__innerShadow, .stf__hardShadow, .stf__hardInnerShadow {
-        position: absolute;
-        left: 0;
-        top: 0;
-        pointer-events: none;
-      }
-      .book-page {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        color: var(--text);
-        font-family: var(--font-family);
-        font-size: var(--font-size);
-        line-height: 1.85;
-        padding: 34px 40px;
-        overflow-y: auto;
-        box-sizing: border-box;
-        width: 100%;
-        height: 100%;
-        box-shadow: inset 12px 0 24px -12px rgba(0, 0, 0, 0.16);
-      }
-      .book-page-footer {
-        margin-top: 24px;
-        padding-top: 10px;
-        border-top: 1px dashed var(--border);
-        font-size: 11px;
-        color: var(--muted);
-        display: flex;
-        justify-content: space-between;
-      }
-
-      /* 渐入渐出单卡片容器 */
-      .fade-card-wrap {
-        width: 100%;
-        max-width: 720px;
-        max-height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .fade-card-wrap.hidden { display: none; }
-
       .card {
         width: 100%;
-        max-height: calc(100vh - 168px);
+        max-width: 720px;
+        max-height: calc(100vh - 160px);
         overflow-y: auto;
-        background: var(--surface);
+        background-color: var(--surface);
         border: 1px solid var(--border);
         border-radius: 14px;
-        padding: 38px 46px;
-        box-shadow: 0 22px 50px rgba(0,0,0,0.25);
+        padding: 36px 44px;
+        box-shadow: 0 20px 48px rgba(0,0,0,0.22);
         font-family: var(--font-family);
         font-size: var(--font-size);
         line-height: 1.85;
         color: var(--text);
-        transition: opacity 0.2s ease, transform 0.2s ease;
+        transition: opacity 0.16s ease, transform 0.16s ease;
       }
       .card.fade-out {
         opacity: 0;
-        transform: translateY(8px) scale(0.992);
+        transform: translateY(6px);
       }
 
       /* 上下流式滚动模式 */
@@ -731,60 +649,59 @@
 
       /* 正文与图文排版 */
       .card h1, .card h2, .card h3, .card h4,
-      .scroll-card h1, .scroll-card h2, .scroll-card h3, .scroll-card h4,
-      .book-page h1, .book-page h2, .book-page h3, .book-page h4 {
+      .scroll-card h1, .scroll-card h2, .scroll-card h3, .scroll-card h4 {
         margin-top: 0;
-        line-height: 1.4;
+        line-height: 1.38;
         border-left: 4px solid var(--accent);
         padding-left: 12px;
       }
-      .card p, .scroll-card p, .book-page p { margin: 0 0 1.2em; }
-      .card p:last-child, .scroll-card p:last-child, .book-page p:last-child { margin-bottom: 0; }
-      .card blockquote, .scroll-card blockquote, .book-page blockquote {
+      .card p, .scroll-card p { margin: 0 0 1.15em; }
+      .card p:last-child, .scroll-card p:last-child { margin-bottom: 0; }
+      .card blockquote, .scroll-card blockquote {
         margin: 1em 0;
         padding: 10px 16px;
         background: var(--quote-bg);
         border-left: 3px solid var(--accent);
         border-radius: 0 6px 6px 0;
       }
-      .card pre, .scroll-card pre, .book-page pre {
+      .card pre, .scroll-card pre {
         background: rgba(0,0,0,0.35);
         padding: 14px;
         border-radius: 8px;
         overflow-x: auto;
         font-size: 0.85em;
       }
-      .card img, .scroll-card img, .book-page img {
+      .card img, .scroll-card img {
         display: block;
         max-width: 100%;
         height: auto;
-        margin: 1.2em auto;
+        margin: 1.1em auto;
         border-radius: 8px;
         border: 1px solid var(--border);
       }
-      .card figure, .scroll-card figure, .book-page figure {
-        margin: 1.2em 0;
+      .card figure, .scroll-card figure {
+        margin: 1.1em 0;
         text-align: center;
       }
-      .card figcaption, .scroll-card figcaption, .book-page figcaption {
+      .card figcaption, .scroll-card figcaption {
         font-size: 0.85em;
         color: var(--muted);
         margin-top: 6px;
       }
-      .card table, .scroll-card table, .book-page table {
+      .card table, .scroll-card table {
         width: 100%;
         border-collapse: collapse;
-        margin: 1.2em 0;
+        margin: 1.1em 0;
         font-size: 0.9em;
         display: block;
         overflow-x: auto;
       }
-      .card th, .card td, .scroll-card th, .scroll-card td, .book-page th, .book-page td {
+      .card th, .card td, .scroll-card th, .scroll-card td {
         border: 1px solid var(--border);
         padding: 8px 12px;
         text-align: left;
       }
-      .card th, .scroll-card th, .book-page th {
+      .card th, .scroll-card th {
         background: var(--quote-bg);
         font-weight: 600;
       }
@@ -851,7 +768,7 @@
           <button class="pill-btn" data-mode="focus">原位聚焦</button>
         </div>
         <div class="pill-switch" id="layoutSwitch">
-          <button class="pill-btn" data-layout="paged">翻页阅读</button>
+          <button class="pill-btn" data-layout="paged">单块卡片</button>
           <button class="pill-btn" data-layout="scroll">上下流式</button>
         </div>
       </div>
@@ -889,14 +806,6 @@
           <div class="t-dot" data-theme="sepia" style="background:#f4ecd8;color:#3d3527;">暖纸黄</div>
           <div class="t-dot" data-theme="paper" style="background:#ffffff;color:#1f2328;">极简白</div>
           <div class="t-dot" data-theme="forest" style="background:#13211c;color:#d6e5de;">墨绿夜</div>
-        </div>
-      </div>
-
-      <div class="pop-row">
-        <div class="pop-label"><span>翻页动画效果</span></div>
-        <div class="pill-switch" style="width:100%;display:grid;grid-template-columns:1fr 1fr;" id="animSwitch">
-          <button class="pill-btn" data-anim="book">仿真书页卷曲</button>
-          <button class="pill-btn" data-anim="fade">渐入渐出</button>
         </div>
       </div>
 
@@ -953,19 +862,14 @@
 
     <div class="card-backdrop" id="cardBackdrop">
       <div class="stage-paged" id="stagePaged">
-        <!-- StPageFlip 真实书籍翻页容器 -->
-        <div class="flipbook-stage" id="flipbookStage"></div>
-        <!-- 渐入渐出单卡片容器 -->
-        <div class="fade-card-wrap hidden" id="fadeCardWrap">
-          <article class="card" id="pagedCard"></article>
-        </div>
+        <article class="card" id="pagedCard"></article>
       </div>
       <div class="stage-scroll hidden" id="stageScroll"></div>
     </div>
 
     <div class="bottom-bar" id="bottomBar">
       <button class="nav-btn" id="prevBtn">← 上一块</button>
-      <span style="font-size:12px;color:var(--muted);" id="navHint">支持拖拽书角或 ← / → 翻页 · R 朗读</span>
+      <span style="font-size:12px;color:var(--muted);" id="navHint">快捷键 ← / → 或 ↑ / ↓ 切换 · R 朗读</span>
       <button class="nav-btn primary" id="nextBtn">下一块 →</button>
     </div>
 
@@ -976,8 +880,6 @@
   const $ = (id) => shadow.getElementById(id);
   const backdropEl = $('cardBackdrop');
   const stagePagedEl = $('stagePaged');
-  const flipbookStageEl = $('flipbookStage');
-  const fadeCardWrapEl = $('fadeCardWrap');
   const stageScrollEl = $('stageScroll');
   const pagedCardEl = $('pagedCard');
   const bottomBarEl = $('bottomBar');
@@ -1014,9 +916,6 @@
     });
     shadow.querySelectorAll('#fontSwitch .pill-btn').forEach(el => {
       el.classList.toggle('active', el.dataset.font === settings.fontFamily);
-    });
-    shadow.querySelectorAll('#animSwitch .pill-btn').forEach(el => {
-      el.classList.toggle('active', el.dataset.anim === settings.pageAnim);
     });
   }
 
@@ -1077,89 +976,7 @@
     $('exportBtn').textContent = `导出笔记 (${savedNotes.length})`;
   }
 
-  // ==================== 7. StPageFlip 真实书籍翻页引擎 ====================
-  function destroyPageFlip() {
-    if (pageFlipInstance) {
-      try { pageFlipInstance.destroy(); } catch (_) {}
-      pageFlipInstance = null;
-    }
-    flipbookStageEl.innerHTML = '';
-  }
-
-  function initStPageFlip() {
-    destroyPageFlip();
-    const PageFlipClass = window.St?.PageFlip || window.PageFlip;
-    if (!PageFlipClass) {
-      showToast('未检测到 page-flip.browser.js，已自动回退渐入渐出');
-      settings.pageAnim = 'fade';
-      applyThemeAndFont();
-      return false;
-    }
-
-    const stageH = Math.max(460, window.innerHeight - 164);
-    const stageW = Math.min(680, Math.max(360, window.innerWidth - 80));
-
-    const bookEl = document.createElement('div');
-    bookEl.id = 'crStBook';
-    bookEl.style.width = `${stageW}px`;
-    bookEl.style.height = `${stageH}px`;
-    bookEl.innerHTML = chunks.map((nodes, idx) => `
-      <div class="book-page" data-page-idx="${idx}" data-density="soft">
-        <div class="book-page-body">${serializeChunkHTML(nodes)}</div>
-        <div class="book-page-footer">
-          <span>${pageTitle.slice(0, 28)}</span>
-          <span>Page ${idx + 1} / ${chunks.length}</span>
-        </div>
-      </div>
-    `).join('');
-
-    flipbookStageEl.appendChild(bookEl);
-
-    pageFlipInstance = new PageFlipClass(bookEl, {
-      width: stageW,
-      height: stageH,
-      size: 'fixed',
-      minWidth: 320,
-      maxWidth: 800,
-      minHeight: 400,
-      maxHeight: 1200,
-      usePortrait: true,
-      drawShadow: true,
-      maxShadowOpacity: 0.45,
-      flippingTime: 650,
-      showCover: false,
-      mobileScrollSupport: false,
-      clickEventForward: true,
-      useMouseEvents: true,
-      swipeDistance: 40
-    });
-
-    const pageItems = bookEl.querySelectorAll('.book-page');
-    pageFlipInstance.loadFromHTML(pageItems);
-
-    if (currentIndex > 0) {
-      ignoreFlipEvent = true;
-      requestAnimationFrame(() => {
-        pageFlipInstance.turnToPage(currentIndex);
-        setTimeout(() => { ignoreFlipEvent = false; }, 100);
-      });
-    }
-
-    pageFlipInstance.on('flip', (e) => {
-      if (ignoreFlipEvent) return;
-      const newPage = Number(e.data);
-      if (!Number.isNaN(newPage) && newPage !== currentIndex) {
-        if (ttsState.isSpeaking) stopSpeaking(true);
-        currentIndex = newPage;
-        updateProgressUI();
-        saveState();
-      }
-    });
-
-    return true;
-  }
-
-  // ==================== 8. 智能语音朗读引擎 + 音色试听 ====================
+  // ==================== 7. 智能语音朗读引擎 + 音色试听 ====================
   function getAvailableVoices() {
     if (!('speechSynthesis' in window)) return [];
     return window.speechSynthesis.getVoices() || [];
@@ -1201,7 +1018,6 @@
       if (exact) return exact;
     }
 
-    // 若需要本地回退，优先排除 Online 语音以避免无网/超时无声
     const pool = preferLocalFallback ? voices.filter(v => v.localService !== false) : voices;
     const searchPool = pool.length ? pool : voices;
 
@@ -1211,7 +1027,6 @@
       searchPool[0];
   }
 
-  // 音色试听功能
   function previewSelectedVoice() {
     if (!('speechSynthesis' in window)) {
       showToast('当前浏览器不支持语音合成');
@@ -1240,7 +1055,6 @@
 
       window.speechSynthesis.speak(utter);
 
-      // 若 2 秒内未发声，自动用本地默认音色兜底试听
       setTimeout(() => {
         if (!started) {
           window.speechSynthesis.cancel();
@@ -1346,17 +1160,6 @@
     }).filter(item => item.text.length > 0);
   }
 
-  function getActiveReadingContainer() {
-    if (settings.mode !== 'card') return null;
-    if (settings.cardLayout === 'scroll') {
-      return stageScrollEl.querySelectorAll('.scroll-card')[currentIndex] || null;
-    }
-    if (settings.pageAnim === 'book') {
-      return flipbookStageEl.querySelector(`.book-page[data-page-idx="${currentIndex}"]`) || null;
-    }
-    return pagedCardEl;
-  }
-
   function speakFromSentence(startIdx = 0) {
     if (!('speechSynthesis' in window)) {
       showToast('当前浏览器不支持语音合成接口');
@@ -1372,7 +1175,9 @@
     btn.classList.add('speaking');
 
     if (settings.mode === 'card') {
-      const targetContainer = getActiveReadingContainer();
+      const targetContainer = settings.cardLayout === 'paged'
+        ? pagedCardEl
+        : stageScrollEl.querySelectorAll('.scroll-card')[currentIndex];
       ttsState.sentences = targetContainer ? prepareSpeakableSentencesForContainer(targetContainer) : [];
     } else {
       ttsState.sentences = prepareSpeakableSentencesForInPlace(chunks[currentIndex]);
@@ -1384,7 +1189,6 @@
       return;
     }
 
-    // Chromium 语音防休眠保活定时器
     ttsState.keepAliveTimer = setInterval(() => {
       if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
         window.speechSynthesis.pause();
@@ -1432,7 +1236,6 @@
       let hasStarted = false;
       const startWatchdog = setTimeout(() => {
         if (!hasStarted && token === ttsState.sessionToken && ttsState.isSpeaking) {
-          // 若当前语音引擎卡死未发音，自动切换本地音色重试本句
           useLocalFallback = true;
           window.speechSynthesis.cancel();
           setTimeout(() => playNext(idx), 60);
@@ -1459,7 +1262,6 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // 延迟 60ms 启动，避免 cancel() 与 speak() 在同一事件循环冲突导致无声
     setTimeout(() => playNext(startIdx), 60);
   }
 
@@ -1471,7 +1273,7 @@
     }
   });
 
-  // ==================== 9. 顶部可拖动进度条 ====================
+  // ==================== 8. 顶部可拖动进度条 ====================
   const scrubberWrap = $('scrubberWrap');
   const tooltipEl = $('scrubberTooltip');
   const ttStepEl = $('ttStep');
@@ -1531,7 +1333,7 @@
     document.addEventListener('mouseup', onMouseUp);
   });
 
-  // ==================== 10. 原位聚焦模式 ====================
+  // ==================== 9. 原位聚焦模式 ====================
   function clearInPlaceMarks() {
     document.body.classList.remove('cr-focus-active');
     document.documentElement.style.removeProperty('--cr-focus-accent');
@@ -1608,7 +1410,7 @@
     saveState();
   }
 
-  // ==================== 11. 沉浸卡片模式（StPageFlip 书籍翻页 / 渐入渐出 / 上下流式） ====================
+  // ==================== 10. 沉浸卡片模式（渐入渐出 & 上下流式） ====================
   function buildScrollStage() {
     stageScrollEl.innerHTML = chunks.map((nodes, idx) => `
       <article class="scroll-card ${idx === currentIndex ? 'active' : ''}" data-idx="${idx}">
@@ -1639,57 +1441,29 @@
       stageScrollEl.classList.add('hidden');
       bottomBarEl.classList.remove('hidden');
 
-      if (settings.pageAnim === 'book') {
-        fadeCardWrapEl.classList.add('hidden');
-        flipbookStageEl.classList.remove('hidden');
+      clearTimeout(fadeTimer);
+      pagedCardEl.classList.remove('fade-out');
+      const nextHtml = serializeChunkHTML(chunks[currentIndex]);
 
-        if (!pageFlipInstance) {
-          const ok = initStPageFlip();
-          if (!ok) {
-            renderCardMode(direction, scrollToActive, onDone);
-            return;
-          }
-        }
-
-        const currentBookPage = pageFlipInstance.getCurrentPageIndex();
-        if (currentBookPage !== currentIndex) {
-          ignoreFlipEvent = true;
-          if (direction === 'next' && currentIndex === currentBookPage + 1) {
-            pageFlipInstance.flipNext('bottom');
-          } else if (direction === 'prev' && currentIndex === currentBookPage - 1) {
-            pageFlipInstance.flipPrev('bottom');
-          } else {
-            pageFlipInstance.turnToPage(currentIndex);
-          }
-          setTimeout(() => {
-            ignoreFlipEvent = false;
-            if (onDone) onDone();
-          }, direction === 'none' ? 60 : 680);
-        } else if (onDone) {
-          onDone();
-        }
-      } else {
-        // 渐入渐出模式
-        flipbookStageEl.classList.add('hidden');
-        fadeCardWrapEl.classList.remove('hidden');
-
-        const nextHtml = serializeChunkHTML(chunks[currentIndex]);
-        if (direction === 'none' || isTransitioning) {
-          pagedCardEl.innerHTML = nextHtml;
-          pagedCardEl.scrollTop = 0;
-          if (onDone) onDone();
-        } else {
-          isTransitioning = true;
-          pagedCardEl.classList.add('fade-out');
-          setTimeout(() => {
-            pagedCardEl.innerHTML = nextHtml;
-            pagedCardEl.scrollTop = 0;
-            pagedCardEl.classList.remove('fade-out');
-            isTransitioning = false;
-            if (onDone) onDone();
-          }, 180);
-        }
+      if (direction === 'none') {
+        pagedCardEl.innerHTML = nextHtml;
+        pagedCardEl.scrollTop = 0;
+        updateProgressUI();
+        saveState();
+        if (onDone) onDone();
+        return;
       }
+
+      pagedCardEl.classList.add('fade-out');
+      updateProgressUI();
+
+      fadeTimer = setTimeout(() => {
+        pagedCardEl.innerHTML = nextHtml;
+        pagedCardEl.scrollTop = 0;
+        pagedCardEl.classList.remove('fade-out');
+        saveState();
+        if (onDone) onDone();
+      }, 150);
     } else {
       stagePagedEl.classList.add('hidden');
       stageScrollEl.classList.remove('hidden');
@@ -1703,15 +1477,15 @@
       if (scrollToActive && cards[currentIndex]) {
         cards[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
+      updateProgressUI();
+      saveState();
       if (onDone) onDone();
     }
-
-    updateProgressUI();
-    saveState();
   }
 
   function goToChunk(nextIdx, direction = 'none', scrollToActive = true, autoContinueSpeech = false) {
     if (nextIdx < 0 || nextIdx >= chunks.length) return;
+
     const wasSpeaking = ttsState.isSpeaking;
     if (wasSpeaking && !autoContinueSpeech) {
       stopSpeaking(true);
@@ -1741,7 +1515,7 @@
     });
   }
 
-  // ==================== 12. 事件绑定 ====================
+  // ==================== 11. 事件绑定 ====================
   shadow.querySelectorAll('#modeSwitch .pill-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       settings.mode = btn.dataset.mode;
@@ -1811,18 +1585,6 @@
     });
   });
 
-  shadow.querySelectorAll('#animSwitch .pill-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      settings.pageAnim = btn.dataset.anim;
-      applyThemeAndFont();
-      saveState();
-      if (settings.mode === 'card' && settings.cardLayout === 'paged') {
-        renderCardMode('none', true);
-      }
-      showToast(settings.pageAnim === 'book' ? '已切换：StPageFlip 仿真书页卷曲' : '已切换：渐入渐出');
-    });
-  });
-
   shadow.querySelectorAll('#fontSwitch .pill-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       settings.fontFamily = btn.dataset.font;
@@ -1851,13 +1613,11 @@
     chunks = buildChunks(rawBlocks, settings.chunkSize);
     currentIndex = Math.min(Math.round(ratio * (chunks.length - 1)), chunks.length - 1);
     renderProgressNodes();
-    destroyPageFlip();
     if (settings.cardLayout === 'scroll') buildScrollStage();
     goToChunk(currentIndex, 'none', true);
     showToast(`已按 ${settings.chunkSize} 字重新聚合为 ${chunks.length} 块`);
   });
 
-  // TTS 语速、音色选择与试听
   const popRateRange = $('popRateRange');
   const popRateVal = $('popRateVal');
   popRateRange.addEventListener('input', () => {
@@ -1958,7 +1718,7 @@
 
   window.__chunkReaderCleanup = () => {
     stopSpeaking(true);
-    destroyPageFlip();
+    clearTimeout(fadeTimer);
     document.removeEventListener('keydown', onKeyDown);
     clearInPlaceMarks();
     document.body.style.overflow = '';
@@ -1968,7 +1728,7 @@
   };
   $('closeBtn').addEventListener('click', window.__chunkReaderCleanup);
 
-  // ==================== 13. 初始化 ====================
+  // ==================== 12. 初始化 ====================
   chrome.storage.local.get(['cr_settings', pageKey], (res) => {
     if (res.cr_settings) {
       settings = { ...settings, ...res.cr_settings };
