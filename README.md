@@ -45,6 +45,19 @@ Intelligently splits lengthy web pages into digestible chunks, supporting dual r
 
 - One-click excerpt of key chunks with export/copy to standard Markdown documents.
 
+## What's New in v1.4.0
+
+### Reading History & Notes Manager
+
+- **Standalone history page** (`history.html`): Full theme support (4 themes), trilingual UI (zh_CN / en / fr), cross-tab real-time sync for theme, language, and progress.
+- **Stats dashboard**: Total articles read, completed count, and total notes.
+- **Search & filter**: Real-time search by title or URL, filter capsules (All / Reading / Done / With Notes).
+- **Progress cards**: Article title (click to open original page), domain & relative time, visual progress bar with percentage, notes badge.
+- **Card actions**: Expand/collapse Markdown note preview, continue reading, delete record.
+- **Export all notes**: Merge all articles with excerpts into a single Markdown file with table of contents.
+- **Clear completed / Clear all**: With confirmation dialog to prevent accidental deletion.
+- **Popup simplified**: History section now shows only top 3 items with a "View All (N) →" button linking to the full manager.
+
 ## What's New in v1.3.0
 
 ### Right-Click Menu & Global Shortcut
@@ -109,14 +122,16 @@ article-chunk-reader/
 ├── popup.html
 ├── popup.js
 ├── reader.js
+├── history.html
+├── history.js
 ├── README.md
 └── CHANGELOG.md
 ```
 
 ## Roadmap
 
-- [ ] **Image Lightbox Zoom**: Click article images to view in fullscreen lightbox with pinch-to-zoom and drag-to-pan.
-- [ ] **Realistic Page-Curl Animation**: Lightweight Canvas curve-mesh implementation for paper-curl page-turning animation without glare or lag.
+- [ ] **v1.5.0 – Offline Neural TTS**: Optional downloadable Piper / Kokoro ONNX WASM offline neural voice packs for fully offline high-quality speech synthesis.
+- [ ] **v2.0.0 – Realistic Page-Curl Animation**: Lightweight Canvas curve-mesh implementation for paper-curl page-turning animation without glare or lag.
 
 ## Release Notes
 

@@ -25,6 +25,7 @@ const POP_I18N = {
     fontSizeLabel: '沉浸正文字号',
     themeLabel: '阅读配色主题',
     historyLabel: '最近阅读进度',
+    viewAllBtn: '查看全部 ({n}) →',
     themeObsidian: '暗夜黑',
     themeSepia: '暖纸黄',
     themePaper: '极简白',
@@ -44,6 +45,7 @@ const POP_I18N = {
     fontSizeLabel: 'Immersive Font Size',
     themeLabel: 'Color Theme',
     historyLabel: 'Recent Progress',
+    viewAllBtn: 'View All ({n}) →',
     themeObsidian: 'Obsidian',
     themeSepia: 'Sepia',
     themePaper: 'Paper',
@@ -63,6 +65,7 @@ const POP_I18N = {
     fontSizeLabel: 'Taille police immersive',
     themeLabel: 'Thème de couleur',
     historyLabel: 'Progression récente',
+    viewAllBtn: 'Tout voir ({n}) →',
     themeObsidian: 'Obsidien',
     themeSepia: 'Sépia',
     themePaper: 'Papier',
@@ -201,6 +204,13 @@ async function initUI() {
     });
   }
 
+  const viewAllBtn = document.getElementById('viewAllHistoryBtn');
+  if (viewAllBtn) {
+    viewAllBtn.addEventListener('click', () => {
+      chrome.tabs.create({ url: chrome.runtime.getURL('history.html') });
+    });
+  }
+
   applyI18n();
   loadHistory();
 }
@@ -208,17 +218,20 @@ async function initUI() {
 async function loadHistory() {
   const data = await chrome.storage.local.get(null);
   const listEl = document.getElementById('historyList');
+  const viewAllBtn = document.getElementById('viewAllHistoryBtn');
   const entries = Object.entries(data)
     .filter(([key]) => key.startsWith('progress_'))
     .map(([key, val]) => ({ url: key.replace('progress_', ''), ...val }))
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+  viewAllBtn.textContent = t('viewAllBtn', { n: entries.length });
 
   if (entries.length === 0) {
     listEl.innerHTML = `<div style="color:var(--muted);font-size:12px;">${t('noHistory')}</div>`;
     return;
   }
 
-  listEl.innerHTML = entries.map(item => {
+  listEl.innerHTML = entries.slice(0, 3).map(item => {
     const percent = Math.round(((item.currentIndex + 1) / Math.max(item.totalChunks, 1)) * 100);
     const noteCount = (item.notes || []).length;
     const chunkInfo = t('historyChunk', { cur: item.currentIndex + 1, total: item.totalChunks });

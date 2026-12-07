@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChunkReader - History</title>
+  <style>
+    /* ===== 4 themes (same as popup.html / reader.js) ===== */
+    body[data-theme="obsidian"] {
+      --bg: #121214; --surface: #1c1c1f; --border: #2a2a2e;
+      --text: #f4f4f5; --muted: #a1a1aa; --accent: #e11d48;
+      --accent-hover: #be123c; --seg-active-bg: #2e2e34;
+      --seg-active-text: #fff; --hover-bg: #27272c;
+      --badge-bg: rgba(225,29,72,0.15); --badge-text: #fb7185;
+      --item-title: #e4e4e7; --progress-track: #2a2a2e;
+    }
+    body[data-theme="sepia"] {
+      --bg: #efe6d0; --surface: #f7f1e3; --border: #d5c8aa;
+      --text: #3b3224; --muted: #786a54; --accent: #b45309;
+      --accent-hover: #924006; --seg-active-bg: #e6d8bc;
+      --seg-active-text: #3b3224; --hover-bg: #e8ddc6;
+      --badge-bg: rgba(180,83,9,0.12); --badge-text: #924006;
+      --item-title: #3b3224; --progress-track: #d5c8aa;
+    }
+    body[data-theme="paper"] {
+      --bg: #f4f5f7; --surface: #ffffff; --border: #e2e4e9;
+      --text: #1f2328; --muted: #656d76; --accent: #2563eb;
+      --accent-hover: #1d4ed8; --seg-active-bg: #e2e4e9;
+      --seg-active-text: #1f2328; --hover-bg: #eaecf0;
+      --badge-bg: rgba(37,99,235,0.1); --badge-text: #1d4ed8;
+      --item-title: #1f2328; --progress-track: #e2e4e9;
+    }
+    body[data-theme="forest"] {
+      --bg: #0f1a16; --surface: #162620; --border: #243b32;
+      --text: #dcebe4; --muted: #8ca89c; --accent: #10b981;
+      --accent-hover: #059669; --seg-active-bg: #1c3029;
+      --seg-active-text: #dcebe4; --hover-bg: #1c3029;
+      --badge-bg: rgba(16,185,129,0.12); --badge-text: #34d399;
+      --item-title: #dcebe4; --progress-track: #243b32;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+      background: var(--bg); color: var(--text);
+      transition: background 0.2s, color 0.2s;
+      min-height: 100vh;
+    }
+    .container { max-width: 860px; margin: 0 auto; padding: 24px 20px; }
+
+    /* Header */
+    .page-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+    }
+    .page-header h1 { font-size: 22px; font-weight: 700; }
+    .header-controls { display: flex; align-items: center; gap: 8px; }
+    .lang-select {
+      font-size: 12px; padding: 4px 8px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); cursor: pointer; outline: none;
+    }
+    .theme-pills { display: flex; gap: 4px; }
+    .theme-pill {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .theme-pill.active { border-color: var(--accent); }
+
+    /* Stats bar */
+    .stats-bar {
+      display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 18px; flex: 1; min-width: 120px;
+    }
+    .stat-value { font-size: 26px; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;
+    }
+    .search-box {
+      flex: 1; min-width: 180px; padding: 8px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 13px; outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .filter-capsules { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-capsule {
+      padding: 6px 12px; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 12px;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .filter-capsule:hover { border-color: var(--accent); color: var(--text); }
+    .filter-capsule.active {
+      background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600;
+    }
+
+    /* Action buttons */
+    .action-bar {
+      display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .action-btn {
+      padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 12px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .action-btn.danger:hover { border-color: #ef4444; color: #ef4444; }
+
+    /* Card list */
+    .card-list { display: flex; flex-direction: column; gap: 12px; }
+    .progress-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; transition: border-color 0.15s;
+    }
+    .progress-card:hover { border-color: var(--accent); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-title {
+      font-size: 15px; font-weight: 600; color: var(--item-title);
+      text-decoration: none; cursor: pointer; flex: 1;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .card-title:hover { color: var(--accent); }
+    .card-domain { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .card-meta {
+      display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap;
+    }
+    .progress-bar-wrap {
+      flex: 1; min-width: 100px; height: 6px; background: var(--progress-track);
+      border-radius: 3px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: var(--accent); border-radius: 3px;
+      transition: width 0.3s;
+    }
+    .progress-text { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .notes-badge {
+      font-size: 11px; background: var(--badge-bg); color: var(--badge-text);
+      padding: 2px 8px; border-radius: 10px; font-weight: 600;
+    }
+    .card-actions {
+      display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap;
+    }
+    .card-btn {
+      padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-size: 11px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .card-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .card-btn.danger:hover { border-color: #ef4444; color: #ef4444; }
+
+    /* Notes preview */
+    .notes-preview {
+      margin-top: 12px; padding: 12px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 8px;
+      font-size: 12px; color: var(--muted); white-space: pre-wrap;
+      max-height: 200px; overflow-y: auto; display: none;
+      font-family: "Cascadia Code", "Fira Code", monospace;
+    }
+    .notes-preview.open { display: block; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: var(--muted); font-size: 14px;
+    }
+
+    /* Confirm dialog */
+    .confirm-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5); display: flex; align-items: center;
+      justify-content: center; z-index: 1000;
+    }
+    .confirm-dialog {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px; max-width: 360px; width: 90%;
+      text-align: center;
+    }
+    .confirm-dialog p { margin-bottom: 16px; font-size: 14px; color: var(--text); }
+    .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+    .confirm-btns button {
+      padding: 8px 20px; border-radius: 8px; border: none;
+      font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .btn-cancel { background: var(--border); color: var(--text); }
+    .btn-confirm { background: #ef4444; color: #fff; }
+    .btn-confirm:hover { background: #dc2626; }
+  </style>
+</head>
+<body data-theme="obsidian">
+  <div class="container">
+    <div class="page-header">
+      <h1 id="pageTitle">阅读管理中心</h1>
+      <div class="header-controls">
+        <div class="theme-pills" id="themePills">
+          <div class="theme-pill" data-val="obsidian" style="background:#141416;" title="Obsidian"></div>
+          <div class="theme-pill" data-val="sepia" style="background:#efe6d0;" title="Sepia"></div>
+          <div class="theme-pill" data-val="paper" style="background:#f4f5f7;border:1px solid #ccc;" title="Paper"></div>
+          <div class="theme-pill" data-val="forest" style="background:#0f1a16;" title="Forest"></div>
+        </div>
+        <select id="langSelect" class="lang-select">
+          <option value="auto">Auto</option>
+          <option value="zh_CN">中文</option>
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-card">
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-label" id="statTotalLabel">总阅读文章</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statDone">0</div>
+        <div class="stat-label" id="statDoneLabel">已完成</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statNotes">0</div>
+        <div class="stat-label" id="statNotesLabel">累计摘录笔记</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="searchBox" class="search-box" placeholder="搜索文章标题或 URL..." />
+      <div class="filter-capsules" id="filterCapsules">
+        <button class="filter-capsule active" data-filter="all">全部</button>
+        <button class="filter-capsule" data-filter="reading">阅读中</button>
+        <button class="filter-capsule" data-filter="done">已读完</button>
+        <button class="filter-capsule" data-filter="notes">含笔记</button>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="action-btn" id="exportAllBtn">导出全部笔记 (.md)</button>
+      <button class="action-btn danger" id="clearDoneBtn">清空已完成</button>
+      <button class="action-btn danger" id="clearAllBtn">清空全部</button>
+    </div>
+
+    <div class="card-list" id="cardList"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">暂无阅读记录</div>
+  </div>
+
+  <div class="confirm-overlay" id="confirmOverlay" style="display:none;">
+    <div class="confirm-dialog">
+      <p id="confirmMsg">确认操作？</p>
+      <div class="confirm-btns">
+        <button class="btn-cancel" id="confirmCancel">取消</button>
+        <button class="btn-confirm" id="confirmOk">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="history.js"></script>
+</body>
+</html>

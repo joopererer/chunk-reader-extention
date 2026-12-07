@@ -17,7 +17,7 @@ jobs:
       - name: Package Chromium & Firefox Archives
         run: |
           VERSION=${GITHUB_REF_NAME}
-          zip -r chunk-reader-${VERSION}-chromium.zip manifest.json background.js popup.html popup.js reader.js icons/*.png _locales/
+          zip -r chunk-reader-${VERSION}-chromium.zip manifest.json background.js popup.html popup.js reader.js history.html history.js icons/*.png _locales/
           cp chunk-reader-${VERSION}-chromium.zip chunk-reader-${VERSION}-firefox.xpi
 
       - name: Create GitHub Release

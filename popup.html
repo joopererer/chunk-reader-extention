@@ -179,12 +179,20 @@
     }
 
     .history-list {
-      max-height: 150px;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
+    .view-all-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: none;
+    }
+    .view-all-btn:hover { text-decoration: underline; }
     .history-item {
       background: var(--surface);
       padding: 8px 10px;
@@ -219,7 +227,7 @@
         <option value="en">EN</option>
         <option value="fr">FR</option>
       </select>
-      <span class="badge">v1.3.1</span>
+      <span class="badge">v1.4.0</span>
     </div>
   </div>
 
@@ -260,7 +268,10 @@
   </div>
 
   <div class="section">
-    <div class="label-row"><span id="historyText">最近阅读进度</span></div>
+    <div class="label-row">
+      <span id="historyText">最近阅读进度</span>
+      <button id="viewAllHistoryBtn" class="view-all-btn">查看全部 →</button>
+    </div>
     <div id="historyList" class="history-list"></div>
   </div>
 
