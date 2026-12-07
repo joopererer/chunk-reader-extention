@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ChunkReader - 长文分块与专注进度阅读器",
-  "version": "2.0.0",
-  "description": "支持沉浸卡片与原位聚焦双模式的长文分块阅读器，内置多主题配色、字数调节、进度记忆与 Markdown 笔记导出。",
+  "name": "ChunkReader - 长文分块与语音专注阅读器",
+  "version": "3.0.0",
+  "description": "长网页文章智能分块阅读器，支持仿真翻页/渐入渐出双动画、沉浸卡片/原位聚焦双模式、智能语音朗读与 Markdown 笔记导出。",
   "permissions": ["activeTab", "scripting", "storage"],
   "action": {
     "default_popup": "popup.html",
