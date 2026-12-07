@@ -2,6 +2,7 @@
   const ROOT_ID = 'chunk-reader-root';
   const FOCUS_STYLE_ID = 'chunk-reader-focus-style';
 
+  // 若已激活，再次点击图标则退出并清理现场
   if (window.__chunkReaderCleanup) {
     window.__chunkReaderCleanup();
     return;
@@ -37,7 +38,7 @@
     mono: '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace'
   };
 
-  // ==================== 2. 正文定位与改进的智能分块 ====================
+  // ==================== 2. 正文定位与图文/表格智能分块 ====================
   function findMainContainer() {
     const selectors = [
       'article', 'main', '[role="main"]',
@@ -60,34 +61,65 @@
     return bestEl;
   }
 
+  function isMeaningfulImage(img) {
+    const w = img.naturalWidth || img.width || parseInt(img.getAttribute('width') || '0', 10);
+    const h = img.naturalHeight || img.height || parseInt(img.getAttribute('height') || '0', 10);
+    if ((w > 0 && w < 80) || (h > 0 && h < 60)) return false;
+    return Boolean(img.currentSrc || img.src);
+  }
+
   function extractBlocks(container) {
     return Array.from(
-      container.querySelectorAll('h1, h2, h3, h4, p, li, blockquote, pre')
+      container.querySelectorAll('h1, h2, h3, h4, p, li, blockquote, pre, table, figure, img')
     ).filter(el => {
       if (el.offsetParent === null) return false;
       if (el.closest('nav, header, footer, aside, .comment, .comments, #chunk-reader-root')) return false;
-      if (el.tagName === 'P' && el.closest('li, blockquote')) return false;
+
+      if (el.tagName === 'P' && el.closest('li, blockquote, table, figure')) return false;
+      if (el.tagName === 'IMG' && el.closest('figure, table')) return false;
       if (el.tagName === 'LI' && el.querySelector('ul, ol')) {
-        // 避免外层嵌套列表父项重复统计
         const clone = el.cloneNode(true);
         clone.querySelectorAll('ul, ol').forEach(sub => sub.remove());
         return clone.innerText.trim().length > 0;
       }
+
+      if (el.tagName === 'IMG') return isMeaningfulImage(el);
+      if (el.tagName === 'FIGURE') {
+        const img = el.querySelector('img');
+        return img ? isMeaningfulImage(img) : el.innerText.trim().length > 0;
+      }
+      if (el.tagName === 'TABLE') {
+        return el.querySelectorAll('tr').length > 0;
+      }
+
       return el.innerText.trim().length > 0;
     });
   }
 
-  // 改进分块逻辑：严格遵守 targetChars 最小聚合阈值，避免短段落/密集小标题导致碎块
+  function getNodeReadingWeight(node) {
+    const tag = node.tagName;
+    if (tag === 'IMG') return 180;
+    if (tag === 'FIGURE') {
+      const captionLen = node.querySelector('figcaption')?.innerText.trim().length || 0;
+      return 180 + captionLen;
+    }
+    if (tag === 'TABLE') {
+      const textLen = node.innerText.trim().length;
+      const rowCount = node.querySelectorAll('tr').length;
+      return Math.max(120, textLen + rowCount * 25);
+    }
+    return node.innerText.trim().length;
+  }
+
   function buildChunks(blocks, targetChars) {
     const chunks = [];
     let currentNodes = [];
     let currentLength = 0;
 
     for (const node of blocks) {
-      const text = node.innerText.trim();
+      const weight = getNodeReadingWeight(node);
       const isHeading = /^H[1-4]$/.test(node.tagName);
 
-      // 只有当前块字数已达到目标的 70% 以上时，遇到标题才顺势切分
       if (isHeading && currentLength >= targetChars * 0.7) {
         chunks.push(currentNodes);
         currentNodes = [];
@@ -95,9 +127,8 @@
       }
 
       currentNodes.push(node);
-      currentLength += text.length;
+      currentLength += weight;
 
-      // 达到或超过目标字数，且当前节点不是孤立的标题（避免标题挂在块末尾）
       if (currentLength >= targetChars && !isHeading) {
         chunks.push(currentNodes);
         currentNodes = [];
@@ -105,7 +136,6 @@
       }
     }
 
-    // 若最后剩余一块过短（不足目标的 35%）且前面已有块，自动合并进上一块
     if (currentNodes.length > 0) {
       if (chunks.length > 0 && currentLength < targetChars * 0.35) {
         chunks[chunks.length - 1].push(...currentNodes);
@@ -119,7 +149,18 @@
   function getChunkPreviewTitle(nodes) {
     if (!nodes || nodes.length === 0) return '';
     const heading = nodes.find(n => /^H[1-4]$/.test(n.tagName));
-    const raw = (heading || nodes[0]).innerText.trim().replace(/\s+/g, ' ');
+    if (heading) {
+      const t = heading.innerText.trim().replace(/\s+/g, ' ');
+      return t.length > 26 ? t.slice(0, 26) + '...' : t;
+    }
+    const first = nodes[0];
+    if (first.tagName === 'IMG' || first.tagName === 'FIGURE') {
+      return `[插图] ${first.alt || first.innerText.trim() || '图片内容'}`.slice(0, 26);
+    }
+    if (first.tagName === 'TABLE') {
+      return `[表格] ${first.innerText.trim().replace(/\s+/g, ' ').slice(0, 22)}...`;
+    }
+    const raw = first.innerText.trim().replace(/\s+/g, ' ');
     return raw.length > 26 ? raw.slice(0, 26) + '...' : raw;
   }
 
@@ -128,6 +169,24 @@
       const clone = node.cloneNode(true);
       clone.removeAttribute('style');
       clone.removeAttribute('class');
+
+      const origImgs = node.tagName === 'IMG' ? [node] : Array.from(node.querySelectorAll('img'));
+      const cloneImgs = clone.tagName === 'IMG' ? [clone] : Array.from(clone.querySelectorAll('img'));
+      cloneImgs.forEach((cImg, i) => {
+        const realSrc = origImgs[i]?.currentSrc || origImgs[i]?.src;
+        if (realSrc) cImg.setAttribute('src', realSrc);
+        cImg.removeAttribute('style');
+        cImg.removeAttribute('class');
+        cImg.removeAttribute('width');
+        cImg.removeAttribute('height');
+      });
+
+      if (clone.tagName === 'TABLE' || clone.querySelector('table')) {
+        clone.querySelectorAll('*').forEach(el => {
+          el.removeAttribute('style');
+          el.removeAttribute('class');
+        });
+      }
       return clone.outerHTML;
     }).join('');
   }
@@ -143,6 +202,22 @@
       if (tag === 'BLOCKQUOTE') return `> ${text.replace(/\n/g, '\n> ')}`;
       if (tag === 'PRE') return `\`\`\`\n${text}\n\`\`\``;
       if (tag === 'LI') return `- ${text}`;
+      if (tag === 'IMG') return `![${node.alt || 'image'}](${node.currentSrc || node.src})`;
+      if (tag === 'FIGURE') {
+        const img = node.querySelector('img');
+        const cap = node.querySelector('figcaption')?.innerText.trim() || img?.alt || 'image';
+        return img ? `![${cap}](${img.currentSrc || img.src})` : text;
+      }
+      if (tag === 'TABLE') {
+        const rows = Array.from(node.querySelectorAll('tr')).map(tr =>
+          Array.from(tr.querySelectorAll('th, td')).map(cell => cell.innerText.trim().replace(/\s+/g, ' '))
+        );
+        if (rows.length === 0) return text;
+        const header = `| ${rows[0].join(' | ')} |`;
+        const divider = `| ${rows[0].map(() => '---').join(' | ')} |`;
+        const body = rows.slice(1).map(r => `| ${r.join(' | ')} |`).join('\n');
+        return [header, divider, body].filter(Boolean).join('\n');
+      }
       return text;
     }).join('\n\n');
   }
@@ -172,7 +247,7 @@
   let savedNotes = [];
   let isTransitioning = false;
 
-  // ==================== 4. 原位聚焦模式样式（统一连续高亮，不再碎裂） ====================
+  // ==================== 4. 原位聚焦模式样式 ====================
   const focusStyleEl = document.createElement('style');
   focusStyleEl.id = FOCUS_STYLE_ID;
   focusStyleEl.textContent = `
@@ -187,7 +262,7 @@
     body.cr-focus-active [data-cr-state="dim"]:hover {
       opacity: 0.62 !important;
     }
-	body.cr-focus-active [data-cr-state="active"] {
+    body.cr-focus-active [data-cr-state="active"] {
       opacity: 1 !important;
       background-color: var(--cr-focus-tint, rgba(225, 29, 72, 0.06)) !important;
       box-shadow: -4px 0 0 0 var(--cr-focus-accent, #e11d48);
@@ -248,7 +323,6 @@
       }
       .card-backdrop.hidden { display: none; }
 
-      /* 顶栏 */
       .topbar {
         position: fixed;
         top: 0;
@@ -297,7 +371,6 @@
         font-weight: 600;
       }
 
-      /* 可拖拽交互式进度条 */
       .progress-center {
         display: flex;
         align-items: center;
@@ -359,7 +432,6 @@
         transform: translate(-50%, -50%) scale(1.25);
       }
 
-      /* 拖动/悬停预览气泡 */
       .scrubber-tooltip {
         position: absolute;
         top: 32px;
@@ -402,7 +474,6 @@
         font-weight: 600;
       }
 
-      /* 设置浮层 */
       .settings-popover {
         position: fixed;
         top: 64px;
@@ -443,7 +514,6 @@
       }
       .t-dot.active { border-color: var(--accent); font-weight: 600; }
 
-      /* ==================== 3D 翻页舞台 ==================== */
       .stage-paged {
         flex: 1;
         margin-top: 56px;
@@ -453,13 +523,13 @@
         justify-content: center;
         padding: 24px;
         overflow-y: auto;
-        perspective: 1400px; /* 3D 翻页景深 */
+        perspective: 1400px;
       }
       .stage-paged.hidden { display: none; }
 
       .card {
         width: 100%;
-        max-width: 700px;
+        max-width: 720px;
         max-height: 100%;
         overflow-y: auto;
         background: var(--surface);
@@ -479,7 +549,6 @@
           background 0.25s;
       }
 
-      /* 书页翻转动画态 */
       .card.flip-out-next {
         opacity: 0;
         transform-origin: left center;
@@ -504,7 +573,6 @@
         transition: none;
       }
 
-      /* 上下流式滚动模式 */
       .stage-scroll {
         flex: 1;
         margin-top: 56px;
@@ -520,7 +588,7 @@
 
       .scroll-card {
         width: 100%;
-        max-width: 700px;
+        max-width: 720px;
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 14px;
@@ -548,7 +616,7 @@
         justify-content: space-between;
       }
 
-      /* 正文排版 */
+      /* 正文与图文排版 */
       .card h1, .card h2, .card h3, .card h4,
       .scroll-card h1, .scroll-card h2, .scroll-card h3, .scroll-card h4 {
         margin-top: 0;
@@ -572,8 +640,41 @@
         overflow-x: auto;
         font-size: 0.85em;
       }
+      .card img, .scroll-card img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 1.2em auto;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+      .card figure, .scroll-card figure {
+        margin: 1.2em 0;
+        text-align: center;
+      }
+      .card figcaption, .scroll-card figcaption {
+        font-size: 0.85em;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+      .card table, .scroll-card table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.2em 0;
+        font-size: 0.9em;
+        display: block;
+        overflow-x: auto;
+      }
+      .card th, .card td, .scroll-card th, .scroll-card td {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        text-align: left;
+      }
+      .card th, .scroll-card th {
+        background: var(--quote-bg);
+        font-weight: 600;
+      }
 
-      /* 底部栏 */
       .bottom-bar {
         position: fixed;
         bottom: 0;
@@ -629,7 +730,6 @@
       .toast.show { opacity: 1; }
     </style>
 
-    <!-- 顶栏 -->
     <div class="topbar">
       <div class="left-controls">
         <div class="pill-switch" id="modeSwitch">
@@ -666,7 +766,6 @@
       </div>
     </div>
 
-    <!-- 设置面板 -->
     <div class="settings-popover" id="settingsPopover">
       <div class="pop-row">
         <div class="pop-label"><span>配色方案</span></div>
@@ -704,7 +803,6 @@
       </div>
     </div>
 
-    <!-- 沉浸模式容器 -->
     <div class="card-backdrop" id="cardBackdrop">
       <div class="stage-paged" id="stagePaged">
         <article class="card" id="pagedCard"></article>
@@ -712,7 +810,6 @@
       <div class="stage-scroll hidden" id="stageScroll"></div>
     </div>
 
-    <!-- 底部翻页栏 -->
     <div class="bottom-bar" id="bottomBar">
       <button class="nav-btn" id="prevBtn">← 上一块</button>
       <span style="font-size:12px;color:var(--muted);" id="navHint">快捷键 ← / → 或 ↑ / ↓ 切换</span>
@@ -753,31 +850,38 @@
     host.style.setProperty('--font-family', FONTS[settings.fontFamily] || FONTS.sans);
     host.style.setProperty('--font-size', `${settings.fontSize}px`);
 
+    document.documentElement.style.setProperty('--cr-focus-accent', t.accent);
+    document.documentElement.style.setProperty('--cr-focus-tint', t.focusTint);
+
     shadow.querySelectorAll('#themeDots .t-dot').forEach(el => {
       el.classList.toggle('active', el.dataset.theme === settings.theme);
     });
     shadow.querySelectorAll('#fontSwitch .pill-btn').forEach(el => {
       el.classList.toggle('active', el.dataset.font === settings.fontFamily);
     });
-	// 同步原位聚焦模式的全局 CSS 变量
-    document.documentElement.style.setProperty('--cr-focus-accent', t.accent);
-    document.documentElement.style.setProperty('--cr-focus-tint', t.focusTint);
   }
 
   function saveState() {
-    chrome.storage.local.set({
-      cr_settings: settings,
-      [pageKey]: {
-        title: pageTitle,
-        currentIndex,
-        totalChunks: chunks.length,
-        notes: savedNotes,
-        updatedAt: Date.now()
-      }
-    });
+    if (!chrome.runtime?.id) {
+      showToast('扩展已更新，请按 F5 刷新网页以继续同步进度');
+      return;
+    }
+    try {
+      chrome.storage.local.set({
+        cr_settings: settings,
+        [pageKey]: {
+          title: pageTitle,
+          currentIndex,
+          totalChunks: chunks.length,
+          notes: savedNotes,
+          updatedAt: Date.now()
+        }
+      });
+    } catch (_) {
+      showToast('扩展上下文已更新，请刷新网页');
+    }
   }
 
-  // 渲染进度条刻度节点
   function renderProgressNodes() {
     const nodesContainer = $('progressNodes');
     const total = chunks.length;
@@ -814,7 +918,7 @@
     $('exportBtn').textContent = `导出笔记 (${savedNotes.length})`;
   }
 
-  // ==================== 7. 顶部可拖动进度条逻辑 ====================
+  // ==================== 7. 顶部可拖动进度条 ====================
   const scrubberWrap = $('scrubberWrap');
   const tooltipEl = $('scrubberTooltip');
   const ttStepEl = $('ttStep');
@@ -880,7 +984,7 @@
     document.addEventListener('mouseup', onMouseUp);
   });
 
-  // ==================== 8. 原位聚焦模式（精确整体居中滚动） ====================
+  // ==================== 8. 原位聚焦模式 ====================
   function clearInPlaceMarks() {
     document.body.classList.remove('cr-focus-active');
     document.documentElement.style.removeProperty('--cr-focus-accent');
@@ -898,7 +1002,6 @@
     const firstRect = nodes[0].getBoundingClientRect();
     const lastRect = nodes[nodes.length - 1].getBoundingClientRect();
 
-    // 计算整个分块区域的几何中心（若块过高超过屏幕 75%，则对齐首段顶部留出顶栏余量）
     const blockHeight = lastRect.bottom - firstRect.top;
     const viewportHeight = window.innerHeight;
     let targetScrollY;
@@ -922,6 +1025,10 @@
     $('layoutSwitch').style.display = 'none';
     document.body.style.overflow = '';
     document.body.classList.add('cr-focus-active');
+
+    const t = THEMES[settings.theme] || THEMES.obsidian;
+    document.documentElement.style.setProperty('--cr-focus-accent', t.accent);
+    document.documentElement.style.setProperty('--cr-focus-tint', t.focusTint);
 
     chunks.forEach((nodes, idx) => {
       const state = idx === currentIndex ? 'active' : 'dim';
@@ -953,7 +1060,7 @@
     saveState();
   }
 
-  // ==================== 9. 沉浸卡片模式（3D 书页翻转 & 上下流式） ====================
+  // ==================== 9. 沉浸卡片模式 ====================
   function buildScrollStage() {
     stageScrollEl.innerHTML = chunks.map((nodes, idx) => `
       <article class="scroll-card ${idx === currentIndex ? 'active' : ''}" data-idx="${idx}">
@@ -1124,7 +1231,6 @@
     });
   });
 
-  // 字体大小实时调节
   const popFontRange = $('popFontRange');
   const popFontVal = $('popFontSizeVal');
   popFontRange.addEventListener('input', () => {
@@ -1134,7 +1240,6 @@
   });
   popFontRange.addEventListener('change', () => saveState());
 
-  // 单块字数实时调节
   const popRange = $('popChunkRange');
   const popVal = $('popChunkSizeVal');
   popRange.addEventListener('input', () => {
@@ -1151,7 +1256,6 @@
     showToast(`已按 ${settings.chunkSize} 字重新聚合为 ${chunks.length} 块`);
   });
 
-  // 摘录与导出笔记
   function toggleBookmark() {
     const existIdx = savedNotes.findIndex(n => n.chunkIndex === currentIndex);
     if (existIdx >= 0) {
@@ -1205,7 +1309,6 @@
     showToast(`已导出 ${savedNotes.length} 条笔记（同步复制至剪贴板）`);
   });
 
-  // 键盘快捷键（同时支持左右与上下方向键切换块）
   function onKeyDown(e) {
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
     if (e.key === 'Escape') {
