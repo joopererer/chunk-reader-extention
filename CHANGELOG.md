@@ -6,10 +6,46 @@
 
 ### 计划新增
 
-- 图片放大浏览（Lightbox）：点击文章插图支持全屏灯箱缩放与拖拽查看细节。
-- 多语言本地化（i18n）：接入 Chrome `_locales` 规范，完整支持简体中文（zh_CN）、英文（en）与法文（fr）。
 - 语音朗读体验增强：优化倍速调节响应、快捷键微调语速与断点续读记忆。
 - 高拟真物理翻页效果：基于轻量化 Canvas 曲线网格实现无反光、零卡顿的纸张弯曲翻页动画。
+
+## [1.2.0] - 2026-12-07
+
+### 新增
+
+- **中 / 英 / 法三语本地化**：
+  - 创建 Chrome 标准 `_locales` 目录（`en`、`zh_CN`、`fr` 三个 `messages.json`），用于商店多语言审核与扩展名称 / 描述本地化。
+  - `manifest.json` 添加 `"default_locale": "en"`，`name` / `description` / `action.default_title` 改用 `__MSG_extName__` / `__MSG_extDesc__` 占位符。
+  - **阅读器（reader.js）**：内置完整三语 I18N 词典（50+ 翻译键），覆盖顶栏切换胶囊、进度计数器、功能按钮、设置面板全部标签与下拉选项、灯箱按钮提示、底部导航与快捷键提示、所有 Toast 消息。设置面板顶部新增紧凑 `<select>` 语言下拉框（跟随系统 / 简体中文 / English / Français），切换语言实时无刷新更新整个阅读器并持久化。
+  - **弹窗面板（popup.html / popup.js）**：标题栏右侧新增紧凑语言下拉框，内置精简三语词典，切换语言即时刷新所有按钮、标签、字数单位、历史记录提示文案。
+  - **语言解析**：默认 `lang: 'auto'`，通过 `chrome.i18n.getUILanguage()` → `navigator.language` 自动匹配系统语言（zh → zh_CN、fr → fr、其余 → en）。
+
+- **弹窗面板与阅读配色主题实时联动**：
+  - `popup.html` 的 `<style>` 中定义与 `reader.js` 完全一致的 4 套主题 CSS 变量（通过 `body[data-theme="obsidian" | "sepia" | "paper" | "forest"]` 切换），包含 `--bg`、`--surface`、`--border`、`--text`、`--muted`、`--accent`、`--accent-hover`、`--seg-active-bg`、`--seg-active-text`、`--hover-bg`、`--badge-bg`、`--badge-text`、`--item-title` 共 13 个变量。
+  - 暖纸黄（sepia）和极简白（paper）亮色模式下，弹窗内分段按钮激活态、历史记录卡片标题与边框均保持清晰高对比。
+  - `popup.js` 初始化时读取 `settings.theme` 立即设置 `document.body.dataset.theme`；点击任一主题色块时弹窗自身实时变色并同步保存至 `chrome.storage.local`。
+
+## [1.1.0] - 2026-12-07
+
+### 新增
+
+- **图片放大浏览（Lightbox）**：在沉浸卡片模式（单块卡片 & 上下流式）下点击任意插图即可打开全屏灯箱。支持鼠标滚轮 0.25x 步长无级缩放（0.5x – 4.0x）、按住左键拖拽平移（grab/grabbing 光标反馈）、双击在 1.0x 与 2.0x 之间快速切换。底部悬浮半透明工具条提供缩小 (−)、缩放百分比显示、放大 (+)、重置 (1:1)、关闭 (ESC) 按钮，有图注时在底部居中展示。
+- **自定义翻页快捷键**：设置面板新增「自定义翻页按键」分组，可分别勾选空格键 (Space) 和回车键 (Enter) 翻下一页（Shift + 按键则向上翻）。安全边界排除：输入法拼写中（`isComposing`）、焦点在 INPUT/TEXTAREA/SELECT/BUTTON/contentEditable 元素上、灯箱打开状态、上下流式模式均不触发。
+- **灯箱与阅读器防冲突**：灯箱打开时按 ESC 仅关闭灯箱并 `e.stopImmediatePropagation()`，不会退出整个 ChunkReader；朗读中点击跳转单句不误触发灯箱；上下流式模式下点击图片 `e.stopPropagation()` 避免触发卡片聚焦滚动。
+
+### 优化
+
+- **底部栏快捷键提示动态刷新**：勾选/取消 Space/Enter 翻页后，底部导航提示文字实时更新，显示当前所有已启用的翻页快捷键组合。
+- **图片悬停微放大**：阅读卡片内插图新增 `cursor: zoom-in` 与 `hover { transform: scale(1.01) }` 过渡效果，提示用户可点击放大。
+
+## [1.0.1] - 2026-12-07
+
+### 优化
+
+- **顶栏响应式布局重构**：`.topbar` 改为 `min-height: 56px; height: auto; flex-wrap: wrap` 弹性布局，内部三子容器（`.left-controls` / `.progress-center` / `.right-controls`）通过 `order` 固定视觉次序为「模式切换 → 进度条 → 右侧功能按钮」。
+- **三阶段自适应换行**：宽屏（≥1061px）单行横排；中等宽度（681px – 1060px）自动两行，右侧按钮组独占第二行；窄屏（≤680px）自动三行，切换按钮、进度条、功能按钮各占一行，进度条与按钮组均带分隔线。
+- **舞台顶部间距联动**：新增 CSS 变量 `--topbar-h`，`.stage-paged`、`.stage-scroll` 的 `margin-top`、`.card` 的 `max-height`、`.settings-popover` 的 `top` 均引用该变量，多行顶栏展开时自动下移阅读区域，避免遮挡。
+- **ResizeObserver 动态同步**：初始化时挂载 `ResizeObserver` 实时监听 `.topbar` 实际渲染高度并更新 `--topbar-h`，退出时自动断开，确保任何窗口宽度下间距精确适配。
 
 ## [1.0.0] - 2026-12-07
 
