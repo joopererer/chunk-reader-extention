@@ -2,61 +2,32 @@
   const ROOT_ID = 'chunk-reader-root';
   const FOCUS_STYLE_ID = 'chunk-reader-focus-style';
 
-  // 若已激活，再次点击图标则退出并清理现场
   if (window.__chunkReaderCleanup) {
     window.__chunkReaderCleanup();
     return;
   }
 
-  // ==================== 1. 主题与字体配置表 ====================
+  // ==================== 1. 主题与字体配置 ====================
   const THEMES = {
     obsidian: {
-      name: '暗夜黑',
-      bg: '#0e0e10',
-      surface: '#18181b',
-      topbar: '#141417',
-      border: '#27272a',
-      text: '#e4e4e7',
-      muted: '#a1a1aa',
-      accent: '#e11d48',
-      accentText: '#ffffff',
-      quoteBg: '#202024'
+      bg: '#0e0e10', surface: '#18181b', topbar: '#141417', border: '#27272a',
+      text: '#e4e4e7', muted: '#a1a1aa', accent: '#e11d48', accentText: '#ffffff', quoteBg: '#202024',
+      focusTint: 'rgba(225, 29, 72, 0.07)'
     },
     sepia: {
-      name: '暖纸黄',
-      bg: '#efe6d0',
-      surface: '#f8f2e4',
-      topbar: '#e6dcc3',
-      border: '#d5c8aa',
-      text: '#3b3224',
-      muted: '#786a54',
-      accent: '#b91c1c',
-      accentText: '#ffffff',
-      quoteBg: '#ede3cc'
+      bg: '#efe6d0', surface: '#f8f2e4', topbar: '#e6dcc3', border: '#d5c8aa',
+      text: '#3b3224', muted: '#786a54', accent: '#b45309', accentText: '#ffffff', quoteBg: '#ede3cc',
+      focusTint: 'rgba(180, 83, 9, 0.08)'
     },
     paper: {
-      name: '极简白',
-      bg: '#f4f5f7',
-      surface: '#ffffff',
-      topbar: '#ffffff',
-      border: '#e2e4e9',
-      text: '#1f2328',
-      muted: '#656d76',
-      accent: '#e11d48',
-      accentText: '#ffffff',
-      quoteBg: '#f6f8fa'
+      bg: '#f4f5f7', surface: '#ffffff', topbar: '#ffffff', border: '#e2e4e9',
+      text: '#1f2328', muted: '#656d76', accent: '#2563eb', accentText: '#ffffff', quoteBg: '#f6f8fa',
+      focusTint: 'rgba(37, 99, 235, 0.065)'
     },
     forest: {
-      name: '墨绿夜',
-      bg: '#0f1a16',
-      surface: '#162620',
-      topbar: '#12201b',
-      border: '#243b32',
-      text: '#dcebe4',
-      muted: '#8ca89c',
-      accent: '#10b981',
-      accentText: '#062419',
-      quoteBg: '#1c3029'
+      bg: '#0f1a16', surface: '#162620', topbar: '#12201b', border: '#243b32',
+      text: '#dcebe4', muted: '#8ca89c', accent: '#10b981', accentText: '#062419', quoteBg: '#1c3029',
+      focusTint: 'rgba(16, 185, 129, 0.09)'
     }
   };
 
@@ -66,7 +37,7 @@
     mono: '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace'
   };
 
-  // ==================== 2. 正文定位与智能分块 ====================
+  // ==================== 2. 正文定位与改进的智能分块 ====================
   function findMainContainer() {
     const selectors = [
       'article', 'main', '[role="main"]',
@@ -95,12 +66,18 @@
     ).filter(el => {
       if (el.offsetParent === null) return false;
       if (el.closest('nav, header, footer, aside, .comment, .comments, #chunk-reader-root')) return false;
-      // 避免嵌套重复提取（如 li 内包含 p）
       if (el.tagName === 'P' && el.closest('li, blockquote')) return false;
+      if (el.tagName === 'LI' && el.querySelector('ul, ol')) {
+        // 避免外层嵌套列表父项重复统计
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll('ul, ol').forEach(sub => sub.remove());
+        return clone.innerText.trim().length > 0;
+      }
       return el.innerText.trim().length > 0;
     });
   }
 
+  // 改进分块逻辑：严格遵守 targetChars 最小聚合阈值，避免短段落/密集小标题导致碎块
   function buildChunks(blocks, targetChars) {
     const chunks = [];
     let currentNodes = [];
@@ -110,7 +87,8 @@
       const text = node.innerText.trim();
       const isHeading = /^H[1-4]$/.test(node.tagName);
 
-      if (isHeading && currentLength > Math.min(140, targetChars * 0.35)) {
+      // 只有当前块字数已达到目标的 70% 以上时，遇到标题才顺势切分
+      if (isHeading && currentLength >= targetChars * 0.7) {
         chunks.push(currentNodes);
         currentNodes = [];
         currentLength = 0;
@@ -119,14 +97,30 @@
       currentNodes.push(node);
       currentLength += text.length;
 
-      if (currentLength >= targetChars) {
+      // 达到或超过目标字数，且当前节点不是孤立的标题（避免标题挂在块末尾）
+      if (currentLength >= targetChars && !isHeading) {
         chunks.push(currentNodes);
         currentNodes = [];
         currentLength = 0;
       }
     }
-    if (currentNodes.length > 0) chunks.push(currentNodes);
+
+    // 若最后剩余一块过短（不足目标的 35%）且前面已有块，自动合并进上一块
+    if (currentNodes.length > 0) {
+      if (chunks.length > 0 && currentLength < targetChars * 0.35) {
+        chunks[chunks.length - 1].push(...currentNodes);
+      } else {
+        chunks.push(currentNodes);
+      }
+    }
     return chunks;
+  }
+
+  function getChunkPreviewTitle(nodes) {
+    if (!nodes || nodes.length === 0) return '';
+    const heading = nodes.find(n => /^H[1-4]$/.test(n.tagName));
+    const raw = (heading || nodes[0]).innerText.trim().replace(/\s+/g, ' ');
+    return raw.length > 26 ? raw.slice(0, 26) + '...' : raw;
   }
 
   function serializeChunkHTML(nodes) {
@@ -165,44 +159,60 @@
   const pageTitle = document.title;
 
   let settings = {
-    mode: 'card',        // 'card' | 'focus'
-    cardLayout: 'paged', // 'paged' | 'scroll'
-    chunkSize: 450,
+    mode: 'card',
+    cardLayout: 'paged',
+    chunkSize: 500,
+    fontSize: 18,
     theme: 'obsidian',
     fontFamily: 'sans'
   };
 
   let chunks = [];
   let currentIndex = 0;
-  let savedNotes = []; // [{ chunkIndex, markdown, createdAt }]
+  let savedNotes = [];
   let isTransitioning = false;
 
-  // ==================== 4. 注入原位聚焦模式样式 ====================
+  // ==================== 4. 原位聚焦模式样式（统一连续高亮，不再碎裂） ====================
   const focusStyleEl = document.createElement('style');
   focusStyleEl.id = FOCUS_STYLE_ID;
   focusStyleEl.textContent = `
     body.cr-focus-active [data-cr-chunk] {
-      transition: opacity 0.28s ease, filter 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease;
-      border-radius: 6px;
+      transition: opacity 0.25s ease, filter 0.25s ease, background-color 0.25s ease;
       cursor: pointer;
     }
     body.cr-focus-active [data-cr-state="dim"] {
-      opacity: 0.24 !important;
-      filter: grayscale(40%);
+      opacity: 0.22 !important;
+      filter: grayscale(45%);
     }
     body.cr-focus-active [data-cr-state="dim"]:hover {
-      opacity: 0.65 !important;
+      opacity: 0.62 !important;
     }
-    body.cr-focus-active [data-cr-state="active"] {
+	body.cr-focus-active [data-cr-state="active"] {
       opacity: 1 !important;
-      background-color: rgba(225, 29, 72, 0.06) !important;
-      box-shadow: -4px 0 0 0 #e11d48;
-      padding-left: 12px !important;
+      background-color: var(--cr-focus-tint, rgba(225, 29, 72, 0.06)) !important;
+      box-shadow: -4px 0 0 0 var(--cr-focus-accent, #e11d48);
+      padding-left: 14px !important;
+      padding-right: 10px !important;
+    }
+    body.cr-focus-active [data-cr-pos="first"] {
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+      padding-top: 6px !important;
+    }
+    body.cr-focus-active [data-cr-pos="last"] {
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+      padding-bottom: 6px !important;
+    }
+    body.cr-focus-active [data-cr-pos="single"] {
+      border-radius: 6px;
+      padding-top: 6px !important;
+      padding-bottom: 6px !important;
     }
   `;
   document.head.appendChild(focusStyleEl);
 
-  // ==================== 5. 创建 Shadow DOM 控制器与阅读器 ====================
+  // ==================== 5. Shadow DOM UI ====================
   const host = document.createElement('div');
   host.id = ROOT_ID;
   document.body.appendChild(host);
@@ -221,10 +231,10 @@
         --accent-text: #ffffff;
         --quote-bg: #202024;
         --font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+        --font-size: 18px;
       }
       * { box-sizing: border-box; }
 
-      /* 沉浸模式全屏背景 */
       .card-backdrop {
         position: fixed;
         inset: 0;
@@ -238,13 +248,13 @@
       }
       .card-backdrop.hidden { display: none; }
 
-      /* 统一顶栏（在沉浸模式与原位模式下共用） */
+      /* 顶栏 */
       .topbar {
         position: fixed;
         top: 0;
         left: 0;
         right: 0;
-        height: 54px;
+        height: 56px;
         padding: 0 20px;
         background: var(--topbar);
         border-bottom: 1px solid var(--border);
@@ -287,25 +297,89 @@
         font-weight: 600;
       }
 
+      /* 可拖拽交互式进度条 */
       .progress-center {
         display: flex;
         align-items: center;
         gap: 10px;
         font-size: 12px;
         color: var(--muted);
+        user-select: none;
+      }
+      .scrubber-wrap {
+        position: relative;
+        width: 220px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
       }
       .progress-track {
-        width: 150px;
+        position: relative;
+        width: 100%;
         height: 6px;
         background: var(--border);
         border-radius: 99px;
-        overflow: hidden;
       }
       .progress-fill {
         height: 100%;
         background: var(--accent);
-        transition: width 0.25s ease;
+        border-radius: 99px;
+        pointer-events: none;
       }
+      .progress-nodes {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .p-node {
+        position: absolute;
+        top: 50%;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.28);
+        transform: translate(-50%, -50%);
+      }
+      .scrubber-thumb {
+        position: absolute;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        transform: translate(-50%, -50%);
+        transition: transform 0.1s ease;
+        pointer-events: none;
+      }
+      .scrubber-wrap:hover .scrubber-thumb,
+      .scrubber-wrap.dragging .scrubber-thumb {
+        transform: translate(-50%, -50%) scale(1.25);
+      }
+
+      /* 拖动/悬停预览气泡 */
+      .scrubber-tooltip {
+        position: absolute;
+        top: 32px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 11px;
+        white-space: nowrap;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.12s ease;
+        z-index: 2147483647;
+      }
+      .scrubber-tooltip.visible { opacity: 1; }
+      .tt-step { color: var(--accent); font-weight: 700; margin-right: 6px; }
 
       .icon-btn {
         background: var(--surface);
@@ -328,12 +402,12 @@
         font-weight: 600;
       }
 
-      /* 设置浮层面板 */
+      /* 设置浮层 */
       .settings-popover {
         position: fixed;
-        top: 62px;
+        top: 64px;
         right: 20px;
-        width: 290px;
+        width: 300px;
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 12px;
@@ -344,7 +418,7 @@
         font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
         display: none;
       }
-      .settings-popover.open { display: block; animation: fadeIn 0.15s ease; }
+      .settings-popover.open { display: block; }
       .pop-row { margin-bottom: 14px; }
       .pop-row:last-child { margin-bottom: 0; }
       .pop-label {
@@ -369,46 +443,71 @@
       }
       .t-dot.active { border-color: var(--accent); font-weight: 600; }
 
-      /* ==================== 居中舞台区域 ==================== */
+      /* ==================== 3D 翻页舞台 ==================== */
       .stage-paged {
         flex: 1;
-        margin-top: 54px;
+        margin-top: 56px;
         margin-bottom: 64px;
         display: flex;
-        align-items: center;      /* 垂直居中 */
-        justify-content: center;  /* 水平居中 */
+        align-items: center;
+        justify-content: center;
         padding: 24px;
         overflow-y: auto;
+        perspective: 1400px; /* 3D 翻页景深 */
       }
       .stage-paged.hidden { display: none; }
 
       .card {
         width: 100%;
-        max-width: 680px;
+        max-width: 700px;
         max-height: 100%;
         overflow-y: auto;
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 14px;
-        padding: 38px 44px;
-        box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+        padding: 38px 46px;
+        box-shadow: 0 22px 50px rgba(0,0,0,0.25);
         font-family: var(--font-family);
-        font-size: 17.5px;
-        line-height: 1.88;
+        font-size: var(--font-size);
+        line-height: 1.85;
         color: var(--text);
-        transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s;
+        transform-style: preserve-3d;
+        transition:
+          opacity 0.24s ease,
+          transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.26s ease,
+          background 0.25s;
       }
 
-      /* 翻页过渡动画状态 */
-      .card.slide-out-left { opacity: 0; transform: translateX(-28px); }
-      .card.slide-out-right { opacity: 0; transform: translateX(28px); }
-      .card.slide-in-right { opacity: 0; transform: translateX(28px); transition: none; }
-      .card.slide-in-left { opacity: 0; transform: translateX(-28px); transition: none; }
+      /* 书页翻转动画态 */
+      .card.flip-out-next {
+        opacity: 0;
+        transform-origin: left center;
+        transform: rotateY(-18deg) translateX(-24px) scale(0.97);
+        box-shadow: 24px 20px 45px rgba(0,0,0,0.35);
+      }
+      .card.flip-in-next {
+        opacity: 0;
+        transform-origin: right center;
+        transform: rotateY(16deg) translateX(28px) scale(0.97);
+        transition: none;
+      }
+      .card.flip-out-prev {
+        opacity: 0;
+        transform-origin: right center;
+        transform: rotateY(18deg) translateX(24px) scale(0.97);
+      }
+      .card.flip-in-prev {
+        opacity: 0;
+        transform-origin: left center;
+        transform: rotateY(-16deg) translateX(-28px) scale(0.97);
+        transition: none;
+      }
 
       /* 上下流式滚动模式 */
       .stage-scroll {
         flex: 1;
-        margin-top: 54px;
+        margin-top: 56px;
         overflow-y: auto;
         scroll-behavior: smooth;
         padding: 40px 20px 120px;
@@ -421,25 +520,25 @@
 
       .scroll-card {
         width: 100%;
-        max-width: 680px;
+        max-width: 700px;
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 14px;
-        padding: 34px 42px;
+        padding: 34px 44px;
         font-family: var(--font-family);
-        font-size: 17.5px;
-        line-height: 1.88;
+        font-size: var(--font-size);
+        line-height: 1.85;
         color: var(--text);
-        opacity: 0.48;
+        opacity: 0.45;
         transform: scale(0.99);
-        transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+        transition: opacity 0.28s ease, transform 0.28s ease, border-color 0.28s ease;
         cursor: pointer;
       }
       .scroll-card.active {
         opacity: 1;
         transform: scale(1);
         border-color: var(--accent);
-        box-shadow: 0 12px 36px rgba(0,0,0,0.2);
+        box-shadow: 0 12px 36px rgba(0,0,0,0.22);
       }
       .scroll-card-tag {
         font-size: 11px;
@@ -449,7 +548,7 @@
         justify-content: space-between;
       }
 
-      /* 正文排版细节 */
+      /* 正文排版 */
       .card h1, .card h2, .card h3, .card h4,
       .scroll-card h1, .scroll-card h2, .scroll-card h3, .scroll-card h4 {
         margin-top: 0;
@@ -471,10 +570,10 @@
         padding: 14px;
         border-radius: 8px;
         overflow-x: auto;
-        font-size: 14px;
+        font-size: 0.85em;
       }
 
-      /* 底部控制栏（翻页模式与原位模式共用） */
+      /* 底部栏 */
       .bottom-bar {
         position: fixed;
         bottom: 0;
@@ -528,11 +627,6 @@
         transition: opacity 0.2s;
       }
       .toast.show { opacity: 1; }
-
-      @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(-6px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
     </style>
 
     <!-- 顶栏 -->
@@ -550,7 +644,17 @@
 
       <div class="progress-center">
         <span id="counterText">1 / 1</span>
-        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="scrubber-wrap" id="scrubberWrap">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+            <div class="progress-nodes" id="progressNodes"></div>
+          </div>
+          <div class="scrubber-thumb" id="scrubberThumb"></div>
+          <div class="scrubber-tooltip" id="scrubberTooltip">
+            <span class="tt-step" id="ttStep">#1</span>
+            <span id="ttTitle">标题预览</span>
+          </div>
+        </div>
         <span id="percentText">0%</span>
       </div>
 
@@ -585,10 +689,18 @@
 
       <div class="pop-row">
         <div class="pop-label">
-          <span>单块字数粒度</span>
-          <span id="popChunkSizeVal">450 字</span>
+          <span>正文字号大小</span>
+          <span id="popFontSizeVal">18 px</span>
         </div>
-        <input type="range" id="popChunkRange" min="150" max="1000" step="50" value="450" style="width:100%;accent-color:var(--accent);" />
+        <input type="range" id="popFontRange" min="14" max="24" step="1" value="18" style="width:100%;accent-color:var(--accent);" />
+      </div>
+
+      <div class="pop-row">
+        <div class="pop-label">
+          <span>单块字数粒度</span>
+          <span id="popChunkSizeVal">500 字</span>
+        </div>
+        <input type="range" id="popChunkRange" min="150" max="1500" step="50" value="500" style="width:100%;accent-color:var(--accent);" />
       </div>
     </div>
 
@@ -603,14 +715,14 @@
     <!-- 底部翻页栏 -->
     <div class="bottom-bar" id="bottomBar">
       <button class="nav-btn" id="prevBtn">← 上一块</button>
-      <span style="font-size:12px;color:var(--muted);" id="navHint">快捷键 ← / → 切换</span>
+      <span style="font-size:12px;color:var(--muted);" id="navHint">快捷键 ← / → 或 ↑ / ↓ 切换</span>
       <button class="nav-btn primary" id="nextBtn">下一块 →</button>
     </div>
 
     <div class="toast" id="toast"></div>
   `;
 
-  // ==================== 6. UI 逻辑与渲染控制 ====================
+  // ==================== 6. UI 渲染与交互控制 ====================
   const $ = (id) => shadow.getElementById(id);
   const backdropEl = $('cardBackdrop');
   const stagePagedEl = $('stagePaged');
@@ -639,6 +751,7 @@
     host.style.setProperty('--accent-text', t.accentText);
     host.style.setProperty('--quote-bg', t.quoteBg);
     host.style.setProperty('--font-family', FONTS[settings.fontFamily] || FONTS.sans);
+    host.style.setProperty('--font-size', `${settings.fontSize}px`);
 
     shadow.querySelectorAll('#themeDots .t-dot').forEach(el => {
       el.classList.toggle('active', el.dataset.theme === settings.theme);
@@ -646,6 +759,9 @@
     shadow.querySelectorAll('#fontSwitch .pill-btn').forEach(el => {
       el.classList.toggle('active', el.dataset.font === settings.fontFamily);
     });
+	// 同步原位聚焦模式的全局 CSS 变量
+    document.documentElement.style.setProperty('--cr-focus-accent', t.accent);
+    document.documentElement.style.setProperty('--cr-focus-tint', t.focusTint);
   }
 
   function saveState() {
@@ -661,12 +777,31 @@
     });
   }
 
+  // 渲染进度条刻度节点
+  function renderProgressNodes() {
+    const nodesContainer = $('progressNodes');
+    const total = chunks.length;
+    if (total <= 1 || total > 40) {
+      nodesContainer.innerHTML = '';
+      return;
+    }
+    const dots = [];
+    for (let i = 0; i < total; i++) {
+      const pct = (i / (total - 1)) * 100;
+      dots.push(`<span class="p-node" style="left:${pct}%"></span>`);
+    }
+    nodesContainer.innerHTML = dots.join('');
+  }
+
   function updateProgressUI() {
     const total = chunks.length;
+    const ratio = total > 1 ? currentIndex / (total - 1) : 1;
     const percent = Math.round(((currentIndex + 1) / total) * 100);
+
     $('counterText').textContent = `第 ${currentIndex + 1} / ${total} 块`;
     $('percentText').textContent = `${percent}%`;
-    $('progressFill').style.width = `${percent}%`;
+    $('progressFill').style.width = `${ratio * 100}%`;
+    $('scrubberThumb').style.left = `${ratio * 100}%`;
 
     $('prevBtn').disabled = currentIndex === 0;
     $('nextBtn').textContent = currentIndex === total - 1 ? '已读完 ✓' : '下一块 →';
@@ -679,17 +814,108 @@
     $('exportBtn').textContent = `导出笔记 (${savedNotes.length})`;
   }
 
-  // 清除原位聚焦的 DOM 属性
+  // ==================== 7. 顶部可拖动进度条逻辑 ====================
+  const scrubberWrap = $('scrubberWrap');
+  const tooltipEl = $('scrubberTooltip');
+  const ttStepEl = $('ttStep');
+  const ttTitleEl = $('ttTitle');
+  let isDraggingScrubber = false;
+
+  function calcIndexFromClientX(clientX) {
+    const rect = scrubberWrap.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const targetIdx = Math.round(ratio * (chunks.length - 1));
+    return { ratio, targetIdx };
+  }
+
+  function updateTooltip(clientX) {
+    const { ratio, targetIdx } = calcIndexFromClientX(clientX);
+    tooltipEl.style.left = `${ratio * 100}%`;
+    ttStepEl.textContent = `第 ${targetIdx + 1}/${chunks.length} 块`;
+    ttTitleEl.textContent = getChunkPreviewTitle(chunks[targetIdx]) || '正文片段';
+    return targetIdx;
+  }
+
+  scrubberWrap.addEventListener('mouseenter', (e) => {
+    updateTooltip(e.clientX);
+    tooltipEl.classList.add('visible');
+  });
+
+  scrubberWrap.addEventListener('mousemove', (e) => {
+    if (!isDraggingScrubber) {
+      updateTooltip(e.clientX);
+    }
+  });
+
+  scrubberWrap.addEventListener('mouseleave', () => {
+    if (!isDraggingScrubber) {
+      tooltipEl.classList.remove('visible');
+    }
+  });
+
+  scrubberWrap.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    isDraggingScrubber = true;
+    scrubberWrap.classList.add('dragging');
+    tooltipEl.classList.add('visible');
+    const idx = updateTooltip(e.clientX);
+    goToChunk(idx, 'none', true);
+
+    const onMouseMove = (moveEvt) => {
+      const nextIdx = updateTooltip(moveEvt.clientX);
+      if (nextIdx !== currentIndex) {
+        goToChunk(nextIdx, 'none', true);
+      }
+    };
+
+    const onMouseUp = () => {
+      isDraggingScrubber = false;
+      scrubberWrap.classList.remove('dragging');
+      tooltipEl.classList.remove('visible');
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+    };
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  });
+
+  // ==================== 8. 原位聚焦模式（精确整体居中滚动） ====================
   function clearInPlaceMarks() {
     document.body.classList.remove('cr-focus-active');
+    document.documentElement.style.removeProperty('--cr-focus-accent');
+    document.documentElement.style.removeProperty('--cr-focus-tint');
     rawBlocks.forEach(node => {
       node.removeAttribute('data-cr-chunk');
       node.removeAttribute('data-cr-state');
+      node.removeAttribute('data-cr-pos');
       node.onclick = null;
     });
   }
 
-  // 渲染原位网页聚焦模式
+  function scrollActiveChunkToCenter(nodes) {
+    if (!nodes || nodes.length === 0) return;
+    const firstRect = nodes[0].getBoundingClientRect();
+    const lastRect = nodes[nodes.length - 1].getBoundingClientRect();
+
+    // 计算整个分块区域的几何中心（若块过高超过屏幕 75%，则对齐首段顶部留出顶栏余量）
+    const blockHeight = lastRect.bottom - firstRect.top;
+    const viewportHeight = window.innerHeight;
+    let targetScrollY;
+
+    if (blockHeight > viewportHeight * 0.72) {
+      targetScrollY = window.scrollY + firstRect.top - 90;
+    } else {
+      const blockCenterY = window.scrollY + (firstRect.top + lastRect.bottom) / 2;
+      targetScrollY = blockCenterY - viewportHeight / 2;
+    }
+
+    window.scrollTo({
+      top: Math.max(0, targetScrollY),
+      behavior: 'smooth'
+    });
+  }
+
   function renderInPlaceFocus(scrollToActive = true) {
     backdropEl.classList.add('hidden');
     bottomBarEl.classList.remove('hidden');
@@ -699,11 +925,20 @@
 
     chunks.forEach((nodes, idx) => {
       const state = idx === currentIndex ? 'active' : 'dim';
-      nodes.forEach(node => {
+      nodes.forEach((node, nIdx) => {
         node.setAttribute('data-cr-chunk', String(idx));
         node.setAttribute('data-cr-state', state);
+        if (nodes.length === 1) {
+          node.setAttribute('data-cr-pos', 'single');
+        } else if (nIdx === 0) {
+          node.setAttribute('data-cr-pos', 'first');
+        } else if (nIdx === nodes.length - 1) {
+          node.setAttribute('data-cr-pos', 'last');
+        } else {
+          node.setAttribute('data-cr-pos', 'mid');
+        }
+
         node.onclick = (e) => {
-          // 避免拦截正文内的正常超链接点击
           if (e.target.closest('a')) return;
           e.stopPropagation();
           goToChunk(idx, 'none', true);
@@ -711,14 +946,14 @@
       });
     });
 
-    if (scrollToActive && chunks[currentIndex]?.[0]) {
-      chunks[currentIndex][0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (scrollToActive) {
+      scrollActiveChunkToCenter(chunks[currentIndex]);
     }
     updateProgressUI();
     saveState();
   }
 
-  // 构建流式滚动的所有卡片
+  // ==================== 9. 沉浸卡片模式（3D 书页翻转 & 上下流式） ====================
   function buildScrollStage() {
     stageScrollEl.innerHTML = chunks.map((nodes, idx) => `
       <article class="scroll-card ${idx === currentIndex ? 'active' : ''}" data-idx="${idx}">
@@ -738,7 +973,6 @@
     });
   }
 
-  // 渲染沉浸卡片模式
   function renderCardMode(direction = 'none', scrollToActive = true) {
     clearInPlaceMarks();
     backdropEl.classList.remove('hidden');
@@ -756,8 +990,8 @@
         pagedCardEl.scrollTop = 0;
       } else if (!isTransitioning) {
         isTransitioning = true;
-        const outClass = direction === 'next' ? 'slide-out-left' : 'slide-out-right';
-        const inClass = direction === 'next' ? 'slide-in-right' : 'slide-in-left';
+        const outClass = direction === 'next' ? 'flip-out-next' : 'flip-out-prev';
+        const inClass = direction === 'next' ? 'flip-in-next' : 'flip-in-prev';
         pagedCardEl.classList.add(outClass);
 
         setTimeout(() => {
@@ -772,10 +1006,9 @@
               isTransitioning = false;
             });
           });
-        }, 160);
+        }, 180);
       }
     } else {
-      // 上下流式模式
       stagePagedEl.classList.add('hidden');
       stageScrollEl.classList.remove('hidden');
       bottomBarEl.classList.add('hidden');
@@ -813,8 +1046,7 @@
     });
   }
 
-  // ==================== 7. 事件绑定 ====================
-  // 模式切换（沉浸卡片 <-> 原位聚焦）
+  // ==================== 10. 事件绑定 ====================
   shadow.querySelectorAll('#modeSwitch .pill-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       settings.mode = btn.dataset.mode;
@@ -823,7 +1055,6 @@
     });
   });
 
-  // 布局切换（左右翻页 <-> 上下流式）
   shadow.querySelectorAll('#layoutSwitch .pill-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       settings.cardLayout = btn.dataset.layout;
@@ -833,7 +1064,6 @@
     });
   });
 
-  // 上下流式滚动监听：自动高亮屏幕中央的卡片并保存进度
   let scrollTicking = false;
   stageScrollEl.addEventListener('scroll', () => {
     if (scrollTicking || settings.mode !== 'card' || settings.cardLayout !== 'scroll') return;
@@ -865,11 +1095,9 @@
     });
   });
 
-  // 翻页按钮
   $('prevBtn').addEventListener('click', () => goToChunk(currentIndex - 1, 'prev', true));
   $('nextBtn').addEventListener('click', () => goToChunk(currentIndex + 1, 'next', true));
 
-  // 设置浮层交互
   $('settingsBtn').addEventListener('click', (e) => {
     e.stopPropagation();
     popoverEl.classList.toggle('open');
@@ -896,7 +1124,17 @@
     });
   });
 
-  // 动态调整块大小（按阅读比例自动重算位置）
+  // 字体大小实时调节
+  const popFontRange = $('popFontRange');
+  const popFontVal = $('popFontSizeVal');
+  popFontRange.addEventListener('input', () => {
+    settings.fontSize = Number(popFontRange.value);
+    popFontVal.textContent = `${settings.fontSize} px`;
+    applyThemeAndFont();
+  });
+  popFontRange.addEventListener('change', () => saveState());
+
+  // 单块字数实时调节
   const popRange = $('popChunkRange');
   const popVal = $('popChunkSizeVal');
   popRange.addEventListener('input', () => {
@@ -907,12 +1145,13 @@
     settings.chunkSize = Number(popRange.value);
     chunks = buildChunks(rawBlocks, settings.chunkSize);
     currentIndex = Math.min(Math.round(ratio * (chunks.length - 1)), chunks.length - 1);
+    renderProgressNodes();
     if (settings.cardLayout === 'scroll') buildScrollStage();
     goToChunk(currentIndex, 'none', true);
-    showToast(`已按 ${settings.chunkSize} 字重新切分为 ${chunks.length} 块`);
+    showToast(`已按 ${settings.chunkSize} 字重新聚合为 ${chunks.length} 块`);
   });
 
-  // 摘录笔记
+  // 摘录与导出笔记
   function toggleBookmark() {
     const existIdx = savedNotes.findIndex(n => n.chunkIndex === currentIndex);
     if (existIdx >= 0) {
@@ -932,7 +1171,6 @@
   }
   $('bookmarkBtn').addEventListener('click', toggleBookmark);
 
-  // 导出 Markdown 笔记
   $('exportBtn').addEventListener('click', async () => {
     if (savedNotes.length === 0) {
       showToast('请先点击“☆ 摘录本块”收藏至少一段内容');
@@ -954,8 +1192,6 @@
     });
 
     const fullMd = mdLines.join('\n');
-
-    // 同时复制到剪贴板并触发 .md 文件下载
     try { await navigator.clipboard.writeText(fullMd); } catch (_) {}
 
     const blob = new Blob([fullMd], { type: 'text/markdown;charset=utf-8' });
@@ -969,16 +1205,16 @@
     showToast(`已导出 ${savedNotes.length} 条笔记（同步复制至剪贴板）`);
   });
 
-  // 键盘快捷键
+  // 键盘快捷键（同时支持左右与上下方向键切换块）
   function onKeyDown(e) {
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
     if (e.key === 'Escape') {
       window.__chunkReaderCleanup();
-    } else if (e.key === 'ArrowRight') {
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       if (settings.mode === 'card' && settings.cardLayout === 'scroll') return;
       e.preventDefault();
       goToChunk(currentIndex + 1, 'next', true);
-    } else if (e.key === 'ArrowLeft') {
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
       if (settings.mode === 'card' && settings.cardLayout === 'scroll') return;
       e.preventDefault();
       goToChunk(currentIndex - 1, 'prev', true);
@@ -988,7 +1224,6 @@
   }
   document.addEventListener('keydown', onKeyDown);
 
-  // 清理函数
   window.__chunkReaderCleanup = () => {
     document.removeEventListener('keydown', onKeyDown);
     clearInPlaceMarks();
@@ -999,15 +1234,18 @@
   };
   $('closeBtn').addEventListener('click', window.__chunkReaderCleanup);
 
-  // ==================== 8. 初始化加载历史与配置 ====================
+  // ==================== 11. 初始化 ====================
   chrome.storage.local.get(['cr_settings', pageKey], (res) => {
     if (res.cr_settings) {
       settings = { ...settings, ...res.cr_settings };
     }
     popRange.value = settings.chunkSize;
     popVal.textContent = `${settings.chunkSize} 字`;
+    popFontRange.value = settings.fontSize;
+    popFontVal.textContent = `${settings.fontSize} px`;
 
     chunks = buildChunks(rawBlocks, settings.chunkSize);
+    renderProgressNodes();
 
     if (res[pageKey]) {
       if (typeof res[pageKey].currentIndex === 'number') {

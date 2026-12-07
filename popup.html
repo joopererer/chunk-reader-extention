@@ -27,7 +27,7 @@
       align-items: center;
       margin-bottom: 14px;
     }
-    .header h3 { margin: 0; font-size: 15px; letter-spacing: 0.3px; }
+    .header h3 { margin: 0; font-size: 15px; }
     .badge {
       font-size: 11px;
       background: rgba(225, 29, 72, 0.15);
@@ -50,8 +50,8 @@
     .btn-primary:hover { background: var(--accent-hover); }
 
     .section {
-      margin-top: 14px;
-      padding-top: 12px;
+      margin-top: 13px;
+      padding-top: 11px;
       border-top: 1px solid var(--border);
     }
     .label-row {
@@ -60,11 +60,10 @@
       align-items: center;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .val-tag { color: var(--text); font-weight: 600; }
 
-    /* 分段选择器 */
     .seg-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -89,7 +88,6 @@
       font-weight: 600;
     }
 
-    /* 主题色块 */
     .theme-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -102,21 +100,17 @@
       text-align: center;
       font-size: 11px;
       cursor: pointer;
-      transition: transform 0.1s, border-color 0.15s;
     }
-    .theme-chip.active { border-color: var(--accent); }
-    .theme-chip:hover { transform: translateY(-1px); }
+    .theme-chip.active { border-color: var(--accent); font-weight: 600; }
 
-    /* 滑块 */
     input[type="range"] {
       width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
     }
 
-    /* 历史列表 */
     .history-list {
-      max-height: 170px;
+      max-height: 150px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -129,7 +123,6 @@
       font-size: 12px;
       cursor: pointer;
       border-left: 3px solid var(--accent);
-      transition: background 0.15s;
     }
     .history-item:hover { background: #27272c; }
     .item-title {
@@ -150,7 +143,7 @@
 <body>
   <div class="header">
     <h3>ChunkReader</h3>
-    <span class="badge">v2.0 双模版</span>
+    <span class="badge">v2.1 精调版</span>
   </div>
 
   <button id="startBtn" class="btn-primary">开始 / 切换阅读模式</button>
@@ -166,9 +159,17 @@
   <div class="section">
     <div class="label-row">
       <span>单块目标字数</span>
-      <span class="val-tag" id="chunkSizeLabel">450 字</span>
+      <span class="val-tag" id="chunkSizeLabel">500 字</span>
     </div>
-    <input type="range" id="chunkSizeRange" min="150" max="1000" step="50" value="450" />
+    <input type="range" id="chunkSizeRange" min="150" max="1500" step="50" value="500" />
+  </div>
+
+  <div class="section">
+    <div class="label-row">
+      <span>沉浸正文字号</span>
+      <span class="val-tag" id="fontSizeLabel">18 px</span>
+    </div>
+    <input type="range" id="fontSizeRange" min="14" max="24" step="1" value="18" />
   </div>
 
   <div class="section">

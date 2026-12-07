@@ -1,9 +1,10 @@
 const DEFAULT_SETTINGS = {
-  mode: 'card',        // 'card' | 'focus'
-  cardLayout: 'paged', // 'paged' | 'scroll'
-  chunkSize: 450,
-  theme: 'obsidian',   // 'obsidian' | 'sepia' | 'paper' | 'forest'
-  fontFamily: 'sans'   // 'sans' | 'serif' | 'mono'
+  mode: 'card',
+  cardLayout: 'paged',
+  chunkSize: 500,
+  fontSize: 18,
+  theme: 'obsidian',
+  fontFamily: 'sans'
 };
 
 async function getSettings() {
@@ -21,7 +22,6 @@ async function saveSettings(partial) {
 async function initUI() {
   const settings = await getSettings();
 
-  // 模式高亮
   const modeBtns = document.querySelectorAll('#modeGroup .seg-btn');
   modeBtns.forEach(btn => {
     btn.classList.toggle('active', btn.dataset.val === settings.mode);
@@ -32,7 +32,7 @@ async function initUI() {
     });
   });
 
-  // 块大小滑块
+  // 字数滑块
   const rangeEl = document.getElementById('chunkSizeRange');
   const labelEl = document.getElementById('chunkSizeLabel');
   rangeEl.value = settings.chunkSize;
@@ -42,6 +42,18 @@ async function initUI() {
   });
   rangeEl.addEventListener('change', async () => {
     await saveSettings({ chunkSize: Number(rangeEl.value) });
+  });
+
+  // 字号滑块
+  const fontRangeEl = document.getElementById('fontSizeRange');
+  const fontLabelEl = document.getElementById('fontSizeLabel');
+  fontRangeEl.value = settings.fontSize;
+  fontLabelEl.textContent = `${settings.fontSize} px`;
+  fontRangeEl.addEventListener('input', () => {
+    fontLabelEl.textContent = `${fontRangeEl.value} px`;
+  });
+  fontRangeEl.addEventListener('change', async () => {
+    await saveSettings({ fontSize: Number(fontRangeEl.value) });
   });
 
   // 主题选择
@@ -55,7 +67,6 @@ async function initUI() {
     });
   });
 
-  // 启动/注入阅读器
   document.getElementById('startBtn').addEventListener('click', async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
