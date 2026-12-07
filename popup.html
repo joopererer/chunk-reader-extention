@@ -3,82 +3,188 @@
 <head>
   <meta charset="UTF-8" />
   <style>
+    :root {
+      --bg: #121214;
+      --surface: #1c1c1f;
+      --border: #2a2a2e;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+    }
+    * { box-sizing: border-box; }
     body {
-      width: 300px;
+      width: 340px;
       margin: 0;
       padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #141414;
-      color: #f5f5f5;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
-    h3 {
-      margin: 0 0 12px;
-      font-size: 15px;
+    .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 14px;
+    }
+    .header h3 { margin: 0; font-size: 15px; letter-spacing: 0.3px; }
+    .badge {
+      font-size: 11px;
+      background: rgba(225, 29, 72, 0.15);
+      color: #fb7185;
+      padding: 2px 6px;
+      border-radius: 4px;
     }
     .btn-primary {
       width: 100%;
-      padding: 10px;
-      background: #e11d48;
+      padding: 11px;
+      background: var(--accent);
       color: #fff;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s;
     }
-    .btn-primary:hover {
-      background: #be123c;
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .section {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
-    .history-title {
-      margin: 16px 0 8px;
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-size: 12px;
-      color: #888;
-      border-bottom: 1px solid #262626;
-      padding-bottom: 4px;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
+    .val-tag { color: var(--text); font-weight: 600; }
+
+    /* 分段选择器 */
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 8px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: #2e2e34;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* 主题色块 */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .theme-chip {
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 11px;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .theme-chip.active { border-color: var(--accent); }
+    .theme-chip:hover { transform: translateY(-1px); }
+
+    /* 滑块 */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* 历史列表 */
     .history-list {
-      max-height: 220px;
+      max-height: 170px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
     .history-item {
-      background: #1f1f1f;
+      background: var(--surface);
       padding: 8px 10px;
       border-radius: 6px;
       font-size: 12px;
       cursor: pointer;
-      border-left: 3px solid #e11d48;
+      border-left: 3px solid var(--accent);
+      transition: background 0.15s;
     }
-    .history-item:hover {
-      background: #292929;
-    }
+    .history-item:hover { background: #27272c; }
     .item-title {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       margin-bottom: 4px;
-      color: #e5e5e5;
+      color: #e4e4e7;
     }
     .item-meta {
       display: flex;
       justify-content: space-between;
-      color: #999;
+      color: var(--muted);
       font-size: 11px;
     }
   </style>
 </head>
 <body>
-  <h3><span>ChunkReader</span><span style="font-size:11px;color:#888;">v1.0</span></h3>
-  <button id="startBtn" class="btn-primary">开始 / 继续分块阅读当前页</button>
+  <div class="header">
+    <h3>ChunkReader</h3>
+    <span class="badge">v2.0 双模版</span>
+  </div>
 
-  <div class="history-title">最近阅读进度</div>
-  <div id="historyList" class="history-list"></div>
+  <button id="startBtn" class="btn-primary">开始 / 切换阅读模式</button>
+
+  <div class="section">
+    <div class="label-row"><span>默认交互模式</span></div>
+    <div class="seg-group" id="modeGroup">
+      <button class="seg-btn" data-val="card">沉浸卡片模式</button>
+      <button class="seg-btn" data-val="focus">原位网页聚焦</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label-row">
+      <span>单块目标字数</span>
+      <span class="val-tag" id="chunkSizeLabel">450 字</span>
+    </div>
+    <input type="range" id="chunkSizeRange" min="150" max="1000" step="50" value="450" />
+  </div>
+
+  <div class="section">
+    <div class="label-row"><span>阅读配色主题</span></div>
+    <div class="theme-grid" id="themeGroup">
+      <div class="theme-chip" data-val="obsidian" style="background:#141416;color:#e4e4e7;">暗夜黑</div>
+      <div class="theme-chip" data-val="sepia" style="background:#f4ecd8;color:#3d3527;">暖纸黄</div>
+      <div class="theme-chip" data-val="paper" style="background:#ffffff;color:#1f2328;">极简白</div>
+      <div class="theme-chip" data-val="forest" style="background:#13211c;color:#d6e5de;">墨绿夜</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label-row"><span>最近阅读进度</span></div>
+    <div id="historyList" class="history-list"></div>
+  </div>
 
   <script src="popup.js"></script>
 </body>

@@ -1,13 +1,73 @@
-document.getElementById('startBtn').addEventListener('click', async () => {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) return;
+const DEFAULT_SETTINGS = {
+  mode: 'card',        // 'card' | 'focus'
+  cardLayout: 'paged', // 'paged' | 'scroll'
+  chunkSize: 450,
+  theme: 'obsidian',   // 'obsidian' | 'sepia' | 'paper' | 'forest'
+  fontFamily: 'sans'   // 'sans' | 'serif' | 'mono'
+};
 
-  await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
-    files: ['reader.js']
+async function getSettings() {
+  const res = await chrome.storage.local.get('cr_settings');
+  return { ...DEFAULT_SETTINGS, ...(res.cr_settings || {}) };
+}
+
+async function saveSettings(partial) {
+  const current = await getSettings();
+  const next = { ...current, ...partial };
+  await chrome.storage.local.set({ cr_settings: next });
+  return next;
+}
+
+async function initUI() {
+  const settings = await getSettings();
+
+  // 模式高亮
+  const modeBtns = document.querySelectorAll('#modeGroup .seg-btn');
+  modeBtns.forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.val === settings.mode);
+    btn.addEventListener('click', async () => {
+      modeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      await saveSettings({ mode: btn.dataset.val });
+    });
   });
-  window.close();
-});
+
+  // 块大小滑块
+  const rangeEl = document.getElementById('chunkSizeRange');
+  const labelEl = document.getElementById('chunkSizeLabel');
+  rangeEl.value = settings.chunkSize;
+  labelEl.textContent = `${settings.chunkSize} 字`;
+  rangeEl.addEventListener('input', () => {
+    labelEl.textContent = `${rangeEl.value} 字`;
+  });
+  rangeEl.addEventListener('change', async () => {
+    await saveSettings({ chunkSize: Number(rangeEl.value) });
+  });
+
+  // 主题选择
+  const themeChips = document.querySelectorAll('#themeGroup .theme-chip');
+  themeChips.forEach(chip => {
+    chip.classList.toggle('active', chip.dataset.val === settings.theme);
+    chip.addEventListener('click', async () => {
+      themeChips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      await saveSettings({ theme: chip.dataset.val });
+    });
+  });
+
+  // 启动/注入阅读器
+  document.getElementById('startBtn').addEventListener('click', async () => {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return;
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: ['reader.js']
+    });
+    window.close();
+  });
+
+  loadHistory();
+}
 
 async function loadHistory() {
   const data = await chrome.storage.local.get(null);
@@ -23,13 +83,14 @@ async function loadHistory() {
   }
 
   listEl.innerHTML = entries.map(item => {
-    const percent = Math.round(((item.currentIndex + 1) / item.totalChunks) * 100);
+    const percent = Math.round(((item.currentIndex + 1) / Math.max(item.totalChunks, 1)) * 100);
+    const noteCount = (item.notes || []).length;
     return `
       <div class="history-item" data-url="${item.url}">
         <div class="item-title" title="${item.title}">${item.title || item.url}</div>
         <div class="item-meta">
-          <span>第 ${item.currentIndex + 1} / ${item.totalChunks} 块</span>
-          <span style="color:#fb7185;">${percent}%</span>
+          <span>第 ${item.currentIndex + 1}/${item.totalChunks} 块${noteCount ? ` · ${noteCount}条笔记` : ''}</span>
+          <span style="color:#fb7185;font-weight:600;">${percent}%</span>
         </div>
       </div>
     `;
@@ -42,4 +103,4 @@ async function loadHistory() {
   });
 }
 
-loadHistory();
+initUI();

@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "ChunkReader - 长文分块与进度阅读器",
-  "version": "1.0.0",
-  "description": "将长网页文章切分为可快速读完的短块，并自动记录阅读进度。",
+  "name": "ChunkReader - 长文分块与专注进度阅读器",
+  "version": "2.0.0",
+  "description": "支持沉浸卡片与原位聚焦双模式的长文分块阅读器，内置多主题配色、字数调节、进度记忆与 Markdown 笔记导出。",
   "permissions": ["activeTab", "scripting", "storage"],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "开始分块阅读"
+    "default_title": "ChunkReader 设置与阅读"
   }
 }
