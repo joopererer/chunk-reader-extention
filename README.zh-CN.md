@@ -132,3 +132,7 @@ article-chunk-reader/
 ## 发布说明
 
 > 打包上传 Chrome Web Store 的 `.zip` 中仅需包含扩展运行文件（`manifest.json`、`icons/`、`popup.html`、`popup.js`、`reader.js`），请勿将 `README.md`、`CHANGELOG.md` 等文档打进发布压缩包。
+
+## 隐私政策
+
+[隐私政策](PRIVACY.md)

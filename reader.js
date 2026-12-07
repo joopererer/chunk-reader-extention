@@ -155,7 +155,7 @@
       colorScheme: 'Thème de couleur',
       themeObsidian: 'Obsidienne', themeSepia: 'Sépia', themePaper: 'Papier', themeForest: 'Forêt',
       bodyFont: 'Police du corps',
-      fontSans: 'Sans empattement', fontSerif: 'Avec empattement', fontMono: 'Chasse fixe',
+      fontSans: 'Sans-serif', fontSerif: 'Sérif', fontMono: 'Monospace',
       fontSizeLabel: 'Taille de police', fontSizeUnit: '{n} px',
       chunkSizeLabel: 'Taille des blocs', chunkSizeUnit: '{n} car.',
       voiceLabel: 'Voix TTS (aperçu après sélection)', voiceDefault: 'Voix système par défaut',
@@ -824,6 +824,30 @@
         font-size: 12px;
         color: var(--muted);
         margin-bottom: 6px;
+        gap: 8px;
+      }
+      .pop-label > span:first-child {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .pop-label > span:last-child {
+        flex-shrink: 0;
+        white-space: nowrap;
+        margin-left: 8px;
+        text-align: right;
+      }
+      #fontSwitch .pill-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 6px 4px;
+        font-size: 12px;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .theme-dots {
         display: grid;
@@ -2172,8 +2196,12 @@
     e.stopPropagation();
     popoverEl.classList.toggle('open');
   });
-  shadow.addEventListener('click', (e) => {
-    if (!e.target.closest('#settingsPopover') && !e.target.closest('#settingsBtn')) {
+  // 点击外部关闭设置弹窗（监听 document + composedPath 以捕获 Shadow DOM 外部的点击）
+  document.addEventListener('click', (e) => {
+    const path = e.composedPath();
+    const containsPopover = path.some(el => el === popoverEl);
+    const containsSettingsBtn = path.some(el => el === $('settingsBtn'));
+    if (!containsPopover && !containsSettingsBtn) {
       popoverEl.classList.remove('open');
     }
   });

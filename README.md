@@ -136,3 +136,7 @@ article-chunk-reader/
 ## Release Notes
 
 > When packaging for Chrome Web Store upload, the `.zip` should only include extension runtime files (`manifest.json`, `icons/`, `popup.html`, `popup.js`, `reader.js`). Do not include `README.md`, `CHANGELOG.md`, or other documentation in the release package.
+
+## Privacy
+
+[Privacy Policy](PRIVACY.md)

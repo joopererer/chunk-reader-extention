@@ -2,6 +2,15 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.4.1] - 2026-12-08
+
+### 修复
+
+- **法语界面设置面板文字溢出**：
+  - 字体选项卡文案简化为法语标准排版术语：`Sans-serif` / `Sérif` / `Monospace`（替换过长的 `Sans empattement` / `Avec empattement` / `Chasse fixe`）。
+  - 设置面板分段按钮（`#fontSwitch .pill-btn`）添加 `flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis;` 防溢出。
+  - 滑块标题行（`.pop-label`）左右结构添加 Flexbox 防挤压：左侧标签 `flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;`，右侧数值 `flex-shrink: 0; white-space: nowrap; margin-left: 8px; text-align: right;`。
+
 ## [Unreleased]
 
 ### 计划新增
