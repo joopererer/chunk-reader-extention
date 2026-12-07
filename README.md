@@ -1,36 +1,78 @@
-# ChunkReader
+<div align="center">
+  <h1>ChunkReader</h1>
+  <p>Article Chunking & Focus Reader for Long Web Pages (Immersive Card & In-Place Focus Modes)</p>
+  <p>
+    <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Chrome-MV3-4285F4?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome" />
+    <img src="https://img.shields.io/badge/Edge-MV3-0078D7?style=flat-square&logo=microsoftedge&logoColor=white" alt="Edge" />
+    <img src="https://img.shields.io/badge/Firefox-109%2B-FF7139?style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Firefox" />
+  </p>
+</div>
 
-零构建依赖（Manifest V3）的网页长文分块与专注进度阅读器。
+A zero-build, Manifest V3 browser extension for chunking long articles and reading with focus.
 
-将长网页文章智能切分为易读短块，支持沉浸卡片与原位聚焦双模式、可拖拽进度记忆、智能语音朗读与 Markdown 笔记导出。
+Intelligently splits lengthy web pages into digestible chunks, supporting dual reading modes (Immersive Card & In-Place Focus), draggable progress scrubbing with preview, TTS read-aloud, and Markdown note export.
 
-## 核心功能（v1.0.0）
+## Key Features (v1.0.0)
 
-### 双模式阅读
+### Dual Reading Modes
 
-- **沉浸卡片模式**：支持"单块卡片"渐入渐出与"上下流式"滚动聚焦两种子模式。
-- **原位网页聚焦模式**：在当前页面高亮当前块，淡化其余内容，无需离开原文布局。
+- **Immersive Card Mode**: Two sub-modes — "single card" fade-in/out transitions and "top-bottom flow" scroll-focused reading.
+- **In-Place Focus Mode**: Highlights the current chunk while dimming the rest, keeping you in the original page layout.
 
-### 智能分块与进度记忆
+### Smart Content Chunking & Progress Memory
 
-- 按目标字数智能聚合段落、代码块、表格与插图。
-- 自动持久化每篇文章的阅读进度与摘录。
+- Intelligently aggregates paragraphs, code blocks, tables, and images by target word count.
+- Automatically persists reading progress and excerpts for each article.
 
-### 可拖拽进度条与预览
+### Interactive Progress Scrubber
 
-- 支持节点跳转与悬浮标题预览，快速定位任意分块。
+- Draggable progress bar with node jumping and hover title preview for quick navigation to any chunk.
 
-### 外观与语音朗读
+### 4 Themes & Typography
 
-- 内置 **暗夜黑、暖纸黄、极简白、墨绿夜** 4 套主题。
-- 支持字体切换、字号 / 块粒度调节。
-- 系统音色试听、语速调节（0.7x – 2.0x）及逐句高亮连播。
+- Built-in themes: **Midnight Black, Warm Paper, Minimal White, Ink Green Night**.
+- Font switching, font size and chunk granularity adjustment.
+- System voice preview, speed control (0.7x – 2.0x), and sentence-by-sentence highlight sync.
 
-### Markdown 笔记导出
+### TTS Read-Aloud with Voice Preview
 
-- 一键摘录重点块并导出 / 复制为标准 Markdown 文档。
+- Listen to system voices before selecting, adjust playback speed, and follow along with sentence-by-sentence highlighting.
 
-## 目录结构
+### Markdown Note Export
+
+- One-click excerpt of key chunks with export/copy to standard Markdown documents.
+
+## Installation
+
+### Chrome / Edge / Brave
+
+1. Download `*-chromium.zip` from [GitHub Releases](../../releases) and extract to a local folder.
+2. Open the browser's extension management page (`chrome://extensions/`).
+3. Enable **Developer mode** in the top-right corner.
+4. Click **Load unpacked** and select the extracted folder.
+5. Click the ChunkReader icon in the toolbar on any article page to start chunked reading.
+
+### Firefox (109+)
+
+1. Download `*-firefox.xpi` (or `.zip`) from [GitHub Releases](../../releases).
+2. Enter `about:debugging#/runtime/this-firefox` in the address bar.
+3. Click **Temporarily Load Add-on** and select the downloaded file.
+
+> For permanent installation, click the gear icon on the Firefox Add-ons page and select "Debug Add-ons" to load.
+
+### Keyboard Shortcuts
+
+| Key | Action |
+|-----|--------|
+| `←` / `→` | Navigate previous / next chunk |
+| `R` | Start / pause read-aloud |
+| `B` | Bookmark current chunk to notes |
+| `ESC` | Exit reading mode |
+
+## Project Structure
 
 ```
 article-chunk-reader/
@@ -46,30 +88,13 @@ article-chunk-reader/
 └── CHANGELOG.md
 ```
 
-## 安装与使用
+## Roadmap
 
-1. 克隆或下载本仓库到本地。
-2. 打开 Chrome，访问 `chrome://extensions/`。
-3. 开启右上角 **开发者模式**。
-4. 点击 **加载已解压的扩展程序**，选择本项目根目录。
-5. 在任意网页文章页面点击工具栏 ChunkReader 图标即可开始分块阅读。
+- [ ] **Image Lightbox Zoom**: Click article images to view in fullscreen lightbox with pinch-to-zoom and drag-to-pan.
+- [ ] **i18n Localization**: Integrate Chrome `_locales` spec with full support for English (en), Simplified Chinese (zh_CN), and French (fr).
+- [ ] **Enhanced TTS Speed Controls**: Optimize speed adjustment responsiveness, fine-tune via shortcuts, and remember resume points.
+- [ ] **Realistic Page-Curl Animation**: Lightweight Canvas curve-mesh implementation for paper-curl page-turning animation without glare or lag.
 
-### 快捷键
+## Release Notes
 
-| 按键 | 功能 |
-|------|------|
-| `←` / `→` | 切换上 / 下一个分块 |
-| `R` | 开始 / 暂停语音朗读 |
-| `B` | 摘录当前块到笔记 |
-| `ESC` | 退出阅读模式 |
-
-## 后续开发路线图（Roadmap）
-
-- [ ] **图片放大浏览（Lightbox）**：点击文章插图支持全屏灯箱缩放与拖拽查看细节。
-- [ ] **多语言本地化（i18n）**：接入 Chrome `_locales` 规范，完整支持简体中文（zh_CN）、英文（en）与法文（fr）。
-- [ ] **语音朗读体验增强**：优化倍速调节响应、快捷键微调语速与断点续读记忆。
-- [ ] **高拟真物理翻页效果**：基于轻量化 Canvas 曲线网格实现无反光、零卡顿的纸张弯曲翻页动画。
-
-## 发布说明
-
-> 打包上传 Chrome Web Store 的 `.zip` 中仅需包含扩展运行文件（`manifest.json`、`icons/`、`popup.html`、`popup.js`、`reader.js`），请勿将 `README.md`、`CHANGELOG.md` 等文档打进发布压缩包。
+> When packaging for Chrome Web Store upload, the `.zip` should only include extension runtime files (`manifest.json`, `icons/`, `popup.html`, `popup.js`, `reader.js`). Do not include `README.md`, `CHANGELOG.md`, or other documentation in the release package.

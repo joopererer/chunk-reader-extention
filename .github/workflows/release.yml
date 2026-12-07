@@ -1,0 +1,29 @@
+name: Build & Release Extension
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Package Chromium & Firefox Archives
+        run: |
+          VERSION=${GITHUB_REF_NAME}
+          zip -r chunk-reader-${VERSION}-chromium.zip manifest.json popup.html popup.js reader.js icons/*.png
+          cp chunk-reader-${VERSION}-chromium.zip chunk-reader-${VERSION}-firefox.xpi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            chunk-reader-${{ github.ref_name }}-chromium.zip
+            chunk-reader-${{ github.ref_name }}-firefox.xpi
+          generate_release_notes: true
