@@ -1,0 +1,4 @@
+{
+  "extName": { "message": "ChunkReader - Lecteur par Blocs et Mode Focus" },
+  "extDesc": { "message": "Découpez les longs articles web en blocs faciles à lire avec modes Carte Immersive et Focus sur place, suivi de progression, lecture vocale TTS et export Markdown." }
+}
