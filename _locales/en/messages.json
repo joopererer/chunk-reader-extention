@@ -1,4 +1,6 @@
 {
   "extName": { "message": "ChunkReader - Article Chunker & Focus Reader" },
-  "extDesc": { "message": "Split long web articles into bite-sized chunks with Immersive Card & In-Place Focus modes, progress tracking, TTS read-aloud, and Markdown export." }
+  "extDesc": { "message": "Split long web articles into bite-sized chunks with Immersive Card & In-Place Focus modes, progress tracking, TTS read-aloud, and Markdown export." },
+  "contextMenuStart": { "message": "Read with ChunkReader" },
+  "shortcutToggleDesc": { "message": "Toggle ChunkReader on the current page" }
 }

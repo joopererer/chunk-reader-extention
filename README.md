@@ -45,6 +45,23 @@ Intelligently splits lengthy web pages into digestible chunks, supporting dual r
 
 - One-click excerpt of key chunks with export/copy to standard Markdown documents.
 
+## What's New in v1.3.0
+
+### Right-Click Menu & Global Shortcut
+
+- **Right-click menu**: Right-click on any page to quickly launch ChunkReader via the context menu (works on page and text selection).
+- **Global shortcut `Alt+Shift+R`**: Toggle ChunkReader on the current tab from anywhere — no need to click the toolbar icon.
+- Graceful error handling on restricted pages (`chrome://`, `edge://`, `about:`).
+
+### TTS Engine Overhaul
+
+- **Smart voice filtering**: Local stable voices are prioritized and tagged `[Local]`; ghost cloud voices (e.g. Microsoft Online/Natural voices that only work in Edge) are filtered out or grouped under `[Edge / Cloud Required]` to prevent playback errors.
+- **Auto language matching**: Automatically detects article language (Chinese / English / French) and selects the best matching local voice.
+- **Speed capsules**: Quick-pick buttons for 0.8x, 1.0x, 1.25x, 1.5x, 1.8x — instant speed change with visual highlight.
+- **Pause / Resume**: Pause and resume TTS playback without losing progress (button or `P` key).
+- **Speed adjustment without progress reset**: Changing speed mid-playback resumes from the current highlighted sentence, not the beginning of the chunk.
+- **Keyboard speed tuning**: `[` to slow down (-0.1x), `]` to speed up (+0.1x), with toast notification showing current speed.
+
 ## Installation
 
 ### Chrome / Edge / Brave
@@ -67,8 +84,11 @@ Intelligently splits lengthy web pages into digestible chunks, supporting dual r
 
 | Key | Action |
 |-----|--------|
+| `Alt+Shift+R` | Toggle ChunkReader on current page (global shortcut) |
 | `←` / `→` | Navigate previous / next chunk |
 | `R` | Start / pause read-aloud |
+| `P` | Pause / resume read-aloud |
+| `[` / `]` | Decrease / increase TTS speed by 0.1x |
 | `B` | Bookmark current chunk to notes |
 | `ESC` | Exit reading mode |
 
@@ -76,10 +96,15 @@ Intelligently splits lengthy web pages into digestible chunks, supporting dual r
 
 ```
 article-chunk-reader/
+├── _locales/
+│   ├── en/messages.json
+│   ├── fr/messages.json
+│   └── zh_CN/messages.json
 ├── icons/
 │   ├── icon16.png
 │   ├── icon48.png
 │   └── icon128.png
+├── background.js
 ├── manifest.json
 ├── popup.html
 ├── popup.js
@@ -91,8 +116,6 @@ article-chunk-reader/
 ## Roadmap
 
 - [ ] **Image Lightbox Zoom**: Click article images to view in fullscreen lightbox with pinch-to-zoom and drag-to-pan.
-- [ ] **i18n Localization**: Integrate Chrome `_locales` spec with full support for English (en), Simplified Chinese (zh_CN), and French (fr).
-- [ ] **Enhanced TTS Speed Controls**: Optimize speed adjustment responsiveness, fine-tune via shortcuts, and remember resume points.
 - [ ] **Realistic Page-Curl Animation**: Lightweight Canvas curve-mesh implementation for paper-curl page-turning animation without glare or lag.
 
 ## Release Notes

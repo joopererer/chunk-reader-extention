@@ -193,6 +193,14 @@ async function initUI() {
     window.close();
   });
 
+  const shortcutLink = document.getElementById('shortcutLink');
+  if (shortcutLink) {
+    shortcutLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+    });
+  }
+
   applyI18n();
   loadHistory();
 }

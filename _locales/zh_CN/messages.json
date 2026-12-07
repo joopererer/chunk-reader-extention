@@ -1,4 +1,6 @@
 {
   "extName": { "message": "ChunkReader - 长文分块与专注进度阅读器" },
-  "extDesc": { "message": "将长网页文章智能切分为易读短块，支持沉浸卡片与原位聚焦双模式、可拖拽进度记忆、智能语音朗读与 Markdown 笔记导出。" }
+  "extDesc": { "message": "将长网页文章智能切分为易读短块，支持沉浸卡片与原位聚焦双模式、可拖拽进度记忆、智能语音朗读与 Markdown 笔记导出。" },
+  "contextMenuStart": { "message": "使用 ChunkReader 阅读" },
+  "shortcutToggleDesc": { "message": "在当前页面开启 / 关闭 ChunkReader" }
 }

@@ -58,7 +58,7 @@
       autoNextLabel: '读完本块自动翻页连播',
       keyShortcutTitle: '自定义翻页按键', keyShortcutHint: '← / → 或 ↑ / ↓（默认启用）',
       keySpaceLabel: '空格键 (Space) 翻下一页', keyEnterLabel: '回车键 (Enter) 翻下一页',
-      navHintBase: '快捷键 {keys} 切换 · R 朗读',
+      navHintBase: '快捷键 {keys} 切换 · R 朗读 · P 暂停 · [ ] 调速',
       prevBtn: '← 上一块', nextBtn: '下一块 →', nextBtnDone: '已读完 ✓',
       toastNoContent: '未能在当前页面提取到足够的正文段落。',
       toastExtUpdated: '扩展已更新，请按 F5 刷新网页以继续同步进度',
@@ -84,7 +84,13 @@
       langAuto: '跟随系统 (Auto)', langZh: '简体中文', langEn: 'English', langFr: 'Français',
       tooltipCounter: '第 {n}/{total} 块',
       exportLinkLabel: '原文链接', exportProgressLabel: '阅读进度', exportTimeLabel: '导出时间',
-      exportChunkTitle: '摘录（第 {n} 块）', exportFilenameSuffix: '_笔记'
+      exportChunkTitle: '摘录（第 {n} 块）', exportFilenameSuffix: '_笔记',
+      speedCapsuleLabel: '快捷倍速',
+      voiceLocalTag: '[本地]',
+      voiceCloudTag: '[需 Edge / 云端]',
+      toastSpeedChanged: '语速：{n}x',
+      pauseBtn: '⏸ 暂停', resumeBtn: '▶ 继续',
+      navHintPause: 'P 暂停'
     },
     en: {
       modeCard: 'Immersive Card', modeFocus: 'In-Place Focus',
@@ -105,7 +111,7 @@
       autoNextLabel: 'Auto-advance after chunk',
       keyShortcutTitle: 'Custom Page Keys', keyShortcutHint: '← / → or ↑ / ↓ (default)',
       keySpaceLabel: 'Space bar for next chunk', keyEnterLabel: 'Enter key for next chunk',
-      navHintBase: 'Shortcuts {keys} · R to read',
+      navHintBase: 'Shortcuts {keys} · R read · P pause · [ ] speed',
       prevBtn: '← Prev', nextBtn: 'Next →', nextBtnDone: 'Done ✓',
       toastNoContent: 'Could not extract enough content from this page.',
       toastExtUpdated: 'Extension updated. Please press F5 to refresh and continue.',
@@ -131,7 +137,13 @@
       langAuto: 'Follow System (Auto)', langZh: '简体中文', langEn: 'English', langFr: 'Français',
       tooltipCounter: '{n}/{total}',
       exportLinkLabel: 'Original Link', exportProgressLabel: 'Reading Progress', exportTimeLabel: 'Exported',
-      exportChunkTitle: 'Excerpt (Chunk {n})', exportFilenameSuffix: '_notes'
+      exportChunkTitle: 'Excerpt (Chunk {n})', exportFilenameSuffix: '_notes',
+      speedCapsuleLabel: 'Quick Speed',
+      voiceLocalTag: '[Local]',
+      voiceCloudTag: '[Edge / Cloud]',
+      toastSpeedChanged: 'Speed: {n}x',
+      pauseBtn: '⏸ Pause', resumeBtn: '▶ Resume',
+      navHintPause: 'P pause'
     },
     fr: {
       modeCard: 'Carte Immersive', modeFocus: 'Focus sur place',
@@ -152,7 +164,7 @@
       autoNextLabel: 'Avance auto. après bloc',
       keyShortcutTitle: 'Raccourcis de page', keyShortcutHint: '← / → ou ↑ / ↓ (par défaut)',
       keySpaceLabel: 'Barre espace pour bloc suivant', keyEnterLabel: 'Entrée pour bloc suivant',
-      navHintBase: 'Raccourcis {keys} · R pour lire',
+      navHintBase: 'Raccourcis {keys} · R lire · P pause · [ ] vitesse',
       prevBtn: '← Préc.', nextBtn: 'Suiv. →', nextBtnDone: 'Terminé ✓',
       toastNoContent: 'Impossible d\'extraire assez de contenu de cette page.',
       toastExtUpdated: 'Extension mise à jour. Veuillez rafraîchir avec F5.',
@@ -178,7 +190,13 @@
       langAuto: 'Système (Auto)', langZh: '简体中文', langEn: 'English', langFr: 'Français',
       tooltipCounter: '{n}/{total}',
       exportLinkLabel: 'Lien original', exportProgressLabel: 'Progression', exportTimeLabel: 'Exporté',
-      exportChunkTitle: 'Extrait (Bloc {n})', exportFilenameSuffix: '_notes'
+      exportChunkTitle: 'Extrait (Bloc {n})', exportFilenameSuffix: '_notes',
+      speedCapsuleLabel: 'Vitesse rapide',
+      voiceLocalTag: '[Local]',
+      voiceCloudTag: '[Edge / Cloud]',
+      toastSpeedChanged: 'Vitesse : {n}x',
+      pauseBtn: '⏸ Pause', resumeBtn: '▶ Reprendre',
+      navHintPause: 'P pause'
     }
   };
 
@@ -513,6 +531,7 @@
 
   const ttsState = {
     isSpeaking: false,
+    isPaused: false,
     sentences: [],
     sentenceIndex: 0,
     keepAliveTimer: null,
@@ -1169,6 +1188,30 @@
         text-align: center;
         pointer-events: none;
       }
+
+      /* ==================== 快捷倍速胶囊 ==================== */
+      .speed-capsules {
+        display: flex;
+        gap: 5px;
+        margin-top: 6px;
+      }
+      .speed-capsule {
+        padding: 3px 8px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .speed-capsule:hover { border-color: var(--accent); color: var(--text); }
+      .speed-capsule.active {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+        font-weight: 600;
+      }
     </style>
 
     <div class="topbar">
@@ -1274,6 +1317,13 @@
           <span id="popRateVal">1.0x</span>
         </div>
         <input type="range" id="popRateRange" min="0.5" max="2.5" step="0.1" value="1.0" style="width:100%;accent-color:var(--accent);" />
+        <div class="speed-capsules" id="speedCapsules">
+          <button class="speed-capsule" data-rate="0.8">0.8x</button>
+          <button class="speed-capsule" data-rate="1.0">1.0x</button>
+          <button class="speed-capsule" data-rate="1.25">1.25x</button>
+          <button class="speed-capsule" data-rate="1.5">1.5x</button>
+          <button class="speed-capsule" data-rate="1.8">1.8x</button>
+        </div>
       </div>
 
       <div class="pop-row" style="display:flex;justify-content:space-between;align-items:center;">
@@ -1441,22 +1491,65 @@
     return window.speechSynthesis.getVoices() || [];
   }
 
+  function isGhostCloudVoice(voice) {
+    if (voice.localService) return false;
+    const isEdge = navigator.userAgent.includes('Edg/');
+    if (isEdge) return false;
+    const name = voice.name.toLowerCase();
+    if (name.includes('online') || name.includes('natural')) return true;
+    return false;
+  }
+
+  function detectTextLanguage(text) {
+    if (!text) return 'en';
+    const sample = text.slice(0, 200);
+    const zhChars = sample.match(/[\u4e00-\u9fff]/g);
+    const frWords = sample.match(/\b(le|la|les|de|des|un|une|et|en|du|est|que|qui|dans|pas|pour|sur|avec|je|nous|vous|il|elle|ce|cette|mais|ou|très)\b/gi);
+    if (zhChars && zhChars.length > sample.length * 0.1) return 'zh';
+    if (frWords && frWords.length > 3) return 'fr';
+    return 'en';
+  }
+
   function populateVoices() {
     const voices = getAvailableVoices();
     if (!voices.length) return;
 
     const selectEl = $('voiceSelect');
-    const sorted = [...voices].sort((a, b) => {
-      const aZh = a.lang.toLowerCase().includes('zh') ? 0 : 1;
-      const bZh = b.lang.toLowerCase().includes('zh') ? 0 : 1;
-      if (aZh !== bZh) return aZh - bZh;
-      const aNat = a.name.includes('Natural') || a.name.includes('Online') ? 0 : 1;
-      const bNat = b.name.includes('Natural') || b.name.includes('Online') ? 0 : 1;
-      return aNat - bNat;
+
+    const localVoices = [];
+    const cloudVoices = [];
+    voices.forEach(v => {
+      if (isGhostCloudVoice(v)) {
+        cloudVoices.push(v);
+      } else {
+        localVoices.push(v);
+      }
     });
 
-    selectEl.innerHTML = `<option value="">${t('voiceDefault')}</option>` +
-      sorted.map(v => `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`).join('');
+    const sortVoices = (arr) => arr.sort((a, b) => {
+      const aLocal = a.localService ? 0 : 1;
+      const bLocal = b.localService ? 0 : 1;
+      if (aLocal !== bLocal) return aLocal - bLocal;
+      return a.name.localeCompare(b.name);
+    });
+
+    sortVoices(localVoices);
+    sortVoices(cloudVoices);
+
+    let html = `<option value="">${t('voiceDefault')}</option>`;
+
+    localVoices.forEach(v => {
+      const tag = v.localService ? ` ${t('voiceLocalTag')}` : '';
+      html += `<option value="${v.voiceURI}">${v.name}${tag} (${v.lang})</option>`;
+    });
+
+    if (cloudVoices.length > 0) {
+      cloudVoices.forEach(v => {
+        html += `<option value="${v.voiceURI}">${v.name} ${t('voiceCloudTag')} (${v.lang})</option>`;
+      });
+    }
+
+    selectEl.innerHTML = html;
 
     if (settings.ttsVoiceURI) {
       selectEl.value = settings.ttsVoiceURI;
@@ -1477,13 +1570,26 @@
       if (exact) return exact;
     }
 
-    const pool = preferLocalFallback ? voices.filter(v => v.localService !== false) : voices;
-    const searchPool = pool.length ? pool : voices;
+    const pool = preferLocalFallback
+      ? voices.filter(v => v.localService && !isGhostCloudVoice(v))
+      : voices.filter(v => !isGhostCloudVoice(v));
+    const searchPool = pool.length ? pool : voices.filter(v => v.localService);
+    const finalPool = searchPool.length ? searchPool : voices;
 
-    return searchPool.find(v => v.lang.toLowerCase().includes('zh') && (v.name.includes('Natural') || v.name.includes('Xiaoxiao'))) ||
-      searchPool.find(v => v.lang.toLowerCase().includes('zh')) ||
-      searchPool.find(v => v.default) ||
-      searchPool[0];
+    // 检测当前块文本语言
+    let textLang = 'en';
+    if (ttsState.sentences.length > 0) {
+      const sampleText = ttsState.sentences.slice(0, 3).map(s => s.text).join(' ');
+      textLang = detectTextLanguage(sampleText);
+    }
+
+    const langMap = { zh: 'zh', en: 'en', fr: 'fr' };
+    const targetLang = langMap[textLang] || 'en';
+
+    return finalPool.find(v => v.lang.toLowerCase().includes(targetLang) && (v.name.includes('Natural') || v.name.includes('Xiaoxiao'))) ||
+      finalPool.find(v => v.lang.toLowerCase().includes(targetLang)) ||
+      finalPool.find(v => v.default) ||
+      finalPool[0];
   }
 
   function previewSelectedVoice() {
@@ -1496,19 +1602,31 @@
 
     setTimeout(() => {
       const voice = resolveVoice(false);
-      const isEn = voice && voice.lang.toLowerCase().startsWith('en') && !voice.lang.toLowerCase().includes('zh');
-      const sampleText = isEn
-        ? 'Hello! This is a voice preview for ChunkReader.'
-        : '你好，这是当前语音音色的朗读效果试听。';
+      const lang = (voice?.lang || 'en').toLowerCase();
+      let sampleText;
+      if (lang.startsWith('zh')) {
+        sampleText = '你好，这是当前语音音色的朗读效果试听。';
+      } else if (lang.startsWith('fr')) {
+        sampleText = 'Bonjour, ceci est un aperçu de la synthèse vocale pour ChunkReader.';
+      } else if (lang.startsWith('ja')) {
+        sampleText = 'こんにちは、これは音声読み上げのプレビューです。';
+      } else {
+        sampleText = 'Hello! This is a voice preview for ChunkReader.';
+      }
 
       const utter = new SpeechSynthesisUtterance(sampleText);
       utter.rate = settings.ttsRate;
-      if (voice) utter.voice = voice;
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang;
+      }
       window.__crActiveUtterance = utter;
 
       let started = false;
       utter.onstart = () => { started = true; };
-      utter.onerror = () => {
+      utter.onerror = (e) => {
+        // 只处理真正的语音错误，忽略取消/中断
+        if (e.error === 'canceled' || e.error === 'interrupted') return;
         showToast(t('toastVoiceUnavailable'));
       };
 
@@ -1520,12 +1638,15 @@
           const fallback = resolveVoice(true);
           const u2 = new SpeechSynthesisUtterance(sampleText);
           u2.rate = settings.ttsRate;
-          if (fallback) u2.voice = fallback;
+          if (fallback) {
+            u2.voice = fallback;
+            u2.lang = fallback.lang;
+          }
           window.__crActiveUtterance = u2;
           window.speechSynthesis.speak(u2);
           showToast(t('toastVoiceFallback'));
         }
-      }, 2000);
+      }, 5000);
     }, 60);
   }
 
@@ -1537,6 +1658,7 @@
   function stopSpeaking(keepButtonIdle = true) {
     ttsState.sessionToken++;
     ttsState.isSpeaking = false;
+    ttsState.isPaused = false;
     clearInterval(ttsState.keepAliveTimer);
     window.__crActiveUtterance = null;
     if ('speechSynthesis' in window) {
@@ -1628,6 +1750,7 @@
     stopSpeaking(false);
     const token = ++ttsState.sessionToken;
     ttsState.isSpeaking = true;
+    ttsState.isPaused = false;
 
     const btn = $('speakBtn');
     btn.textContent = t('stopBtn');
@@ -1725,8 +1848,24 @@
   }
 
   $('speakBtn').addEventListener('click', () => {
-    if (ttsState.isSpeaking) {
-      stopSpeaking(true);
+    if (ttsState.isSpeaking && !ttsState.isPaused) {
+      // 正在朗读 → 暂停
+      ttsState.isPaused = true;
+      if ('speechSynthesis' in window) window.speechSynthesis.pause();
+      clearInterval(ttsState.keepAliveTimer);
+      $('speakBtn').textContent = t('resumeBtn');
+    } else if (ttsState.isPaused) {
+      // 已暂停 → 继续
+      ttsState.isPaused = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.resume();
+      ttsState.keepAliveTimer = setInterval(() => {
+        if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+          window.speechSynthesis.pause();
+          window.speechSynthesis.resume();
+        }
+      }, 10000);
+      $('speakBtn').textContent = t('stopBtn');
+      $('speakBtn').classList.add('speaking');
     } else {
       speakFromSentence(0);
     }
@@ -2082,13 +2221,65 @@
 
   const popRateRange = $('popRateRange');
   const popRateVal = $('popRateVal');
+
+  function syncSpeedUI(rate) {
+    popRateRange.value = rate;
+    popRateVal.textContent = t('rateUnit', { n: rate.toFixed(1) });
+    shadow.querySelectorAll('.speed-capsule').forEach(c => {
+      c.classList.toggle('active', Math.abs(parseFloat(c.dataset.rate) - rate) < 0.01);
+    });
+  }
+
   popRateRange.addEventListener('input', () => {
     settings.ttsRate = Number(popRateRange.value);
     popRateVal.textContent = t('rateUnit', { n: settings.ttsRate.toFixed(1) });
+    shadow.querySelectorAll('.speed-capsule').forEach(c => {
+      c.classList.toggle('active', Math.abs(parseFloat(c.dataset.rate) - settings.ttsRate) < 0.01);
+    });
   });
   popRateRange.addEventListener('change', () => {
     saveState();
-    if (ttsState.isSpeaking) speakFromSentence(ttsState.sentenceIndex);
+    if (ttsState.isSpeaking) {
+      if (ttsState.isPaused) {
+        ttsState.isPaused = false;
+        if ('speechSynthesis' in window) window.speechSynthesis.resume();
+        ttsState.keepAliveTimer = setInterval(() => {
+          if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+            window.speechSynthesis.pause();
+            window.speechSynthesis.resume();
+          }
+        }, 10000);
+        $('speakBtn').textContent = t('stopBtn');
+        $('speakBtn').classList.add('speaking');
+      }
+      speakFromSentence(ttsState.sentenceIndex);
+    }
+  });
+
+  // 快捷倍速胶囊按钮
+  shadow.querySelectorAll('.speed-capsule').forEach(capsule => {
+    capsule.addEventListener('click', () => {
+      const rate = parseFloat(capsule.dataset.rate);
+      settings.ttsRate = rate;
+      syncSpeedUI(rate);
+      showToast(t('toastSpeedChanged', { n: rate.toFixed(1) }));
+      saveState();
+      if (ttsState.isSpeaking) {
+        if (ttsState.isPaused) {
+          ttsState.isPaused = false;
+          if ('speechSynthesis' in window) window.speechSynthesis.resume();
+          ttsState.keepAliveTimer = setInterval(() => {
+            if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+              window.speechSynthesis.pause();
+              window.speechSynthesis.resume();
+            }
+          }, 10000);
+          $('speakBtn').textContent = t('stopBtn');
+          $('speakBtn').classList.add('speaking');
+        }
+        speakFromSentence(ttsState.sentenceIndex);
+      }
+    });
   });
 
   $('voiceSelect').addEventListener('change', (e) => {
@@ -2337,6 +2528,40 @@
     } else if (e.key.toLowerCase() === 'r') {
       if (ttsState.isSpeaking) stopSpeaking(true);
       else speakFromSentence(0);
+    } else if (e.key.toLowerCase() === 'p') {
+      if (ttsState.isSpeaking && !ttsState.isPaused) {
+        ttsState.isPaused = true;
+        if ('speechSynthesis' in window) window.speechSynthesis.pause();
+        clearInterval(ttsState.keepAliveTimer);
+        $('speakBtn').textContent = t('resumeBtn');
+        showToast(t('pauseBtn'));
+      } else if (ttsState.isPaused) {
+        ttsState.isPaused = false;
+        if ('speechSynthesis' in window) window.speechSynthesis.resume();
+        ttsState.keepAliveTimer = setInterval(() => {
+          if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+            window.speechSynthesis.pause();
+            window.speechSynthesis.resume();
+          }
+        }, 10000);
+        $('speakBtn').textContent = t('stopBtn');
+        $('speakBtn').classList.add('speaking');
+        showToast(t('resumeBtn'));
+      }
+    } else if (e.key === '[') {
+      e.preventDefault();
+      settings.ttsRate = Math.max(0.5, Math.round((settings.ttsRate - 0.1) * 10) / 10);
+      syncSpeedUI(settings.ttsRate);
+      showToast(t('toastSpeedChanged', { n: settings.ttsRate.toFixed(1) }));
+      saveState();
+      if (ttsState.isSpeaking) speakFromSentence(ttsState.sentenceIndex);
+    } else if (e.key === ']') {
+      e.preventDefault();
+      settings.ttsRate = Math.min(2.5, Math.round((settings.ttsRate + 0.1) * 10) / 10);
+      syncSpeedUI(settings.ttsRate);
+      showToast(t('toastSpeedChanged', { n: settings.ttsRate.toFixed(1) }));
+      saveState();
+      if (ttsState.isSpeaking) speakFromSentence(ttsState.sentenceIndex);
     }
   }
   document.addEventListener('keydown', onKeyDown);
@@ -2369,6 +2594,9 @@
     popFontVal.textContent = t('fontSizeUnit', { n: settings.fontSize });
     popRateRange.value = settings.ttsRate;
     popRateVal.textContent = t('rateUnit', { n: settings.ttsRate.toFixed(1) });
+    shadow.querySelectorAll('.speed-capsule').forEach(c => {
+      c.classList.toggle('active', Math.abs(parseFloat(c.dataset.rate) - settings.ttsRate) < 0.01);
+    });
     $('autoNextCheck').checked = settings.ttsAutoNext;
     $('keySpaceCheck').checked = settings.keySpace;
     $('keyEnterCheck').checked = settings.keyEnter;
