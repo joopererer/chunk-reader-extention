@@ -2,6 +2,186 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.6.3] - 2026-12-09
+
+### 修复
+
+- **分块策略一级按钮激活态还原**：
+  - 在 `updateStrategyControl()` 中新增对策略切换栏 4 个按钮（`[data-strategy]`）的 `classList.toggle('active', ...)` 同步，确保从 `chrome.storage.local` 异步加载 settings 后、重新打开阅读器或刷新页面时，第一级策略高亮与第二级控件完全一致。
+
+### 改进
+
+- **视觉视口（viewport）模式：双向区间约束，卡片高度更均匀**：
+  - 引入最小填充下限 `minHeight = targetHeight * 0.72` 与上限 `maxHeight = targetHeight * 1.12`，消除卡片高度参差不齐的问题。
+  - **按句补齐余量**：当当前卡片高度尚未达到 `minHeight`，且下一个普通段落整段加入会超出 `maxHeight` 时，按句末边界（`.!?。！？`）从该段落中切出前若干句补入当前卡片，直到高度接近 `targetHeight`（不超过 `maxHeight`），剩余句子开启下一张卡片。
+  - **小尾巴向后合并**：若一段拆分后剩余的最后几句高度极小（`< targetHeight * 0.25`），优先继续吸纳后续段落的句子，避免产生只有两三行的超短残卡。
+
+## [1.6.2] - 2026-12-09
+
+### 改进
+
+- **视觉视口（viewport）模式：真实离屏 DOM 测量替代字符估算**：
+  - 重写 `buildChunksViewport()`：在 Shadow DOM 内创建临时离屏测量容器（`position: fixed; left: -9999px; visibility: hidden`），应用与正式 `.card` 完全一致的 `width: 720px`、`padding: 36px 44px`、`font-family`、`font-size`、`line-height: 1.85` 等样式，每次尝试加入节点时克隆进测量容器读取真实 `offsetHeight`，彻底消除字符估算误差。
+  - 目标像素高度上限改为 `window.innerHeight * settings.viewportRatio`，45% 即为严格的屏幕高度 45%。
+
+- **viewport 模式超长单段按句拆分**：
+  - 当单个普通段落（非 `<pre>`/`<table>`/`<figure>` 原子块）的自身渲染高度超过 `targetHeight * 1.15` 时，按句末边界（`.!?。！？`）将其拆分为多个子块，确保超长论文段落不会撑爆视口高度上限。
+
+- **viewport 模式标题前瞻预留空间**：
+  - 保留 `hasOnlyHeading` 强制向后绑定（标题绝不单独成卡）；同时在准备放入新标题（H1–H4）到当前卡片末尾时，先探测"当前高度 + 标题高度 + 下一段首块高度"是否会超过 `targetHeight * 1.15`；若会超出，直接将标题推到下一张卡片开头，避免标题被硬塞进上一卡底部导致整卡超一屏。
+
+- **恢复直观的 4 档视口比例标注**：
+  - 4 档重新标定为 45% 舒适（默认） / 65% 饱满 / 85% 大屏 / 100% 满屏，真实像素测量下比例与视觉占屏高度完全一致。
+
+## [1.6.1] - 2026-12-09
+
+### 改进
+
+- **默认分块策略确认**：保持默认策略为"固定词数（units）"（chunkSize: 500），viewport / semantic / cognitive 三种策略在设置面板中随时切换。
+
+- **视觉视口（viewport）比例校准**：
+  - 有效视口高度修正为 `window.innerHeight - 190`（扣除顶栏、底栏与卡片上下留白），单行有效字符容量收紧 0.72 倍（`charWidth = fontSize × 0.6 × 0.72`）以贴近真实折行高度。
+  - 4 档视口比例重新标定为：30% 轻盈 / 45% 舒适（默认） / 65% 饱满 / 85% 满屏。
+
+- **设置面板布局优化**：
+  - "单块字数粒度"滑动条移至"分块策略"策略控件正下方，与另外三种策略的子参数控件位置保持一致。
+  - "正文字号大小"行与"分块策略"行之间添加浅色水平分割线（`.pop-divider`），清晰分隔"字体外观"与"分块策略"区域。
+  - `applyI18n()` 中 popRows 索引已适配新布局顺序（策略标签 → 策略控件 → 字数粒度）。
+
+### 修复
+
+- **标题单独成块（Heading Forward-Glue）**：
+  - 修改全部 4 种分块策略的 `buildChunks*()` 函数：当标题（H1–H4）进入某张卡片且当前卡片仅包含标题、尚无正文或原子块时，设置 `hasOnlyHeading = true` 标志；只要该标志为 `true`，无论下一个节点是什么（普通段落或原子块），强制将其合入当前同一张卡片中（若下一个普通段落超长，至少将拆分出的第一块合并进当前标题卡），彻底消除孤立标题卡片。
+
+- **上下流式模式无法滚动聚焦到最后一块**：
+  - 流式阅读容器 `padding-bottom` 从 `120px` 改为 `45vh`，确保最后一块（即使高度较短）也能顺利向上滚动到屏幕中央阅读区。
+  - 流式滚动事件监听器新增触底兜底检测：当 `scrollTop + clientHeight >= scrollHeight - 24` 时，直接将当前聚焦卡片切换为最后一块（`chunks.length - 1`），并同步更新顶部进度条至 100% 与本地进度存储。
+
+## [1.6.0] - 2026-12-09
+
+### 新增
+
+- **4 种可切换的分块策略模式**：
+  - **固定词数（units）**：沿用多语言阅读单元计数（CJK 1 字 = 1 单元，拉丁/数字词块 1 词 = 1 单元），按 `chunkSize`（150 – 1500）切分。
+  - **视觉视口（viewport）**：根据当前阅读区可用宽度（默认 680px）、`settings.fontSize` 与行高 1.75 估算每个节点的视觉渲染像素高度，按视口可用高度比例档位（40% 轻盈 / 65% 舒适 / 85% 饱满 / 100% 满屏）动态装填卡片，实现"一屏刚好读完"。
+  - **语义微观点（semantic）**：提取相邻段落的关键词集合（过滤停用词，支持中英文分词），计算 Jaccard 相似度；同时检测语义转换信号（新标题、列表/引用结束、段首转折/总结词）。提供 3 档灵敏度（fine 细粒度 / balanced 标准 / broad 宏观），保证每张卡片聚焦一个完整微观点。
+  - **认知负荷（cognitive）**：为每个块计算加权脑力负载 `cognitiveScore = readingUnits × weightMultiplier`（普通段落 1.0 / 列表与引用 1.3 / 高信息密度段落 1.45 / 代码块与表格 2.0）。提供 3 档脑力节奏（light 轻松 300 / balanced 均衡 520 / deep 深度 800），遇到高负荷代码块或公式表时自动减少同卡文字量。
+
+- **设置面板策略切换 UI**：
+  - 在「外观与朗读设置」面板中新增「分块策略」4 选项切换控件（固定词数 / 视觉视口 / 语义观点 / 认知负荷）。
+  - 下方粒度调节控件根据当前所选策略动态切换：固定词数显示 150–1500 滑块；视觉视口显示 4 档胶囊按钮；语义观点显示 3 档胶囊按钮；认知负荷显示 3 档胶囊按钮。
+  - 切换策略或档位后立即实时重新分块并刷新当前阅读视图，保持当前阅读位置百分比不丢失。
+
+- **完整三语文案**：
+  - 新增 `chunkStrategyLabel`、`strategyUnits/Viewport/Semantic/Cognitive`、`viewportRatioLabel`、`viewportLight/Comfort/Full/Max`、`semanticGranularityLabel`、`semanticFine/Balanced/Broad`、`cognitiveLoadLabel`、`cognitiveLight/Balanced/Deep` 等翻译键，覆盖 zh_CN / en / fr 三语。
+
+### 修复
+
+- **PDF 双栏 Item-level First 彻底修复**：
+  - 彻底重写 `parsePageContent()` 处理流水线：过滤页眉、页脚与旋转水印后，直接对原始 items（单个文本片段，尚未聚成行）按 Y 粗略分层（Y-band，gap > 30px 视为新层）；
+  - 在每层内根据 item 水平分布检测是否属于双栏区域（左右簇 X 间距 > 页面宽度 15%）；
+  - 双栏层内先根据 `itemCenterX = item.x + item.width / 2` 与页面内容区水平中线 `midX` 比较，将原始 items 严格分为 `leftItems` 和 `rightItems`；
+  - 然后在 `leftItems` 内部独立执行"按 Y 降序聚类成行 → 判断标题/段落合并"，全部输出后再在 `rightItems` 内部独立执行相同流程；
+  - 非双栏层按正常单栏流程处理。彻底消除左栏末行与右栏首行被聚成同一行的问题。
+
+### 改进
+
+- **设置面板 popRows 索引更新**：`applyI18n()` 中所有设置行引用索引已适配新增的策略行（popRows[5] = 策略标签、popRows[6] = 策略控件），语言切换时同步刷新策略胶囊按钮文案。
+
+## [1.5.3] - 2026-12-09
+
+### 新增
+
+- **多语言"阅读单元（Reading Units）"统一计量**：
+  - 新增 `countReadingUnits(text)` 函数：CJK 字符（汉字、假名、韩文）每字记 1 单元，剩余非空白词块每词记 1 单元。中文 500 字与英文/法文 500 词拥有完全一致的视觉长度和阅读时长。
+  - 更新三语界面单位文案：英文 `500 words`、中文 `500 字/词`、法文 `500 mots`。
+
+- **原子块保护（Atomic Block Protection）**：
+  - 新增 `isAtomicBlock(node)` 检测：`<pre>`、`<table>`、`<figure>`、公式容器（`.katex-display`、`mjx-container`）及包含这些元素的块级容器视为不可拆分的原子块。
+  - 绝对禁止对原子块进行按句切分，防止代码块中的 `.` 或表格数据被句号拆碎。
+  - 容量溢出前瞻（Lookahead）：若当前卡片加入下一个原子块后超过 `targetUnits * 1.35`，立即结束当前卡片，让原子块完整作为下一张卡片的第一个元素。
+
+- **防孤儿尾标题规则（No Orphan Trailing Headings）**：
+  - 若标题准备放入当前卡片末尾，且放入后剩余空间不足以容纳紧随其后的下一个正文块，则将标题推迟到下一张卡片的开头，避免标题孤零零挂在卡片最底部。
+
+### 修复
+
+- **PDF 双栏左右栏混拼**：
+  - 彻底重写双栏区段排序逻辑：在同一双栏区段内，先根据文本项中心点 `centerX = item.x + item.width / 2` 与页面有效内容区中线 `midX` 比较，将其严格划分为 `leftItems` 和 `rightItems` 两个桶。
+  - 先对 `leftItems` 单独执行"按 Y 降序聚类成行 → 合并段落"，全部输出完成后，再对 `rightItems` 单独执行相同流程，彻底解决左右两栏同一高度文字交叉串行的问题。
+  - 合并相邻的左/右区段为统一的 `dual` 区段后再处理，确保混合布局（如"上半部分双栏 + 中间全宽 Figure + 下半部分双栏"）中每个双栏区域都被正确处理。
+
+### 改进
+
+- **超长纯文本段落按句切分阈值调整**：
+  - 仅当普通文本段落（非原子块、非标题）自身超过 `targetUnits * 1.4` 时才按自然句末边界拆分，保证纯长文阅读轻盈且不破坏代码或报表。
+
+## [1.5.2] - 2026-12-09
+
+### 修复
+
+- **PDF 解析：英文单词粘连**：
+  - 在同一行内拼接 `textContent.items` 时，根据前后 item 的水平间距 `gap` 判断：只要 `gap > fontSize * 0.15`（或前一项不以空白/连字符结尾且后一项不以标点开头），插入空格，彻底消除 `Verifyruns`、`toRewriteasfailure` 等粘连现象。
+
+- **PDF 解析：双栏论文左右穿插**：
+  - 采用基于 Y 轴分区的 Zone-based 双栏检测：将每页有效文本项按 Y 坐标聚类成水平行后，自上而下划分为连续的布局区段（Zones）。双栏区段内先完整输出左栏再输出右栏；遇到横跨页面中线的行则归入单栏区段独立输出。支持"上半部分双栏 + 中间全宽 Figure + 下半部分双栏"的混合布局。
+  - 自动过滤旋转文字（竖排 arXiv 水印）和页眉页脚。
+
+- **PDF 解析：巨型段落**：
+  - 更敏锐的段落切分：垂直间距 `deltaY > avgLineHeight * 1.35`、行首缩进 `> fontSize * 1.2`、上一行以句末标点结束且右侧未排满（行宽 `< colWidth * 0.82`）、章节小标题识别，任一条件满足即断开为新段落。
+
+### 改进
+
+- **超长段落按句二次切分**：
+  - `buildChunks()` 遇到单个超长 `<p>` 节点（字符数超过 `targetSize * 1.35`）时，按句子边界（英文 `.!?` / 中文 `。！？`）自动拆分成多个接近 `targetSize` 的虚拟子段落卡片，确保每一块的阅读体积始终轻盈可控。
+
+- **智能鼠标滚轮切换块**：
+  - 沉浸模式 + 单块卡片下，鼠标滚轮可切换上一块/下一块。
+  - 450ms 冷却锁 + 最小滚动阈值 25，防止触控板惯性连跳。
+  - 卡片外部区域滚动直接切换；卡片内部区域支持边界穿透（滚到顶部/底部边界时自动切换）。
+  - 不干扰设置弹窗和图片灯箱内的滚动。
+
+## [1.5.1] - 2026-12-09
+
+### 修复
+
+- **PDF 模式初始化崩溃**：
+  - 将 PDF 解析出的结构化段落转换为真实 DOM 节点（`<h2>` / `<p>`）再传给 `buildChunks()`，确保 `getNodeReadingWeight()`、`renderChunk()`、TTS 朗读和 Markdown 导出拿到的都是标准 DOM 节点。
+  - 为 `getNodeReadingWeight(node)` 增加类型安全防御：兼容读取 `(node?.innerText ?? node?.textContent ?? node?.text ?? '').trim()`，绝不因 `innerText` 为 `undefined` 而崩溃。
+
+- **退出阅读器崩溃**：
+  - 修复 `clearInPlaceMarks()` 中 `node.removeAttribute is not a function` 错误：先判断 `if (node && typeof node.removeAttribute === 'function')` 再调用。
+  - 将 `cleanup()` 函数改为 `try...finally` 结构：Shadow DOM 容器移除和恢复页面滚动放在 `finally` 块中，确保无论内部状态是否异常，点击「退出 (ESC)」或按 ESC 键永远能 100% 关闭阅读器。
+
+- **PDF 模式 UI 问题**：
+  - 增加 PDF 页面检测的后备逻辑：即使 `window.__ChunkReaderPDFParser` 未注入，也能通过 `document.contentType`、`embed` 元素、URL 路径等检测 PDF 页面。
+  - 增加 PDF 解析器可用性检查：如果 `window.__ChunkReaderPDFParser.parsePdfBuffer` 不存在，抛出明确错误而非静默失败。
+
+## [1.5.0] - 2026-12-09
+
+### 新增
+
+- **PDF 文档与 arXiv 学术论文分块阅读支持**：
+  - 引入本地轻量 pdf.js 运行时（pdfjs-dist 3.11.174），所有脚本随扩展本地打包，无远程 CDN 依赖。
+  - 自动识别在线 PDF 页面（包括 arXiv 论文 URL 如 `arxiv.org/pdf/XXXX.XXXXX`），点击扩展图标或快捷键即可直接进入沉浸阅读。
+  - **双栏论文智能重组**：自动检测学术论文的双栏布局（左右两簇 X 坐标），按先左栏后右栏的阅读顺序重排文本，解决 PDF 提取时左右串行问题。
+  - **智能段落合并**：根据行间距与行首缩进判断段落边界，将同一段落内的多行文本平滑拼接；自动修复行尾连字符断词（如 `algo-\nrithm` → `algorithm`）。
+  - **章节标题识别**：自动识别 Abstract、Introduction、Related Work、References 等章节标题并标记为小标题块。
+  - **解析进度反馈**：解析多页 PDF 时显示居中加载遮罩，实时报告「正在解析第 X / Y 页...」。
+  - **PDF 模式 UI 适配**：顶栏显示 `[PDF]` 徽章，自动隐藏「原位聚焦」按钮（PDF 无原生 DOM 段落），仅保留「单块卡片」与「上下流式」切换。
+  - **进度保存优化**：PDF 阅读进度以规范化 URL（去掉 `#page=` 等哈希后缀）为 Key，下次打开同一篇 PDF 自动恢复阅读进度。
+
+- **本地 PDF 文件导入**：
+  - 弹窗面板新增「打开本地 PDF 文件」按钮，支持直接导入本地 `.pdf` 文件进入沉浸阅读。
+  - 当检测到当前标签页为 `file://` 协议的 PDF 且扩展未获得文件访问权限时，友好引导用户通过弹窗导入或在扩展设置中开启「允许访问文件网址」。
+
+### 技术变更
+
+- `manifest.json` 新增 `web_accessible_resources` 配置，允许页面注入脚本访问 `lib/pdf.worker.min.js`。
+- `background.js` 更新注入逻辑：PDF 页面先注入 `lib/pdf.min.js` 和 `pdf-parser.js`，再注入 `reader.js`。
+- 新增 `pdf-parser.js` 模块，暴露 `window.__ChunkReaderPDFParser` API。
+- Release workflow 更新，打包时包含 `lib/` 目录下的 PDF 运行时文件。
+
 ## [1.4.1] - 2026-12-08
 
 ### 修复
@@ -15,7 +195,7 @@
 
 ### 计划新增
 
-- **v1.5.0**：可选下载的 Piper / Kokoro ONNX WASM 离线神经网络语音包，实现完全离线的高质量语音合成。
+- **v1.7.0**：可选下载的 Piper / Kokoro ONNX WASM 离线神经网络语音包，实现完全离线的高质量语音合成。
 - **v2.0.0**：高拟真物理翻页效果：基于轻量化 Canvas 曲线网格实现无反光、零卡顿的纸张弯曲翻页动画。
 
 ## [1.4.0] - 2026-12-07

@@ -41,6 +41,24 @@
 
 - 一键摘录重点块并导出 / 复制为标准 Markdown 文档。
 
+## v1.5.0 新增功能
+
+### PDF 文档与 arXiv 学术论文支持
+
+- **本地 pdf.js 运行时**：打包 pdfjs-dist 3.11.174，所有脚本随扩展本地分发，零 CDN 依赖。
+- **自动识别 PDF 页面**：支持在线 PDF 页面（包括 arXiv 论文 URL 如 `arxiv.org/pdf/XXXX.XXXXX`），点击扩展图标或快捷键即可进入沉浸阅读。
+- **双栏论文智能重组**：自动检测学术论文双栏布局，按先左栏后右栏的阅读顺序重排文本，解决 PDF 提取时左右串行问题。
+- **智能段落合并**：根据行间距与行首缩进判断段落边界，平滑拼接多行文本；自动修复行尾连字符断词（如 `algo-\nrithm` → `algorithm`）。
+- **章节标题识别**：自动识别 Abstract、Introduction、Related Work、References 等章节标题并标记为小标题块。
+- **解析进度反馈**：解析多页 PDF 时显示居中加载遮罩，实时报告「正在解析第 X / Y 页...」。
+- **PDF 模式 UI 适配**：顶栏显示 `[PDF]` 徽章，自动隐藏「原位聚焦」按钮（PDF 无原生 DOM 段落），仅保留卡片/流式布局切换。
+- **规范化进度保存**：PDF 阅读进度以规范化 URL（去掉 `#page=` 等哈希后缀）为 Key，下次打开自动恢复。
+
+### 本地 PDF 文件导入
+
+- **打开本地 PDF 按钮**：弹窗新增「打开本地 PDF 文件」按钮，支持直接导入本地 `.pdf` 文件进入沉浸阅读。
+- **file:// 友好引导**：检测到 `file://` 协议 PDF 且无文件访问权限时，引导用户通过弹窗导入或在扩展设置中开启「允许访问文件网址」。
+
 ## v1.4.0 新增功能
 
 ### 阅读进度与笔记管理中心
@@ -83,10 +101,14 @@ article-chunk-reader/
 │   ├── icon16.png
 │   ├── icon48.png
 │   └── icon128.png
+├── lib/
+│   ├── pdf.min.js
+│   └── pdf.worker.min.js
 ├── background.js
 ├── manifest.json
 ├── popup.html
 ├── popup.js
+├── pdf-parser.js
 ├── reader.js
 ├── history.html
 ├── history.js

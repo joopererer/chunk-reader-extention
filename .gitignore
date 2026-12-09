@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+*.zip
+*.xpi
+
+# Development
+.trae-html-share-packages/
+scripts/
+store-assets/
+
+# Documentation (excluded from release package)
+*.md
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

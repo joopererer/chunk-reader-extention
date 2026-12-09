@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.4.1",
+  "version": "1.6.3",
   "description": "__MSG_extDesc__",
   "default_locale": "en",
   "icons": {
@@ -31,6 +31,12 @@
       "description": "__MSG_shortcutToggleDesc__"
     }
   },
+  "web_accessible_resources": [
+    {
+      "resources": ["lib/pdf.worker.min.js", "lib/pdf.min.js"],
+      "matches": ["<all_urls>"]
+    }
+  ],
   "browser_specific_settings": {
     "gecko": {
       "id": "chunkreader@joopererer.com",

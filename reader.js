@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const ROOT_ID = 'chunk-reader-root';
   const FOCUS_STYLE_ID = 'chunk-reader-focus-style';
 
@@ -51,7 +51,15 @@
       bodyFont: '正文字体',
       fontSans: '现代无衬线', fontSerif: '书卷衬线', fontMono: '等宽字体',
       fontSizeLabel: '正文字号大小', fontSizeUnit: '{n} px',
-      chunkSizeLabel: '单块字数粒度', chunkSizeUnit: '{n} 字',
+      chunkSizeLabel: '单块字数粒度', chunkSizeUnit: '{n} 字/词',
+      chunkStrategyLabel: '分块策略',
+      strategyUnits: '固定词数', strategyViewport: '视觉视口', strategySemantic: '语义观点', strategyCognitive: '认知负荷',
+      viewportRatioLabel: '视口比例',
+      viewportLight: '45% 舒适', viewportComfort: '65% 饱满', viewportFull: '85% 大屏', viewportMax: '100% 满屏',
+      semanticGranularityLabel: '语义粒度',
+      semanticFine: '细粒度', semanticBalanced: '标准', semanticBroad: '宏观',
+      cognitiveLoadLabel: '脑力节奏',
+      cognitiveLight: '轻松 300', cognitiveBalanced: '均衡 520', cognitiveDeep: '深度 800',
       voiceLabel: '朗读音色（选择后可试听）', voiceDefault: '默认自动匹配音色',
       previewBtn: '🔊 试听',
       rateLabel: '朗读语速', rateUnit: '{n}x',
@@ -73,7 +81,7 @@
       toastVoiceFallback: '当前选定音色响应超时，已切换本地音色试听',
       toastReadDone: '本段朗读完成',
       toastNoText: '当前块没有可朗读的文本',
-      toastRechunk: '已按 {n} 字重新聚合为 {total} 块',
+      toastRechunk: '已按 {n} 字/词重新聚合为 {total} 块',
       toastPreviewImg: '[插图] ', toastPreviewTable: '[表格] ', toastPreviewText: '正文片段',
       toastImageDesc: '此处有一张插图。', toastImageAlt: '插图：{alt}',
       toastCodeDesc: '此处有一段代码示例。', toastTableDesc: '此处有一个包含 {n} 行的表格。',
@@ -90,7 +98,10 @@
       voiceCloudTag: '[需 Edge / 云端]',
       toastSpeedChanged: '语速：{n}x',
       pauseBtn: '⏸ 暂停', resumeBtn: '▶ 继续',
-      navHintPause: 'P 暂停'
+      navHintPause: 'P 暂停',
+      pdfBadge: '[PDF]',
+      pdfLoading: '正在解析 PDF… 第 {page} / {total} 页',
+      pdfParseError: 'PDF 解析失败，请检查文件是否损坏'
     },
     en: {
       modeCard: 'Immersive Card', modeFocus: 'In-Place Focus',
@@ -104,7 +115,15 @@
       bodyFont: 'Body Font',
       fontSans: 'Sans-Serif', fontSerif: 'Serif', fontMono: 'Monospace',
       fontSizeLabel: 'Font Size', fontSizeUnit: '{n} px',
-      chunkSizeLabel: 'Chunk Size', chunkSizeUnit: '{n} chars',
+      chunkSizeLabel: 'Chunk Size', chunkSizeUnit: '{n} words',
+      chunkStrategyLabel: 'Chunking Strategy',
+      strategyUnits: 'Fixed Units', strategyViewport: 'Visual Viewport', strategySemantic: 'Semantic Points', strategyCognitive: 'Cognitive Load',
+      viewportRatioLabel: 'Viewport Ratio',
+      viewportLight: '45% Comfort', viewportComfort: '65% Full', viewportFull: '85% Large', viewportMax: '100% Max',
+      semanticGranularityLabel: 'Granularity',
+      semanticFine: 'Fine', semanticBalanced: 'Balanced', semanticBroad: 'Broad',
+      cognitiveLoadLabel: 'Cognitive Pace',
+      cognitiveLight: 'Light 300', cognitiveBalanced: 'Balanced 520', cognitiveDeep: 'Deep 800',
       voiceLabel: 'TTS Voice (preview after select)', voiceDefault: 'Default System Voice',
       previewBtn: '🔊 Preview',
       rateLabel: 'Reading Speed', rateUnit: '{n}x',
@@ -126,7 +145,7 @@
       toastVoiceFallback: 'Voice timed out, switched to local voice for preview',
       toastReadDone: 'Reading complete',
       toastNoText: 'No readable text in current chunk',
-      toastRechunk: 'Re-chunked into {total} blocks at {n} chars each',
+      toastRechunk: 'Re-chunked into {total} blocks at {n} words each',
       toastPreviewImg: '[Image] ', toastPreviewTable: '[Table] ', toastPreviewText: 'Text snippet',
       toastImageDesc: 'There is an illustration here.', toastImageAlt: 'Image: {alt}',
       toastCodeDesc: 'There is a code example here.', toastTableDesc: 'There is a table with {n} rows here.',
@@ -143,7 +162,10 @@
       voiceCloudTag: '[Edge / Cloud]',
       toastSpeedChanged: 'Speed: {n}x',
       pauseBtn: '⏸ Pause', resumeBtn: '▶ Resume',
-      navHintPause: 'P pause'
+      navHintPause: 'P pause',
+      pdfBadge: '[PDF]',
+      pdfLoading: 'Parsing PDF… Page {page} / {total}',
+      pdfParseError: 'Failed to parse PDF. The file may be corrupted.'
     },
     fr: {
       modeCard: 'Carte Immersive', modeFocus: 'Focus sur place',
@@ -157,7 +179,15 @@
       bodyFont: 'Police du corps',
       fontSans: 'Sans-serif', fontSerif: 'Sérif', fontMono: 'Monospace',
       fontSizeLabel: 'Taille de police', fontSizeUnit: '{n} px',
-      chunkSizeLabel: 'Taille des blocs', chunkSizeUnit: '{n} car.',
+      chunkSizeLabel: 'Taille des blocs', chunkSizeUnit: '{n} mots',
+      chunkStrategyLabel: 'Stratégie de découpage',
+      strategyUnits: 'Unités fixes', strategyViewport: 'Vue visuelle', strategySemantic: 'Points sémantiques', strategyCognitive: 'Charge cognitive',
+      viewportRatioLabel: 'Ratio de vue',
+      viewportLight: '45% Confort', viewportComfort: '65% Plein', viewportFull: '85% Grand', viewportMax: '100% Max',
+      semanticGranularityLabel: 'Granularité',
+      semanticFine: 'Fin', semanticBalanced: 'Équilibré', semanticBroad: 'Large',
+      cognitiveLoadLabel: 'Rythme cognitif',
+      cognitiveLight: 'Léger 300', cognitiveBalanced: 'Équilibré 520', cognitiveDeep: 'Profond 800',
       voiceLabel: 'Voix TTS (aperçu après sélection)', voiceDefault: 'Voix système par défaut',
       previewBtn: '🔊 Aperçu',
       rateLabel: 'Vitesse de lecture', rateUnit: '{n}x',
@@ -196,7 +226,10 @@
       voiceCloudTag: '[Edge / Cloud]',
       toastSpeedChanged: 'Vitesse : {n}x',
       pauseBtn: '⏸ Pause', resumeBtn: '▶ Reprendre',
-      navHintPause: 'P pause'
+      navHintPause: 'P pause',
+      pdfBadge: '[PDF]',
+      pdfLoading: 'Analyse du PDF… Page {page} / {total}',
+      pdfParseError: 'Échec de l\'analyse du PDF. Le fichier est peut-être corrompu.'
     }
   };
 
@@ -227,6 +260,10 @@
     shadow.querySelectorAll('#layoutSwitch .pill-btn').forEach(btn => {
       btn.textContent = btn.dataset.layout === 'paged' ? t('layoutPaged') : t('layoutScroll');
     });
+
+    // PDF badge
+    const pdfBadge = $('pdfBadge');
+    if (pdfBadge) pdfBadge.textContent = t('pdfBadge');
 
     // Right controls
     $('speakBtn').textContent = ttsState.isSpeaking ? t('stopBtn') : t('speakBtn');
@@ -259,30 +296,37 @@
       if (labelSpan) labelSpan.textContent = t('fontSizeLabel');
     }
     $('popFontSizeVal').textContent = t('fontSizeUnit', { n: settings.fontSize });
-    // Row 4: chunk size
-    if (popRows[4]) {
-      const labelSpan = popRows[4].querySelector('.pop-label > span:first-child');
+    // Row 4: chunk strategy label
+    if (popRows[4]) popRows[4].querySelector('.pop-label span').textContent = t('chunkStrategyLabel');
+    // Strategy switch pill buttons
+    const stratBtns = shadow.querySelectorAll('#strategySwitch .pill-btn');
+    const stratKeys = ['strategyUnits', 'strategyViewport', 'strategySemantic', 'strategyCognitive'];
+    stratBtns.forEach((btn, i) => { if (stratKeys[i]) btn.textContent = t(stratKeys[i]); });
+    // Row 5: strategy control (dynamic, updated by updateStrategyControl)
+    // Row 6: chunk size (moved below strategy control)
+    if (popRows[6]) {
+      const labelSpan = popRows[6].querySelector('.pop-label > span:first-child');
       if (labelSpan) labelSpan.textContent = t('chunkSizeLabel');
     }
     $('popChunkSizeVal').textContent = t('chunkSizeUnit', { n: settings.chunkSize });
-    // Row 5: voice
-    if (popRows[5]) popRows[5].querySelector('.pop-label span').textContent = t('voiceLabel');
+    // Row 7: voice
+    if (popRows[7]) popRows[7].querySelector('.pop-label span').textContent = t('voiceLabel');
     $('voiceSelect').querySelector('option[value=""]').textContent = t('voiceDefault');
     $('previewVoiceBtn').textContent = t('previewBtn');
-    // Row 6: rate
-    if (popRows[6]) {
-      const labelSpan = popRows[6].querySelector('.pop-label > span:first-child');
+    // Row 8: rate
+    if (popRows[8]) {
+      const labelSpan = popRows[8].querySelector('.pop-label > span:first-child');
       if (labelSpan) labelSpan.textContent = t('rateLabel');
     }
     $('popRateVal').textContent = t('rateUnit', { n: settings.ttsRate.toFixed(1) });
-    // Row 7: auto next
-    if (popRows[7]) popRows[7].querySelector('span:first-child').textContent = t('autoNextLabel');
-    // Row 8: key shortcuts
-    if (popRows[8]) {
-      popRows[8].querySelector('.pop-label span').textContent = t('keyShortcutTitle');
-      const hintDiv = popRows[8].querySelector('div[style]');
+    // Row 9: auto next
+    if (popRows[9]) popRows[9].querySelector('span:first-child').textContent = t('autoNextLabel');
+    // Row 10: key shortcuts
+    if (popRows[10]) {
+      popRows[10].querySelector('.pop-label span').textContent = t('keyShortcutTitle');
+      const hintDiv = popRows[10].querySelector('div[style]');
       if (hintDiv) hintDiv.textContent = t('keyShortcutHint');
-      const labels = popRows[8].querySelectorAll('label > span:first-child');
+      const labels = popRows[10].querySelectorAll('label > span:first-child');
       if (labels[0]) labels[0].textContent = t('keySpaceLabel');
       if (labels[1]) labels[1].textContent = t('keyEnterLabel');
     }
@@ -313,6 +357,9 @@
     if (langSelect) {
       langSelect.value = settings.lang || 'auto';
     }
+
+    // Refresh dynamic strategy control labels
+    updateStrategyControl();
   }
 
   // ==================== 2. 正文定位与图文/表格智能分块 ====================
@@ -371,51 +418,692 @@
   }
 
   function getNodeReadingWeight(node) {
+    if (!node || typeof node !== 'object') return 0;
     const tag = node.tagName;
+    if (!tag) {
+      // Fallback for non-DOM nodes: try to get text content
+      const text = (node?.innerText ?? node?.textContent ?? node?.text ?? '').trim();
+      return text.length;
+    }
     if (tag === 'IMG') return 180;
     if (tag === 'FIGURE') {
-      const captionLen = node.querySelector('figcaption')?.innerText.trim().length || 0;
+      const captionLen = node.querySelector?.('figcaption')?.innerText?.trim().length || 0;
       return 180 + captionLen;
     }
     if (tag === 'TABLE') {
-      const textLen = node.innerText.trim().length;
-      const rowCount = node.querySelectorAll('tr').length;
+      const textLen = (node.innerText ?? node.textContent ?? '').trim().length;
+      const rowCount = node.querySelectorAll?.('tr')?.length || 0;
       return Math.max(120, textLen + rowCount * 25);
     }
-    return node.innerText.trim().length;
+    return (node.innerText ?? node.textContent ?? '').trim().length;
   }
 
-  function buildChunks(blocks, targetChars) {
+  // ==================== 3b. 多语言阅读单元计量 ====================
+  function countReadingUnits(text) {
+    if (!text) return 0;
+    // Count CJK characters (1 unit each)
+    const cjkMatches = text.match(/[\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\uac00-\ud7af]/g);
+    const cjkCount = cjkMatches ? cjkMatches.length : 0;
+    
+    // Remove CJK characters, then count remaining word blocks
+    const nonCjkText = text.replace(/[\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\uac00-\ud7af]/g, ' ');
+    const wordMatches = nonCjkText.match(/[^\s]+/g);
+    const wordCount = wordMatches ? wordMatches.length : 0;
+    
+    return cjkCount + wordCount;
+  }
+
+  // ==================== 3c. 原子块检测 ====================
+  function isAtomicBlock(node) {
+    if (!node || !node.tagName) return false;
+    const tag = node.tagName.toUpperCase();
+    
+    if (tag === 'PRE' || tag === 'TABLE' || tag === 'FIGURE') return true;
+    if (node.classList?.contains('katex-display') || node.tagName === 'MJX-CONTAINER') return true;
+    
+    if (tag === 'DIV' || tag === 'SECTION' || tag === 'ARTICLE') {
+      if (node.querySelector('pre, table, img, .katex-display, mjx-container')) return true;
+    }
+    
+    return false;
+  }
+
+  // ==================== 3d. 分块策略调度器 ====================
+  function buildChunks(blocks, targetUnits) {
+    const strategy = settings.chunkStrategy || 'units';
+    
+    switch (strategy) {
+      case 'viewport':
+        return buildChunksViewport(blocks);
+      case 'semantic':
+        return buildChunksSemantic(blocks, targetUnits);
+      case 'cognitive':
+        return buildChunksCognitive(blocks);
+      case 'units':
+      default:
+        return buildChunksUnits(blocks, targetUnits);
+    }
+  }
+
+  // ==================== 3e. 策略1: 固定词数 (units) ====================
+  function buildChunksUnits(blocks, targetUnits) {
     const chunks = [];
     let currentNodes = [];
-    let currentLength = 0;
+    let currentUnits = 0;
+    let hasOnlyHeading = false;
 
-    for (const node of blocks) {
-      const weight = getNodeReadingWeight(node);
+    function splitLongText(text, maxUnits) {
+      const sentences = [];
+      const sentenceRegex = /[^.!?。！？]+[.!?。！？]+[""')\]]?/g;
+      let match;
+      let lastIndex = 0;
+
+      while ((match = sentenceRegex.exec(text)) !== null) {
+        sentences.push(match[0]);
+        lastIndex = sentenceRegex.lastIndex;
+      }
+
+      if (lastIndex < text.length) {
+        sentences.push(text.slice(lastIndex));
+      }
+
+      const result = [];
+      let current = '';
+      for (const sentence of sentences) {
+        const sentenceUnits = countReadingUnits(sentence);
+        const currentUnits = countReadingUnits(current);
+        if (currentUnits + sentenceUnits > maxUnits && currentUnits > 0) {
+          result.push(current.trim());
+          current = sentence;
+        } else {
+          current += sentence;
+        }
+      }
+      if (current.trim()) result.push(current.trim());
+      return result;
+    }
+
+    for (let i = 0; i < blocks.length; i++) {
+      const node = blocks[i];
       const isHeading = /^H[1-4]$/.test(node.tagName);
+      const isAtomic = isAtomicBlock(node);
+      const nodeUnits = getNodeReadingWeight(node);
+      
+      const units = isAtomic ? countReadingUnits(node.innerText || node.textContent || '') : nodeUnits;
 
-      if (isHeading && currentLength >= targetChars * 0.7) {
+      // Heading Forward-Glue: if current chunk only has a heading, force-glue next node
+      if (hasOnlyHeading) {
+        // If the glued node is a long text, split it but keep the first piece with the heading
+        if (!isHeading && !isAtomic && units > targetUnits * 1.4) {
+          const text = node.innerText || node.textContent || '';
+          const parts = splitLongText(text, targetUnits);
+          // Glue the first part with the heading
+          if (parts.length > 0) {
+            const virtualFirst = document.createElement(node.tagName || 'p');
+            virtualFirst.textContent = parts[0];
+            currentNodes.push(virtualFirst);
+            currentUnits += countReadingUnits(parts[0]);
+          }
+          // Push remaining parts as separate chunks
+          for (let p = 1; p < parts.length; p++) {
+            const virtualNode = document.createElement(node.tagName || 'p');
+            virtualNode.textContent = parts[p];
+            chunks.push([virtualNode]);
+          }
+        } else {
+          currentNodes.push(node);
+          currentUnits += units;
+        }
+        hasOnlyHeading = false;
+        // If the glued node is also a heading, keep the flag
+        if (isHeading && currentNodes.filter(n => /^H[1-4]$/.test(n.tagName)).length === currentNodes.length) {
+          hasOnlyHeading = true;
+        }
+        // Check if we should flush after glue
+        if (currentUnits >= targetUnits && !hasOnlyHeading) {
+          chunks.push(currentNodes);
+          currentNodes = [];
+          currentUnits = 0;
+        }
+        continue;
+      }
+
+      if (isAtomic) {
+        if (currentUnits > 0 && currentUnits + units > targetUnits * 1.35) {
+          chunks.push(currentNodes);
+          currentNodes = [];
+          currentUnits = 0;
+        }
+        currentNodes.push(node);
+        currentUnits += units;
         chunks.push(currentNodes);
         currentNodes = [];
-        currentLength = 0;
+        currentUnits = 0;
+        continue;
+      }
+
+      if (isHeading && currentUnits > 0) {
+        const nextNode = blocks[i + 1];
+        if (nextNode) {
+          const nextUnits = getNodeReadingWeight(nextNode);
+          if (currentUnits + units + nextUnits > targetUnits * 1.35) {
+            chunks.push(currentNodes);
+            currentNodes = [];
+            currentUnits = 0;
+          }
+        }
+      }
+
+      if (!isHeading && !isAtomic && units > targetUnits * 1.4) {
+        if (currentNodes.length > 0) {
+          chunks.push(currentNodes);
+          currentNodes = [];
+          currentUnits = 0;
+        }
+
+        const text = node.innerText || node.textContent || '';
+        const parts = splitLongText(text, targetUnits);
+
+        for (const part of parts) {
+          const virtualNode = document.createElement(node.tagName || 'p');
+          virtualNode.textContent = part;
+          chunks.push([virtualNode]);
+        }
+        continue;
+      }
+
+      if (isHeading && currentUnits >= targetUnits * 0.7) {
+        chunks.push(currentNodes);
+        currentNodes = [];
+        currentUnits = 0;
       }
 
       currentNodes.push(node);
-      currentLength += weight;
+      currentUnits += units;
 
-      if (currentLength >= targetChars && !isHeading) {
+      // Check if this chunk only contains a heading
+      if (isHeading && currentNodes.length === 1) {
+        hasOnlyHeading = true;
+      }
+
+      if (currentUnits >= targetUnits && !isHeading && !hasOnlyHeading) {
         chunks.push(currentNodes);
         currentNodes = [];
-        currentLength = 0;
+        currentUnits = 0;
       }
     }
 
     if (currentNodes.length > 0) {
-      if (chunks.length > 0 && currentLength < targetChars * 0.35) {
+      if (chunks.length > 0 && currentUnits < targetUnits * 0.35) {
         chunks[chunks.length - 1].push(...currentNodes);
       } else {
         chunks.push(currentNodes);
       }
+    }
+    return chunks;
+  }
+
+  // ==================== 3f. 策略2: 视觉视口 (viewport) - 真实DOM测量 + 双向区间约束 ====================
+  function buildChunksViewport(blocks) {
+    const chunks = [];
+    let currentNodes = [];
+    let currentHeight = 0;
+    let hasOnlyHeading = false;
+    
+    // Target height with min/max bounds for uniform card heights
+    const targetHeight = (window.innerHeight || 800) * settings.viewportRatio;
+    const minHeight = targetHeight * 0.72;
+    const maxHeight = targetHeight * 1.12;
+    const smallTailThreshold = targetHeight * 0.25;
+    
+    // Create off-screen measurement container
+    const measureContainer = document.createElement('div');
+    measureContainer.style.cssText = `
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      visibility: hidden;
+      width: 720px;
+      padding: 36px 44px;
+      font-family: ${FONTS[settings.fontFamily] || FONTS.sans};
+      font-size: ${settings.fontSize}px;
+      line-height: 1.85;
+    `;
+    shadow.appendChild(measureContainer);
+    
+    function measureNodeHeight(node) {
+      measureContainer.innerHTML = '';
+      const clone = node.cloneNode(true);
+      if (clone.tagName === 'P') {
+        clone.style.marginBottom = '1.15em';
+      }
+      if (/^H[1-4]$/.test(clone.tagName)) {
+        clone.style.marginTop = '0';
+        clone.style.lineHeight = '1.38';
+        clone.style.borderLeft = '4px solid transparent';
+        clone.style.paddingLeft = '12px';
+      }
+      measureContainer.appendChild(clone);
+      return measureContainer.offsetHeight;
+    }
+    
+    function extractSentences(text) {
+      const sentences = [];
+      const sentenceRegex = /[^.!?。！？]+[.!?。！？]+[""')\]]?/g;
+      let match;
+      let lastIndex = 0;
+      
+      while ((match = sentenceRegex.exec(text)) !== null) {
+        sentences.push(match[0]);
+        lastIndex = sentenceRegex.lastIndex;
+      }
+      
+      if (lastIndex < text.length) {
+        sentences.push(text.slice(lastIndex));
+      }
+      
+      return sentences;
+    }
+    
+    function createVirtualNode(tagName, textContent) {
+      const el = document.createElement(tagName || 'p');
+      el.textContent = textContent;
+      return el;
+    }
+    
+    function flushChunk() {
+      if (currentNodes.length > 0) {
+        chunks.push(currentNodes);
+        currentNodes = [];
+        currentHeight = 0;
+      }
+    }
+    
+    // Fill current chunk with sentences from a paragraph up to targetHeight
+    function fillWithSentences(node, sentences, startIndex) {
+      let i = startIndex;
+      let currentText = '';
+      
+      while (i < sentences.length) {
+        const sentence = sentences[i];
+        const testText = currentText + sentence;
+        const virtualNode = createVirtualNode(node.tagName, testText);
+        const testHeight = measureNodeHeight(virtualNode);
+        
+        if (currentHeight + testHeight > maxHeight && currentText.length > 0) {
+          // Flush current sentences as a chunk piece
+          if (currentText.length > 0) {
+            const pieceNode = createVirtualNode(node.tagName, currentText);
+            currentNodes.push(pieceNode);
+            currentHeight += measureNodeHeight(pieceNode);
+          }
+          flushChunk();
+          currentText = sentence;
+        } else {
+          currentText = testText;
+        }
+        i++;
+      }
+      
+      return { consumed: i - startIndex, remainingText: currentText };
+    }
+
+    for (let i = 0; i < blocks.length; i++) {
+      const node = blocks[i];
+      const isHeading = /^H[1-4]$/.test(node.tagName);
+      const isAtomic = isAtomicBlock(node);
+      const nodeHeight = measureNodeHeight(node);
+
+      // Heading Forward-Glue: if current chunk only has a heading, force-glue next node
+      if (hasOnlyHeading) {
+        if (!isHeading && !isAtomic && nodeHeight > maxHeight) {
+          // Split long paragraph, keep first piece with heading
+          const text = node.innerText || node.textContent || '';
+          const sentences = extractSentences(text);
+          const result = fillWithSentences(node, sentences, 0);
+          if (result.remainingText.length > 0) {
+            const pieceNode = createVirtualNode(node.tagName, result.remainingText);
+            currentNodes.push(pieceNode);
+            currentHeight += measureNodeHeight(pieceNode);
+          }
+        } else {
+          currentNodes.push(node);
+          currentHeight += nodeHeight;
+        }
+        hasOnlyHeading = false;
+        if (isHeading) {
+          hasOnlyHeading = true;
+        }
+        if (currentHeight >= minHeight && !hasOnlyHeading) {
+          flushChunk();
+        }
+        continue;
+      }
+
+      // Atomic blocks: always start fresh chunk
+      if (isAtomic) {
+        if (currentHeight > 0 && currentHeight + nodeHeight > maxHeight) {
+          flushChunk();
+        }
+        currentNodes.push(node);
+        currentHeight += nodeHeight;
+        flushChunk();
+        continue;
+      }
+
+      // Ultra-tall single paragraph: split by sentences
+      if (!isHeading && nodeHeight > maxHeight) {
+        const text = node.innerText || node.textContent || '';
+        const sentences = extractSentences(text);
+        const result = fillWithSentences(node, sentences, 0);
+        if (result.remainingText.length > 0) {
+          const pieceNode = createVirtualNode(node.tagName, result.remainingText);
+          currentNodes.push(pieceNode);
+          currentHeight += measureNodeHeight(pieceNode);
+        }
+        // Check for small tail - merge with next if too small
+        if (currentHeight < smallTailThreshold && i + 1 < blocks.length) {
+          // Continue to next iteration to absorb more content
+          continue;
+        }
+        if (currentHeight >= minHeight) {
+          flushChunk();
+        }
+        continue;
+      }
+
+      // Heading lookahead
+      if (isHeading && currentNodes.length > 0) {
+        const nextNode = blocks[i + 1];
+        if (nextNode) {
+          const nextHeight = measureNodeHeight(nextNode);
+          if (currentHeight + nodeHeight + nextHeight > maxHeight) {
+            flushChunk();
+          }
+        }
+      }
+
+      // Check if we should fill by sentences (current < minHeight, node would exceed maxHeight)
+      if (currentHeight < minHeight && currentHeight + nodeHeight > maxHeight && !isHeading) {
+        const text = node.innerText || node.textContent || '';
+        const sentences = extractSentences(text);
+        const result = fillWithSentences(node, sentences, 0);
+        if (result.remainingText.length > 0) {
+          const pieceNode = createVirtualNode(node.tagName, result.remainingText);
+          // Check if remaining is a small tail
+          const remainingHeight = measureNodeHeight(pieceNode);
+          if (remainingHeight < smallTailThreshold) {
+            // Absorb remaining into current chunk
+            currentNodes.push(pieceNode);
+            currentHeight += remainingHeight;
+          } else {
+            // Keep remaining for next chunk - create a virtual block for it
+            const nextBlock = createVirtualNode(node.tagName, result.remainingText);
+            blocks.splice(i + 1, 0, nextBlock);
+          }
+        }
+        if (currentHeight >= minHeight) {
+          flushChunk();
+        }
+        continue;
+      }
+
+      // Normal flush if adding this node would exceed maxHeight
+      if (currentHeight + nodeHeight > maxHeight && !isHeading) {
+        flushChunk();
+      }
+
+      currentNodes.push(node);
+      currentHeight += nodeHeight;
+
+      if (isHeading && currentNodes.length === 1) {
+        hasOnlyHeading = true;
+      }
+      
+      // Flush when we've reached at least minHeight
+      if (currentHeight >= minHeight && !hasOnlyHeading) {
+        flushChunk();
+      }
+    }
+
+    flushChunk();
+    shadow.removeChild(measureContainer);
+    
+    return chunks;
+  }
+
+  // ==================== 3g. 策略3: 语义微观点 (semantic) ====================
+  function buildChunksSemantic(blocks, targetUnits) {
+    const chunks = [];
+    let currentNodes = [];
+    let currentUnits = 0;
+
+    // Stopwords for keyword extraction
+    const STOPWORDS = new Set([
+      'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+      'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could',
+      'should', 'may', 'might', 'can', 'shall', 'to', 'of', 'in', 'for',
+      'on', 'with', 'at', 'by', 'from', 'as', 'into', 'through', 'during',
+      'before', 'after', 'above', 'below', 'between', 'under', 'again',
+      'further', 'then', 'once', 'here', 'there', 'when', 'where', 'why',
+      'how', 'all', 'each', 'every', 'both', 'few', 'more', 'most', 'other',
+      'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 'so',
+      'than', 'too', 'very', 'just', 'because', 'but', 'and', 'or', 'if',
+      'while', 'although', 'this', 'that', 'these', 'those', 'i', 'me', 'my',
+      'we', 'our', 'you', 'your', 'he', 'him', 'his', 'she', 'her', 'it', 'its',
+      'they', 'them', 'their', 'what', 'which', 'who', 'whom',
+      '的', '了', '在', '是', '我', '有', '和', '就', '不', '人', '都', '一',
+      '一个', '上', '也', '很', '到', '说', '要', '去', '你', '会', '着',
+      '没有', '看', '好', '自己', '这', '他', '她', '它', '们', '那', '些'
+    ]);
+
+    // Transition signals
+    const TRANSITION_SIGNALS = [
+      'however', 'in contrast', 'therefore', 'thus', 'consequently',
+      'summary', 'in conclusion', 'finally', 'moreover', 'furthermore',
+      'additionally', 'on the other hand', 'in summary', 'overall',
+      '此外', '然而', '总之', '另一方面', '因此', '所以', '综上',
+      '首先', '其次', '最后', '另外', '但是', '不过'
+    ];
+
+    function extractKeywords(text) {
+      const words = text.toLowerCase().match(/[a-z\u4e00-\u9fff]+/g) || [];
+      return words.filter(w => w.length > 2 && !STOPWORDS.has(w));
+    }
+
+    function jaccardSimilarity(set1, set2) {
+      if (set1.size === 0 && set2.size === 0) return 1;
+      const intersection = new Set([...set1].filter(x => set2.has(x)));
+      const union = new Set([...set1, ...set2]);
+      return intersection.size / union.size;
+    }
+
+    function hasTransitionSignal(text) {
+      const lower = text.toLowerCase();
+      return TRANSITION_SIGNALS.some(signal => lower.includes(signal));
+    }
+
+    // Granularity thresholds
+    const granularityMap = {
+      'fine': { minUnits: targetUnits * 0.5, similarityThreshold: 0.4 },
+      'balanced': { minUnits: targetUnits * 0.7, similarityThreshold: 0.3 },
+      'broad': { minUnits: targetUnits * 0.9, similarityThreshold: 0.2 }
+    };
+    const { minUnits, similarityThreshold } = granularityMap[settings.semanticGranularity] || granularityMap.balanced;
+
+    let prevKeywords = new Set();
+    let hasOnlyHeading = false;
+
+    for (let i = 0; i < blocks.length; i++) {
+      const node = blocks[i];
+      const isHeading = /^H[1-4]$/.test(node.tagName);
+      const isAtomic = isAtomicBlock(node);
+      const nodeUnits = isAtomic ? countReadingUnits(node.innerText || node.textContent || '') : getNodeReadingWeight(node);
+
+      // Heading Forward-Glue: if current chunk only has a heading, force-glue next node
+      if (hasOnlyHeading) {
+        currentNodes.push(node);
+        currentUnits += nodeUnits;
+        hasOnlyHeading = false;
+        if (isHeading) {
+          hasOnlyHeading = true;
+        } else {
+          const text = node.innerText || node.textContent || '';
+          prevKeywords = new Set(extractKeywords(text));
+        }
+        continue;
+      }
+
+      // Atomic blocks: always separate
+      if (isAtomic) {
+        if (currentNodes.length > 0) {
+          chunks.push(currentNodes);
+          currentNodes = [];
+          currentUnits = 0;
+          prevKeywords = new Set();
+        }
+        chunks.push([node]);
+        continue;
+      }
+
+      // Heading: always start new chunk
+      if (isHeading) {
+        if (currentNodes.length > 0) {
+          chunks.push(currentNodes);
+        }
+        currentNodes = [node];
+        currentUnits = nodeUnits;
+        prevKeywords = new Set();
+        hasOnlyHeading = true;
+        continue;
+      }
+
+      const text = node.innerText || node.textContent || '';
+      const currentKeywords = new Set(extractKeywords(text));
+      
+      // Check for semantic break conditions
+      const shouldBreak = (
+        currentUnits >= minUnits && (
+          // Low similarity to previous content
+          (prevKeywords.size > 0 && jaccardSimilarity(prevKeywords, currentKeywords) < similarityThreshold) ||
+          // Transition signal detected
+          hasTransitionSignal(text)
+        )
+      );
+
+      if (shouldBreak && currentNodes.length > 0) {
+        chunks.push(currentNodes);
+        currentNodes = [];
+        currentUnits = 0;
+      }
+
+      currentNodes.push(node);
+      currentUnits += nodeUnits;
+      prevKeywords = currentKeywords;
+
+      // Hard limit at 1.5x target
+      if (currentUnits >= targetUnits * 1.5) {
+        chunks.push(currentNodes);
+        currentNodes = [];
+        currentUnits = 0;
+        prevKeywords = new Set();
+      }
+    }
+
+    if (currentNodes.length > 0) {
+      chunks.push(currentNodes);
+    }
+    return chunks;
+  }
+
+  // ==================== 3h. 策略4: 认知负荷 (cognitive) ====================
+  function buildChunksCognitive(blocks) {
+    const chunks = [];
+    let currentNodes = [];
+    let currentLoad = 0;
+    let hasOnlyHeading = false;
+
+    // Cognitive load presets
+    const loadPresets = {
+      'light': 300,
+      'balanced': 520,
+      'deep': 800
+    };
+    const targetLoad = loadPresets[settings.cognitiveLoad] || loadPresets.balanced;
+
+    function getCognitiveMultiplier(node) {
+      const tag = node.tagName?.toUpperCase();
+      
+      // Code blocks, tables, formulas: highest load
+      if (tag === 'PRE' || tag === 'TABLE' || tag === 'FIGURE') return 2.0;
+      if (node.classList?.contains('katex-display') || tag === 'MJX-CONTAINER') return 2.0;
+      
+      // Lists and blockquotes: moderate-high load
+      if (tag === 'UL' || tag === 'OL' || tag === 'BLOCKQUOTE') return 1.3;
+      
+      // High density text (numbers, abbreviations, inline code)
+      const text = node.innerText || node.textContent || '';
+      const hasHighDensity = (
+        /\d{2,}/.test(text) || // Multiple digits
+        /[A-Z]{2,}/.test(text) || // Abbreviations
+        /<code>/.test(node.innerHTML || '') || // Inline code
+        text.split(/[.!?。！？]/).length > 5 // Many sentences
+      );
+      if (hasHighDensity) return 1.45;
+      
+      // Normal narrative: baseline
+      return 1.0;
+    }
+
+    for (let i = 0; i < blocks.length; i++) {
+      const node = blocks[i];
+      const isHeading = /^H[1-4]$/.test(node.tagName);
+      const isAtomic = isAtomicBlock(node);
+      
+      const units = isAtomic ? countReadingUnits(node.innerText || node.textContent || '') : getNodeReadingWeight(node);
+      const multiplier = getCognitiveMultiplier(node);
+      const nodeLoad = units * multiplier;
+
+      // Heading Forward-Glue: if current chunk only has a heading, force-glue next node
+      if (hasOnlyHeading) {
+        currentNodes.push(node);
+        currentLoad += nodeLoad;
+        hasOnlyHeading = false;
+        if (isHeading) {
+          hasOnlyHeading = true;
+        }
+        continue;
+      }
+
+      // Atomic blocks: always separate
+      if (isAtomic) {
+        if (currentNodes.length > 0) {
+          chunks.push(currentNodes);
+          currentNodes = [];
+          currentLoad = 0;
+        }
+        chunks.push([node]);
+        continue;
+      }
+
+      // Flush if adding this node would exceed target (unless it's a heading)
+      if (currentLoad + nodeLoad > targetLoad && !isHeading) {
+        chunks.push(currentNodes);
+        currentNodes = [];
+        currentLoad = 0;
+      }
+
+      currentNodes.push(node);
+      currentLoad += nodeLoad;
+
+      // Check if this chunk only contains a heading
+      if (isHeading && currentNodes.length === 1) {
+        hasOnlyHeading = true;
+      }
+    }
+
+    if (currentNodes.length > 0) {
+      chunks.push(currentNodes);
     }
     return chunks;
   }
@@ -496,21 +1184,96 @@
     }).join('\n\n');
   }
 
-  const mainContainer = findMainContainer();
-  const rawBlocks = extractBlocks(mainContainer);
-  if (rawBlocks.length === 0) {
-    alert(t('toastNoContent'));
-    return;
+  // ==================== 2c. PDF 检测与解析 ====================
+  let isPdfMode = false;
+  let rawBlocks = [];
+  let pageTitle = document.title;
+
+  // Fallback PDF detection if parser is not available
+  function detectPdfPage() {
+    if (window.__ChunkReaderPDFParser?.isPdfPage()) return true;
+    // Fallback checks
+    if (document.contentType === 'application/pdf') return true;
+    if (document.querySelector('embed[type="application/pdf"]')) return true;
+    const pathname = location.pathname.toLowerCase();
+    if (pathname.endsWith('.pdf')) return true;
+    if (/^\/pdf\/\d+\.\d+/.test(location.pathname)) return true;
+    return false;
+  }
+
+  if (detectPdfPage()) {
+    isPdfMode = true;
+
+    // 显示加载遮罩
+    const loadingOverlay = document.createElement('div');
+    loadingOverlay.id = 'cr-pdf-loading';
+    loadingOverlay.style.cssText = 'position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.85);color:#fff;font-size:18px;font-family:sans-serif;';
+    loadingOverlay.textContent = t('pdfLoading', { page: 0, total: '?' });
+    document.body.appendChild(loadingOverlay);
+
+    try {
+      // Check if PDF parser is available
+      if (!window.__ChunkReaderPDFParser?.parsePdfBuffer) {
+        throw new Error('PDF parser not available');
+      }
+
+      // 获取 PDF 数据
+      const response = await fetch(location.href);
+      const arrayBuffer = await response.arrayBuffer();
+
+      // 解析 PDF
+      const result = await window.__ChunkReaderPDFParser.parsePdfBuffer(arrayBuffer, (page, total) => {
+        loadingOverlay.textContent = t('pdfLoading', { page, total });
+      });
+
+      // 移除加载遮罩
+      loadingOverlay.remove();
+
+      // 转换解析结果为真实 DOM 节点
+      pageTitle = result.title;
+      rawBlocks = result.chunks
+        .filter(c => c.type === 'paragraph' || c.type === 'heading')
+        .map(c => {
+          const el = document.createElement(c.type === 'heading' ? 'h2' : 'p');
+          el.textContent = c.text;
+          return el;
+        });
+
+      if (rawBlocks.length === 0) {
+        alert(t('toastNoContent'));
+        return;
+      }
+    } catch (err) {
+      loadingOverlay.remove();
+      console.error('[ChunkReader] PDF parse error:', err);
+      alert(t('pdfParseError'));
+      return;
+    }
+  } else {
+    // 非 PDF 页面：使用原有逻辑
+    const mainContainer = findMainContainer();
+    rawBlocks = extractBlocks(mainContainer);
+    if (rawBlocks.length === 0) {
+      alert(t('toastNoContent'));
+      return;
+    }
   }
 
   // ==================== 3. 状态管理 ====================
-  const pageKey = 'progress_' + location.origin + location.pathname;
-  const pageTitle = document.title;
+  // PDF 模式使用规范化 URL（去掉哈希）作为 pageKey
+  const progressUrl = isPdfMode && window.__ChunkReaderPDFParser?.normalizePdfUrl
+    ? window.__ChunkReaderPDFParser.normalizePdfUrl(location.href)
+    : location.origin + location.pathname;
+  const pageKey = 'progress_' + progressUrl;
 
   let settings = {
     mode: 'card',
-    cardLayout: 'paged', // 'paged' (渐入渐出卡片) | 'scroll' (上下流式)
+    cardLayout: 'paged',
     chunkSize: 500,
+    chunkStrategy: 'units', // 'units' | 'viewport' | 'semantic' | 'cognitive'
+    viewportRatio: 0.45, // 0.45 | 0.65 | 0.85 | 1.00
+    semanticGranularity: 'balanced', // 'fine' | 'balanced' | 'broad'
+    cognitiveLoad: 'balanced', // 'light' | 'balanced' | 'deep'
     fontSize: 18,
     theme: 'obsidian',
     fontFamily: 'sans',
@@ -922,7 +1685,7 @@
         margin-top: var(--topbar-h);
         overflow-y: auto;
         scroll-behavior: smooth;
-        padding: 40px 20px 120px;
+        padding: 40px 20px 45vh;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -1236,6 +1999,50 @@
         border-color: var(--accent);
         font-weight: 600;
       }
+
+      /* ==================== 分块策略开关 ==================== */
+      .strategy-switch {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      .strategy-switch .pill-btn {
+        padding: 4px 10px;
+        font-size: 11px;
+        border-radius: 14px;
+        white-space: nowrap;
+      }
+      #strategyControl {
+        margin-top: 8px;
+      }
+      #strategyControl .strategy-label {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      #strategyControl .capsule-row {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      #strategyControl .strategy-capsule {
+        padding: 4px 10px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      #strategyControl .strategy-capsule:hover { border-color: var(--accent); color: var(--text); }
+      #strategyControl .strategy-capsule.active {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+        font-weight: 600;
+      }
     </style>
 
     <div class="topbar">
@@ -1251,6 +2058,7 @@
       </div>
 
       <div class="progress-center">
+        <span id="pdfBadge" style="display:none;background:var(--accent);color:var(--accent-text);padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;margin-right:8px;">[PDF]</span>
         <span id="counterText">1 / 1</span>
         <div class="scrubber-wrap" id="scrubberWrap">
           <div class="progress-track">
@@ -1313,6 +2121,22 @@
           <span id="popFontSizeVal">18 px</span>
         </div>
         <input type="range" id="popFontRange" min="14" max="24" step="1" value="18" style="width:100%;accent-color:var(--accent);" />
+      </div>
+
+      <div class="pop-divider"></div>
+
+      <div class="pop-row" id="strategyRow">
+        <div class="pop-label"><span>分块策略</span></div>
+        <div class="strategy-switch" id="strategySwitch">
+          <button class="pill-btn active" data-strategy="units">固定词数</button>
+          <button class="pill-btn" data-strategy="viewport">视觉视口</button>
+          <button class="pill-btn" data-strategy="semantic">语义观点</button>
+          <button class="pill-btn" data-strategy="cognitive">认知负荷</button>
+        </div>
+      </div>
+
+      <div class="pop-row" id="strategyControlRow">
+        <div id="strategyControl"></div>
       </div>
 
       <div class="pop-row">
@@ -1961,11 +2785,17 @@
     document.documentElement.style.removeProperty('--cr-focus-accent');
     document.documentElement.style.removeProperty('--cr-focus-tint');
     rawBlocks.forEach(node => {
-      node.removeAttribute('data-cr-chunk');
-      node.removeAttribute('data-cr-state');
-      node.removeAttribute('data-cr-pos');
-      node.classList.remove('cr-tts-active-block');
-      node.onclick = null;
+      if (node && typeof node.removeAttribute === 'function') {
+        node.removeAttribute('data-cr-chunk');
+        node.removeAttribute('data-cr-state');
+        node.removeAttribute('data-cr-pos');
+      }
+      if (node?.classList) {
+        node.classList.remove('cr-tts-active-block');
+      }
+      if (node) {
+        node.onclick = null;
+      }
     });
   }
 
@@ -2163,6 +2993,19 @@
     if (scrollTicking || settings.mode !== 'card' || settings.cardLayout !== 'scroll') return;
     scrollTicking = true;
     requestAnimationFrame(() => {
+      // Scroll-to-bottom fallback: if near bottom, snap to last chunk
+      const nearBottom = stageScrollEl.scrollTop + stageScrollEl.clientHeight >= stageScrollEl.scrollHeight - 24;
+      if (nearBottom && currentIndex !== chunks.length - 1) {
+        currentIndex = chunks.length - 1;
+        stageScrollEl.querySelectorAll('.scroll-card').forEach((c, i) => {
+          c.classList.toggle('active', i === currentIndex);
+        });
+        updateProgressUI();
+        saveState();
+        scrollTicking = false;
+        return;
+      }
+
       const centerY = window.innerHeight / 2;
       let closestIdx = currentIndex;
       let minDist = Infinity;
@@ -2246,6 +3089,100 @@
     goToChunk(currentIndex, 'none', true);
     showToast(t('toastRechunk', { n: settings.chunkSize, total: chunks.length }));
   });
+
+  // ==================== 分块策略切换 ====================
+  function updateStrategyControl() {
+    const control = $('strategyControl');
+    const strategy = settings.chunkStrategy;
+    
+    // Sync first-level strategy buttons active state
+    shadow.querySelectorAll('#strategySwitch .pill-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.strategy === strategy);
+    });
+    
+    // Show/hide chunk size slider based on strategy
+    const chunkSizeRow = popRange.closest('.pop-row');
+    chunkSizeRow.style.display = (strategy === 'units' || strategy === 'semantic') ? '' : 'none';
+    
+    let html = '';
+    
+    if (strategy === 'viewport') {
+      html = `
+        <div class="strategy-label">${t('viewportRatioLabel')}</div>
+        <div class="capsule-row">
+          <button class="strategy-capsule ${settings.viewportRatio === 0.45 ? 'active' : ''}" data-ratio="0.45">${t('viewportLight')}</button>
+          <button class="strategy-capsule ${settings.viewportRatio === 0.65 ? 'active' : ''}" data-ratio="0.65">${t('viewportComfort')}</button>
+          <button class="strategy-capsule ${settings.viewportRatio === 0.85 ? 'active' : ''}" data-ratio="0.85">${t('viewportFull')}</button>
+          <button class="strategy-capsule ${settings.viewportRatio === 1.00 ? 'active' : ''}" data-ratio="1.00">${t('viewportMax')}</button>
+        </div>
+      `;
+    } else if (strategy === 'semantic') {
+      html = `
+        <div class="strategy-label">${t('semanticGranularityLabel')}</div>
+        <div class="capsule-row">
+          <button class="strategy-capsule ${settings.semanticGranularity === 'fine' ? 'active' : ''}" data-granularity="fine">${t('semanticFine')}</button>
+          <button class="strategy-capsule ${settings.semanticGranularity === 'balanced' ? 'active' : ''}" data-granularity="balanced">${t('semanticBalanced')}</button>
+          <button class="strategy-capsule ${settings.semanticGranularity === 'broad' ? 'active' : ''}" data-granularity="broad">${t('semanticBroad')}</button>
+        </div>
+      `;
+    } else if (strategy === 'cognitive') {
+      html = `
+        <div class="strategy-label">${t('cognitiveLoadLabel')}</div>
+        <div class="capsule-row">
+          <button class="strategy-capsule ${settings.cognitiveLoad === 'light' ? 'active' : ''}" data-load="light">${t('cognitiveLight')}</button>
+          <button class="strategy-capsule ${settings.cognitiveLoad === 'balanced' ? 'active' : ''}" data-load="balanced">${t('cognitiveBalanced')}</button>
+          <button class="strategy-capsule ${settings.cognitiveLoad === 'deep' ? 'active' : ''}" data-load="deep">${t('cognitiveDeep')}</button>
+        </div>
+      `;
+    }
+    
+    control.innerHTML = html;
+    
+    // Bind capsule events
+    control.querySelectorAll('.strategy-capsule').forEach(capsule => {
+      capsule.addEventListener('click', () => {
+        const ratio = chunks.length > 1 ? currentIndex / (chunks.length - 1) : 0;
+        
+        if (capsule.dataset.ratio) {
+          settings.viewportRatio = parseFloat(capsule.dataset.ratio);
+        } else if (capsule.dataset.granularity) {
+          settings.semanticGranularity = capsule.dataset.granularity;
+        } else if (capsule.dataset.load) {
+          settings.cognitiveLoad = capsule.dataset.load;
+        }
+        
+        chunks = buildChunks(rawBlocks, settings.chunkSize);
+        currentIndex = Math.min(Math.round(ratio * (chunks.length - 1)), chunks.length - 1);
+        renderProgressNodes();
+        if (settings.cardLayout === 'scroll') buildScrollStage();
+        goToChunk(currentIndex, 'none', true);
+        updateStrategyControl();
+        saveState();
+      });
+    });
+  }
+
+  // Strategy switch buttons
+  shadow.querySelectorAll('#strategySwitch .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      shadow.querySelectorAll('#strategySwitch .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      const ratio = chunks.length > 1 ? currentIndex / (chunks.length - 1) : 0;
+      settings.chunkStrategy = btn.dataset.strategy;
+      
+      chunks = buildChunks(rawBlocks, settings.chunkSize);
+      currentIndex = Math.min(Math.round(ratio * (chunks.length - 1)), chunks.length - 1);
+      renderProgressNodes();
+      if (settings.cardLayout === 'scroll') buildScrollStage();
+      goToChunk(currentIndex, 'none', true);
+      updateStrategyControl();
+      saveState();
+    });
+  });
+
+  // Initialize strategy control
+  updateStrategyControl();
 
   const popRateRange = $('popRateRange');
   const popRateVal = $('popRateVal');
@@ -2594,16 +3531,82 @@
   }
   document.addEventListener('keydown', onKeyDown);
 
+  // ==================== 11b. 智能鼠标滚轮切换块 ====================
+  let wheelCooldown = 0;
+
+  function onWheel(e) {
+    // Only active in card + paged mode
+    if (settings.mode !== 'card' || settings.cardLayout !== 'paged') return;
+
+    // Don't interfere with settings popover or lightbox
+    const path = e.composedPath();
+    if (path.some(el => el === popoverEl || el === lightboxEl)) return;
+
+    // Minimum scroll threshold
+    if (Math.abs(e.deltaY) < 25) return;
+
+    // Throttle: 450ms cooldown
+    const now = Date.now();
+    if (now < wheelCooldown) return;
+
+    const direction = e.deltaY > 0 ? 'next' : 'prev';
+    const nextIdx = direction === 'next' ? currentIndex + 1 : currentIndex - 1;
+    if (nextIdx < 0 || nextIdx >= chunks.length) return;
+
+    // Check if event target is inside the paged card (scrollable container)
+    const isInsideCard = path.some(el => el === pagedCardEl);
+
+    if (isInsideCard) {
+      const { scrollHeight, clientHeight, scrollTop } = pagedCardEl;
+      const hasOverflow = scrollHeight > clientHeight + 2;
+
+      if (!hasOverflow) {
+        // No overflow — switch directly
+        e.preventDefault();
+        wheelCooldown = now + 450;
+        goToChunk(nextIdx, direction, true);
+      } else {
+        // Has overflow — boundary penetration
+        const atBottom = scrollTop + clientHeight >= scrollHeight - 2;
+        const atTop = scrollTop <= 2;
+
+        if (direction === 'next' && atBottom) {
+          e.preventDefault();
+          wheelCooldown = now + 450;
+          goToChunk(nextIdx, direction, true);
+        } else if (direction === 'prev' && atTop) {
+          e.preventDefault();
+          wheelCooldown = now + 450;
+          goToChunk(nextIdx, direction, true);
+        }
+        // Otherwise let native scroll happen
+      }
+    } else {
+      // Outside card — switch directly
+      e.preventDefault();
+      wheelCooldown = now + 450;
+      goToChunk(nextIdx, direction, true);
+    }
+  }
+  document.addEventListener('wheel', onWheel, { passive: false });
+
   window.__chunkReaderCleanup = () => {
-    stopSpeaking(true);
-    clearTimeout(fadeTimer);
-    topbarResizeObserver.disconnect();
-    document.removeEventListener('keydown', onKeyDown);
-    clearInPlaceMarks();
-    document.body.style.overflow = '';
-    focusStyleEl.remove();
-    host.remove();
-    delete window.__chunkReaderCleanup;
+    try {
+      stopSpeaking(true);
+      clearTimeout(fadeTimer);
+      topbarResizeObserver.disconnect();
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('wheel', onWheel);
+      clearInPlaceMarks();
+    } catch (err) {
+      console.warn('[ChunkReader] cleanup warning:', err);
+    } finally {
+      // 确保无论内部状态如何，都能关闭阅读器
+      document.body.style.overflow = '';
+      if (focusStyleEl?.parentNode) focusStyleEl.remove();
+      if (host?.parentNode) host.remove();
+      delete window.__chunkReaderCleanup;
+    }
   };
   $('closeBtn').addEventListener('click', window.__chunkReaderCleanup);
 
@@ -2646,6 +3649,19 @@
     applyThemeAndFont();
     applyI18n();
     syncModeButtons();
+
+    // PDF 模式：显示徽章，隐藏原位聚焦按钮
+    if (isPdfMode) {
+      const pdfBadge = $('pdfBadge');
+      if (pdfBadge) pdfBadge.style.display = 'inline-block';
+      // 隐藏原位聚焦按钮（PDF 没有原生 DOM 段落）
+      const focusBtn = shadow.querySelector('#modeSwitch .pill-btn[data-mode="focus"]');
+      if (focusBtn) focusBtn.style.display = 'none';
+      // 强制使用卡片模式
+      settings.mode = 'card';
+      syncModeButtons();
+    }
+
     if (settings.mode === 'card' && settings.cardLayout === 'scroll') {
       buildScrollStage();
     }

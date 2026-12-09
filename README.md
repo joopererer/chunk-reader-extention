@@ -45,6 +45,24 @@ Intelligently splits lengthy web pages into digestible chunks, supporting dual r
 
 - One-click excerpt of key chunks with export/copy to standard Markdown documents.
 
+## What's New in v1.5.0
+
+### PDF & arXiv Paper Support
+
+- **Local pdf.js runtime**: Bundled pdfjs-dist 3.11.174 — all scripts packaged locally, zero CDN dependencies.
+- **Auto PDF detection**: Recognizes online PDF pages (including arXiv URLs like `arxiv.org/pdf/XXXX.XXXXX`). Click the extension icon or use the shortcut to enter immersive reading.
+- **Dual-column paper reflow**: Automatically detects two-column academic layouts and reorders text (left column first, then right), fixing the common left-right interleaving issue.
+- **Smart paragraph merging**: Merges lines into paragraphs based on line spacing and indentation; fixes hyphenated word breaks (e.g. `algo-\nrithm` → `algorithm`).
+- **Section heading recognition**: Identifies Abstract, Introduction, Related Work, References etc. as heading blocks.
+- **Parse progress feedback**: Shows a centered loading overlay with real-time page progress ("Parsing page X / Y...").
+- **PDF mode UI**: Shows `[PDF]` badge, hides "In-Place Focus" button (no DOM paragraphs in PDF), keeps only card/scroll layout toggle.
+- **Normalized progress key**: PDF reading progress is saved with normalized URL (strips `#page=` hashes), auto-restores on revisit.
+
+### Local PDF File Import
+
+- **Open local PDF button**: New button in popup to import local `.pdf` files directly into immersive reading.
+- **Friendly file:// guidance**: When detecting a `file://` PDF without file access permission, guides users to import via popup or enable "Allow access to file URLs" in extension settings.
+
 ## What's New in v1.4.0
 
 ### Reading History & Notes Manager

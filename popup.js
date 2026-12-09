@@ -2,6 +2,10 @@ const DEFAULT_SETTINGS = {
   mode: 'card',
   cardLayout: 'paged',
   chunkSize: 500,
+  chunkStrategy: 'units',
+  viewportRatio: 0.45, // 0.45 | 0.65 | 0.85 | 1.00
+  semanticGranularity: 'balanced',
+  cognitiveLoad: 'balanced',
   fontSize: 18,
   theme: 'obsidian',
   fontFamily: 'sans',
@@ -17,11 +21,13 @@ const DEFAULT_SETTINGS = {
 const POP_I18N = {
   zh_CN: {
     startBtn: '开始 / 切换阅读模式',
+    openPdfBtn: '📄 打开本地 PDF 文件',
+    fileHintFileProtocol: '当前为本地 PDF 文件。请点击上方按钮导入，或在 <a href="#" id="filePermLink">扩展设置</a> 中开启「允许访问文件网址」。',
     modeLabel: '默认交互模式',
     modeCard: '沉浸卡片模式',
     modeFocus: '原位网页聚焦',
     chunkSizeLabel: '单块目标字数',
-    chunkSizeUnit: '{n} 字',
+    chunkSizeUnit: '{n} 字/词',
     fontSizeLabel: '沉浸正文字号',
     themeLabel: '阅读配色主题',
     historyLabel: '最近阅读进度',
@@ -37,11 +43,13 @@ const POP_I18N = {
   },
   en: {
     startBtn: 'Start / Switch Reading',
+    openPdfBtn: '📄 Open Local PDF File',
+    fileHintFileProtocol: 'This is a local PDF. Please use the button above to import it, or enable "Allow access to file URLs" in <a href="#" id="filePermLink">extension settings</a>.',
     modeLabel: 'Default Mode',
     modeCard: 'Immersive Card',
     modeFocus: 'In-Place Focus',
     chunkSizeLabel: 'Target Chunk Size',
-    chunkSizeUnit: '{n} chars',
+    chunkSizeUnit: '{n} words',
     fontSizeLabel: 'Immersive Font Size',
     themeLabel: 'Color Theme',
     historyLabel: 'Recent Progress',
@@ -57,11 +65,13 @@ const POP_I18N = {
   },
   fr: {
     startBtn: 'Démarrer / Mode Lecture',
+    openPdfBtn: '📄 Ouvrir un PDF local',
+    fileHintFileProtocol: 'Ceci est un PDF local. Veuillez utiliser le bouton ci-dessus pour l\'importer, ou activer « Autoriser l\'accès aux URL de fichier » dans les <a href="#" id="filePermLink">paramètres d\'extension</a>.',
     modeLabel: 'Mode par défaut',
     modeCard: 'Carte Immersive',
     modeFocus: 'Focus sur place',
     chunkSizeLabel: 'Taille cible du bloc',
-    chunkSizeUnit: '{n} car.',
+    chunkSizeUnit: '{n} mots',
     fontSizeLabel: 'Taille police immersive',
     themeLabel: 'Thème de couleur',
     historyLabel: 'Progression récente',
@@ -97,6 +107,7 @@ function t(key, vars) {
 function applyI18n() {
   const el = (id) => document.getElementById(id);
   el('startBtn').textContent = t('startBtn');
+  el('openPdfBtn').textContent = t('openPdfBtn');
   el('modeLabelText').textContent = t('modeLabel');
   el('chunkSizeText').textContent = t('chunkSizeLabel');
   el('fontSizeText').textContent = t('fontSizeLabel');
@@ -113,6 +124,9 @@ function applyI18n() {
 
   const rangeVal = el('chunkSizeRange')?.value;
   if (rangeVal) el('chunkSizeLabel').textContent = t('chunkSizeUnit', { n: rangeVal });
+
+  // Check if current tab is a file:// PDF and show hint
+  checkFileProtocolPdf();
 }
 
 async function getSettings() {
@@ -125,6 +139,84 @@ async function saveSettings(partial) {
   const next = { ...current, ...partial };
   await chrome.storage.local.set({ cr_settings: next });
   return next;
+}
+
+// 检查当前标签页是否为 file:// PDF，显示提示
+async function checkFileProtocolPdf() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const fileHint = document.getElementById('fileHint');
+  if (!fileHint) return;
+
+  if (tab?.url?.startsWith('file://') && tab.url.toLowerCase().endsWith('.pdf')) {
+    fileHint.innerHTML = t('fileHintFileProtocol');
+    fileHint.style.display = 'block';
+
+    // 绑定扩展设置链接
+    const filePermLink = document.getElementById('filePermLink');
+    if (filePermLink) {
+      filePermLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        chrome.tabs.create({ url: 'chrome://extensions/?id=' + chrome.runtime.id });
+      });
+    }
+  } else {
+    fileHint.style.display = 'none';
+  }
+}
+
+// 判断 URL 是否为 PDF
+function isPdfUrl(url) {
+  if (!url) return false;
+  try {
+    const u = new URL(url);
+    const pathname = u.pathname.toLowerCase();
+    if (pathname.endsWith('.pdf')) return true;
+    if (/^\/pdf\/\d+\.\d+/.test(u.pathname)) return true;
+  } catch (_) {}
+  return false;
+}
+
+// 打开本地 PDF 文件
+function openLocalPdf() {
+  const fileInput = document.getElementById('pdfFileInput');
+  fileInput.click();
+}
+
+// 处理选择的 PDF 文件
+async function handlePdfFileSelect(file) {
+  if (!file) return;
+
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id) return;
+
+  // 读取文件为 ArrayBuffer
+  const arrayBuffer = await file.arrayBuffer();
+
+  // 将 PDF 数据存储到 sessionStorage（通过 content script 传递）
+  // 创建一个临时 blob URL 用于在当前标签页打开
+  const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
+  const blobUrl = URL.createObjectURL(blob);
+
+  // 在新标签页打开 PDF
+  const newTab = await chrome.tabs.create({ url: blobUrl });
+
+  // 等待新标签页加载后注入脚本
+  setTimeout(async () => {
+    await chrome.scripting.executeScript({
+      target: { tabId: newTab.id },
+      files: ['lib/pdf.min.js']
+    });
+    await chrome.scripting.executeScript({
+      target: { tabId: newTab.id },
+      files: ['pdf-parser.js']
+    });
+    await chrome.scripting.executeScript({
+      target: { tabId: newTab.id },
+      files: ['reader.js']
+    });
+  }, 500);
+
+  window.close();
 }
 
 async function initUI() {
@@ -189,11 +281,33 @@ async function initUI() {
   document.getElementById('startBtn').addEventListener('click', async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
+
+    // 如果是 PDF 页面，先注入 PDF 库
+    if (isPdfUrl(tab.url)) {
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ['lib/pdf.min.js']
+      });
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ['pdf-parser.js']
+      });
+    }
+
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       files: ['reader.js']
     });
     window.close();
+  });
+
+  // 打开本地 PDF 按钮
+  document.getElementById('openPdfBtn').addEventListener('click', openLocalPdf);
+
+  // PDF 文件选择处理
+  document.getElementById('pdfFileInput').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (file) handlePdfFileSelect(file);
   });
 
   const shortcutLink = document.getElementById('shortcutLink');
