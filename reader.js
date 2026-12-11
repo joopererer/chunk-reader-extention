@@ -60,7 +60,24 @@
       semanticFine: '细粒度', semanticBalanced: '标准', semanticBroad: '宏观',
       cognitiveLoadLabel: '脑力节奏',
       cognitiveLight: '轻松 300', cognitiveBalanced: '均衡 520', cognitiveDeep: '深度 800',
-      voiceLabel: '朗读音色（选择后可试听）', voiceDefault: '默认自动匹配音色',
+      engineLabel: '语音引擎', engineNative: '浏览器原生（免费离线）', engineApi: '自定义 API（OpenAI / 兼容语音网关）',
+      apiVoiceHint: '自建 openai-edge-tts 等兼容网关可提供晓晓、粤语曉佳等音色，具体以网关支持为准。',
+      engineEdge: "微软云端自然音色", kokoroSynthesizing: "合成中…", engineKokoro: "本地离线 AI 语音（Kokoro-82M）", edgeAuto: "自动匹配文章语种",
+      mandarin: "普通话", cantonese: "粤语", english: "英语",
+      french: "法语", japanese: "日语", korean: "韩语",
+      hiugaai: "曉佳（女声）", wanlung: "雲龍（男声）", edgeAdvanced: "高级",
+      edgeVersionLabel: "协议版本号（GEC Version）", edgeVersionInvalid: "请输入形如 2-155.0.4283.45 的版本号", kokoroDownload: "下载离线语音包",
+      kokoroCancel: "取消下载", kokoroDelete: "清除缓存", kokoroReady: "已就绪 · 本地离线运行",
+      kokoroMirror: "模型镜像地址", kokoroSize: "约 92 MB · 英语语音", kokoroProgress: "下载中 · {bytes} / {total} · {percent}%",
+      kokoroDeleting: "正在清除缓存…", kokoroError: "模型操作失败，请重试", kokoroLanguage: "Kokoro 英语语音包已为此句切换到系统音色",
+      kokoroOfficial: "HuggingFace 官方", kokoroHfMirror: "HF-Mirror 国内镜像",
+      edgeRateLimit: "微软接口限流 (429)，已切换本地语音", edgeForbidden: "微软接口拒绝连接 (403)，已切换本地语音",
+      edgeDiagnostic: "微软 HTTPS 诊断返回 HTTP {status}，已切换本地语音", edgeHttpError: "微软握手失败 (HTTP {status})，已切换本地语音", edgeErrorReason: "微软语音不可用 ({reason})，已切换本地语音",
+      kokoroFallback: "Kokoro 不可用 ({reason})，已切换本地语音",
+      kokoroMissing: "请先下载 Kokoro 语音包", af_heart: "Heart · 温暖美音女声", af_bella: "Bella · 清亮美音女声",
+      am_adam: "Adam · 沉稳美音男声", am_michael: "Michael · 自然美音男声", bf_emma: "Emma · 优雅英伦女声",
+      bm_george: "George · 英伦男声",
+      voiceLabel: '朗读音色', endpointLabel: 'API 地址', keyLabel: '设置 API Key', modelLabel: '模型', apiVoiceLabel: '音色',
       previewBtn: '🔊 试听',
       rateLabel: '朗读语速', rateUnit: '{n}x',
       autoNextLabel: '读完本块自动翻页连播',
@@ -78,7 +95,6 @@
       toastNoTTS: '当前浏览器不支持语音合成接口',
       toastNoVoice: '当前浏览器不支持语音合成',
       toastVoiceUnavailable: '该在线音色暂不可用，建议切换其他音色',
-      toastVoiceFallback: '当前选定音色响应超时，已切换本地音色试听',
       toastReadDone: '本段朗读完成',
       toastNoText: '当前块没有可朗读的文本',
       toastRechunk: '已按 {n} 字/词重新聚合为 {total} 块',
@@ -94,8 +110,6 @@
       exportLinkLabel: '原文链接', exportProgressLabel: '阅读进度', exportTimeLabel: '导出时间',
       exportChunkTitle: '摘录（第 {n} 块）', exportFilenameSuffix: '_笔记',
       speedCapsuleLabel: '快捷倍速',
-      voiceLocalTag: '[本地]',
-      voiceCloudTag: '[需 Edge / 云端]',
       toastSpeedChanged: '语速：{n}x',
       pauseBtn: '⏸ 暂停', resumeBtn: '▶ 继续',
       navHintPause: 'P 暂停',
@@ -124,7 +138,24 @@
       semanticFine: 'Fine', semanticBalanced: 'Balanced', semanticBroad: 'Broad',
       cognitiveLoadLabel: 'Cognitive Pace',
       cognitiveLight: 'Light 300', cognitiveBalanced: 'Balanced 520', cognitiveDeep: 'Deep 800',
-      voiceLabel: 'TTS Voice (preview after select)', voiceDefault: 'Default System Voice',
+      engineLabel: 'TTS Engine', engineNative: 'Browser (free, offline)', engineApi: 'Custom API (OpenAI / compatible gateway)',
+      apiVoiceHint: 'Compatible gateways such as self-hosted openai-edge-tts may offer Xiaoxiao and Cantonese HiuGaai.',
+      engineEdge: "Microsoft Neural", kokoroSynthesizing: "Synthesizing…", engineKokoro: "Offline AI Voice (Kokoro-82M)", edgeAuto: "Match article language automatically",
+      mandarin: "Mandarin", cantonese: "Cantonese", english: "English",
+      french: "French", japanese: "Japanese", korean: "Korean",
+      hiugaai: "HiuGaai (female)", wanlung: "WanLung (male)", edgeAdvanced: "Advanced",
+      edgeVersionLabel: "Protocol version (GEC Version)", edgeVersionInvalid: "Enter a version such as 2-155.0.4283.45", kokoroDownload: "Download offline voice pack",
+      kokoroCancel: "Cancel download", kokoroDelete: "Clear cache", kokoroReady: "Ready · Runs offline",
+      kokoroMirror: "Model mirror URL", kokoroSize: "Approx. 92 MB · English voices", kokoroProgress: "Downloading · {bytes} / {total} · {percent}%",
+      kokoroDeleting: "Clearing cache…", kokoroError: "Model operation failed. Try again.", kokoroLanguage: "Kokoro uses English voices. This sentence will use system speech.",
+      kokoroOfficial: "Hugging Face", kokoroHfMirror: "HF-Mirror",
+      edgeRateLimit: "Microsoft rate limit (429). Switched to local speech.", edgeForbidden: "Microsoft denied the connection (403). Switched to local speech.",
+      edgeDiagnostic: "Microsoft HTTPS diagnostic returned HTTP {status}. Switched to local speech.", edgeHttpError: "Microsoft handshake failed (HTTP {status}). Switched to local speech.", edgeErrorReason: "Microsoft voice unavailable ({reason}). Switched to local speech.",
+      kokoroFallback: "Kokoro unavailable ({reason}). Switched to local speech.",
+      kokoroMissing: "Download the Kokoro voice pack first.", af_heart: "Heart · Warm US female", af_bella: "Bella · Bright US female",
+      am_adam: "Adam · Deep US male", am_michael: "Michael · Natural US male", bf_emma: "Emma · British female",
+      bm_george: "George · British male",
+      voiceLabel: 'TTS Voice', endpointLabel: 'API endpoint', keyLabel: 'Set API key', modelLabel: 'Model', apiVoiceLabel: 'Voice name',
       previewBtn: '🔊 Preview',
       rateLabel: 'Reading Speed', rateUnit: '{n}x',
       autoNextLabel: 'Auto-advance after chunk',
@@ -142,7 +173,6 @@
       toastNoTTS: 'Speech synthesis is not supported in this browser',
       toastNoVoice: 'Speech synthesis is not supported',
       toastVoiceUnavailable: 'This voice is unavailable. Try another one.',
-      toastVoiceFallback: 'Voice timed out, switched to local voice for preview',
       toastReadDone: 'Reading complete',
       toastNoText: 'No readable text in current chunk',
       toastRechunk: 'Re-chunked into {total} blocks at {n} words each',
@@ -158,8 +188,6 @@
       exportLinkLabel: 'Original Link', exportProgressLabel: 'Reading Progress', exportTimeLabel: 'Exported',
       exportChunkTitle: 'Excerpt (Chunk {n})', exportFilenameSuffix: '_notes',
       speedCapsuleLabel: 'Quick Speed',
-      voiceLocalTag: '[Local]',
-      voiceCloudTag: '[Edge / Cloud]',
       toastSpeedChanged: 'Speed: {n}x',
       pauseBtn: '⏸ Pause', resumeBtn: '▶ Resume',
       navHintPause: 'P pause',
@@ -188,7 +216,24 @@
       semanticFine: 'Fin', semanticBalanced: 'Équilibré', semanticBroad: 'Large',
       cognitiveLoadLabel: 'Rythme cognitif',
       cognitiveLight: 'Léger 300', cognitiveBalanced: 'Équilibré 520', cognitiveDeep: 'Profond 800',
-      voiceLabel: 'Voix TTS (aperçu après sélection)', voiceDefault: 'Voix système par défaut',
+      engineLabel: 'Moteur de lecture', engineNative: 'Navigateur (gratuit, hors ligne)', engineApi: 'API personnalisée (OpenAI / service compatible)',
+      apiVoiceHint: 'Un service compatible tel qu’openai-edge-tts auto-hébergé peut proposer Xiaoxiao et la voix cantonaise HiuGaai.',
+      engineEdge: "Microsoft Neural", kokoroSynthesizing: "Synthèse en cours…", engineKokoro: "Voix IA hors ligne (Kokoro-82M)", edgeAuto: "Détecter automatiquement la langue",
+      mandarin: "Mandarin", cantonese: "Cantonais", english: "Anglais",
+      french: "Français", japanese: "Japonais", korean: "Coréen",
+      hiugaai: "HiuGaai (féminine)", wanlung: "WanLung (masculine)", edgeAdvanced: "Paramètres avancés",
+      edgeVersionLabel: "Version du protocole (GEC)", edgeVersionInvalid: "Saisissez une version telle que 2-155.0.4283.45", kokoroDownload: "Télécharger les voix hors ligne",
+      kokoroCancel: "Annuler le téléchargement", kokoroDelete: "Vider le cache", kokoroReady: "Prêt · Fonctionne hors ligne",
+      kokoroMirror: "Adresse du miroir", kokoroSize: "Environ 92 Mo · Voix anglaises", kokoroProgress: "Téléchargement · {bytes} / {total} · {percent}%",
+      kokoroDeleting: "Suppression du cache…", kokoroError: "Échec de l’opération sur le modèle. Réessayez.", kokoroLanguage: "Kokoro utilise des voix anglaises. Cette phrase sera lue par une voix système.",
+      kokoroOfficial: "Hugging Face", kokoroHfMirror: "Miroir HF-Mirror",
+      edgeRateLimit: "Limite Microsoft atteinte (429). Lecture avec une voix locale.", edgeForbidden: "Connexion Microsoft refusée (403). Lecture avec une voix locale.",
+      edgeDiagnostic: "Le diagnostic HTTPS de Microsoft a renvoyé HTTP {status}. Lecture avec une voix locale.", edgeHttpError: "Connexion Microsoft échouée (HTTP {status}). Lecture avec une voix locale.", edgeErrorReason: "Voix Microsoft indisponible ({reason}). Lecture avec une voix locale.",
+      kokoroFallback: "Kokoro indisponible ({reason}). Lecture avec une voix locale.",
+      kokoroMissing: "Téléchargez d’abord les voix Kokoro.", af_heart: "Heart · Voix américaine féminine chaleureuse", af_bella: "Bella · Voix américaine féminine claire",
+      am_adam: "Adam · Voix américaine masculine grave", am_michael: "Michael · Voix américaine masculine naturelle", bf_emma: "Emma · Voix britannique féminine",
+      bm_george: "George · Voix britannique masculine",
+      voiceLabel: 'Voix de lecture', endpointLabel: 'Adresse de l’API', keyLabel: 'Configurer la clé API', modelLabel: 'Modèle', apiVoiceLabel: 'Nom de la voix',
       previewBtn: '🔊 Aperçu',
       rateLabel: 'Vitesse de lecture', rateUnit: '{n}x',
       autoNextLabel: 'Avance auto. après bloc',
@@ -206,7 +251,6 @@
       toastNoTTS: 'La synthèse vocale n\'est pas prise en charge',
       toastNoVoice: 'La synthèse vocale n\'est pas prise en charge',
       toastVoiceUnavailable: 'Cette voix est indisponible. Essayez une autre.',
-      toastVoiceFallback: 'Délai d\'attente dépassé, voix locale utilisée pour l\'aperçu',
       toastReadDone: 'Lecture terminée',
       toastNoText: 'Aucun texte lisible dans ce bloc',
       toastRechunk: 'Redécoupé en {total} blocs de {n} car. chacun',
@@ -222,8 +266,6 @@
       exportLinkLabel: 'Lien original', exportProgressLabel: 'Progression', exportTimeLabel: 'Exporté',
       exportChunkTitle: 'Extrait (Bloc {n})', exportFilenameSuffix: '_notes',
       speedCapsuleLabel: 'Vitesse rapide',
-      voiceLocalTag: '[Local]',
-      voiceCloudTag: '[Edge / Cloud]',
       toastSpeedChanged: 'Vitesse : {n}x',
       pauseBtn: '⏸ Pause', resumeBtn: '▶ Reprendre',
       navHintPause: 'P pause',
@@ -266,7 +308,7 @@
     if (pdfBadge) pdfBadge.textContent = t('pdfBadge');
 
     // Right controls
-    $('speakBtn').textContent = ttsState.isSpeaking ? t('stopBtn') : t('speakBtn');
+    $('speakBtn').textContent = t(ttsState.isPaused ? 'resumeBtn' : ttsState.isSpeaking ? 'stopBtn' : 'speakBtn');
     const isBookmarked = savedNotes.some(n => n.chunkIndex === currentIndex);
     $('bookmarkBtn').textContent = isBookmarked ? t('bookmarkOn') : t('bookmarkOff');
     $('exportBtn').textContent = t('exportBtn', { n: savedNotes.length });
@@ -309,10 +351,7 @@
       if (labelSpan) labelSpan.textContent = t('chunkSizeLabel');
     }
     $('popChunkSizeVal').textContent = t('chunkSizeUnit', { n: settings.chunkSize });
-    // Row 7: voice
-    if (popRows[7]) popRows[7].querySelector('.pop-label span').textContent = t('voiceLabel');
-    $('voiceSelect').querySelector('option[value=""]').textContent = t('voiceDefault');
-    $('previewVoiceBtn').textContent = t('previewBtn');
+    syncTtsSettings();
     // Row 8: rate
     if (popRows[8]) {
       const labelSpan = popRows[8].querySelector('.pop-label > span:first-child');
@@ -1279,6 +1318,14 @@
     fontFamily: 'sans',
     ttsRate: 1.0,
     ttsVoiceURI: '',
+    ttsEngine: 'native',
+    ttsEdgeVoice: 'auto',
+    edgeGecVersion: '2-155.0.4283.45',
+    kokoroMirror: 'https://huggingface.co',
+    kokoroVoice: 'af_heart',
+    ttsEndpoint: 'https://api.openai.com/v1/audio/speech',
+    ttsModel: 'tts-1',
+    ttsApiVoice: 'nova',
     ttsAutoNext: true,
     keySpace: false,
     keyEnter: false,
@@ -1295,10 +1342,15 @@
   const ttsState = {
     isSpeaking: false,
     isPaused: false,
-    sentences: [],
     sentenceIndex: 0,
     keepAliveTimer: null,
-    sessionToken: 0
+    session: null,
+    engine: 'native',
+    fallback: false,
+    onOnlineStatus: null,
+    pending: null,
+    localSentence: false,
+    startWatchdog: null
   };
 
   // ==================== 4. 原位聚焦模式样式 ====================
@@ -1350,7 +1402,7 @@
   const host = document.createElement('div');
   host.id = ROOT_ID;
   document.body.appendChild(host);
-  const shadow = host.attachShadow({ mode: 'open' });
+  const shadow = host.attachShadow({ mode: 'closed' });
 
   shadow.innerHTML = `
     <style>
@@ -1644,6 +1696,42 @@
         outline: none;
       }
       .voice-select:focus { border-color: var(--accent); }
+      #ttsEngineSelect { width: 100%; }
+      .voice-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      #ttsVoiceLabel { display: block; font-size: 12px; margin: 8px 0 4px; }
+      .tts-api-panel {
+        display: grid;
+        margin-top: 8px;
+        animation: tts-api-expand 160ms ease-out both;
+      }
+      .tts-api-panel[hidden], .tts-engine-fields [hidden] { display: none; }
+      .tts-engine-fields { margin-top: 8px; }
+      .tts-engine-fields summary { cursor: pointer; margin: 8px 0 4px; font-size: 12px; }
+      .tts-mirror-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+      .tts-model-status { overflow-wrap: anywhere; }
+      .tts-engine-fields progress { width: 100%; accent-color: var(--accent); }
+      .tts-model-status { color: var(--text); font-size: 12px; margin: 0; }
+      .tts-model-ready { padding: 3px 7px; width: fit-content; border: 1px solid var(--border); border-radius: 6px; }
+      .tts-engine-fields label.voice-row { font-size: 12px; flex-wrap: wrap; }
+      .tts-api-panel > div { min-height: 0; overflow: hidden; }
+      .tts-api-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      .tts-api-fields label { display: grid; min-width: 0; gap: 4px; font-size: 12px; }
+      .tts-api-wide { grid-column: 1 / -1; }
+      .tts-api-hint { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+      .tts-api-actions { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+      .tts-api-actions button:last-child { margin-inline-start: auto; }
+      @keyframes tts-api-expand {
+        from { grid-template-rows: 0fr; opacity: 0; }
+        to { grid-template-rows: 1fr; opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) { .tts-api-panel { animation: none; } }
 
       /* ==================== 居中卡片阅读舞台 ==================== */
       .stage-paged {
@@ -2150,12 +2238,68 @@
       <div class="pop-divider"></div>
 
       <div class="pop-row">
-        <div class="pop-label"><span>朗读音色（选择后可试听）</span></div>
-        <div class="voice-row">
-          <select id="voiceSelect" class="voice-select">
-            <option value="">默认系统音色</option>
-          </select>
-          <button class="icon-btn" id="previewVoiceBtn" type="button">🔊 试听</button>
+        <div class="pop-label"><label id="ttsEngineLabel" for="ttsEngineSelect"></label></div>
+        <select id="ttsEngineSelect" class="voice-select">
+          <option value="native"></option>
+          <option value="edge"></option>
+          <option value="kokoro"></option>
+          <option value="openai"></option>
+        </select>
+        <div id="ttsNativeFields">
+          <label id="ttsVoiceLabel" for="voiceSelect"></label>
+          <div class="voice-row">
+            <select id="voiceSelect" class="voice-select"></select>
+            <button class="icon-btn" id="previewVoiceBtn" type="button"></button>
+          </div>
+        </div>
+        <div id="ttsEdgeFields" class="tts-engine-fields" hidden>
+          <label id="ttsEdgeVoiceLabel" for="edgeVoiceSelect"></label>
+          <div class="voice-row">
+            <select id="edgeVoiceSelect" class="voice-select"></select>
+            <button class="icon-btn" id="previewEdgeVoiceBtn" type="button"></button>
+          </div>
+          <details>
+            <summary id="edgeAdvancedLabel"></summary>
+            <label class="voice-row"><span id="edgeVersionLabel"></span><input id="edgeGecVersion" class="voice-select" type="text" maxlength="32" spellcheck="false"></label>
+          </details>
+        </div>
+        <div id="ttsKokoroFields" class="tts-api-panel tts-engine-fields" hidden>
+          <div><div class="tts-api-fields">
+            <p id="kokoroStatus" class="tts-model-status tts-api-wide" role="status"></p>
+            <label id="kokoroMirrorField" class="tts-api-wide"><span id="kokoroMirrorLabel"></span><input id="kokoroMirror" class="voice-select" type="url" autocomplete="off"></label>
+            <div id="kokoroMirrorPresets" class="tts-api-wide tts-mirror-presets">
+              <button id="kokoroOfficialBtn" class="icon-btn" type="button" data-mirror="https://huggingface.co"></button>
+              <button id="kokoroHfMirrorBtn" class="icon-btn" type="button" data-mirror="https://hf-mirror.com"></button>
+            </div>
+            <progress id="kokoroProgress" class="tts-api-wide" max="100" aria-labelledby="kokoroStatus" hidden></progress>
+            <div class="tts-api-actions tts-api-wide">
+              <button id="kokoroDownloadBtn" class="icon-btn" type="button"></button>
+              <button id="kokoroCancelBtn" class="icon-btn" type="button" hidden></button>
+            </div>
+            <div id="kokoroVoiceFields" class="tts-api-wide" hidden>
+              <label id="kokoroVoiceLabel" for="kokoroVoiceSelect"></label>
+              <div class="voice-row">
+                <select id="kokoroVoiceSelect" class="voice-select"></select>
+                <button class="icon-btn" id="previewKokoroVoiceBtn" type="button"></button>
+              </div>
+              <p id="kokoroPreviewError" class="tts-model-status" role="status" hidden></p>
+              <div class="tts-api-actions"><button class="icon-btn" id="kokoroDeleteBtn" type="button"></button></div>
+            </div>
+          </div></div>
+        </div>
+        <div id="ttsApiFields" class="tts-api-panel" hidden>
+          <div>
+            <div class="tts-api-fields">
+              <label class="tts-api-wide"><span id="ttsEndpointLabel"></span><input id="ttsEndpoint" class="voice-select" type="url" autocomplete="off"></label>
+              <label><span id="ttsModelLabel"></span><input id="ttsModel" class="voice-select" type="text"></label>
+              <label><span id="ttsApiVoiceLabel"></span><input id="ttsApiVoice" class="voice-select" type="text" aria-describedby="ttsApiHint"></label>
+              <p id="ttsApiHint" class="tts-api-hint tts-api-wide"></p>
+              <div class="tts-api-actions tts-api-wide">
+                <button class="icon-btn" id="ttsKeyBtn" type="button"></button>
+                <button class="icon-btn" id="previewApiVoiceBtn" type="button"></button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2334,168 +2478,346 @@
   }
 
   // ==================== 7. 智能语音朗读引擎 + 音色试听 ====================
-  function getAvailableVoices() {
-    if (!('speechSynthesis' in window)) return [];
-    return window.speechSynthesis.getVoices() || [];
+  function detectTtsLanguage(text, hint) {
+    if (/[ぁ-ゟ゠-ヿｦ-ﾟ]/u.test(text)) return 'ja';
+    if (/\p{Script=Hangul}/u.test(text)) return 'ko';
+    if (/\p{Script=Han}/u.test(text)) return hint === 'ja' ? 'ja' : 'zh';
+    if (/[œçùêëîïôû]/i.test(text) || /\b(?:bonjour|merci|avec|dans|vous|nous|pour|sont|cette|très|les|des|une|est)\b/i.test(text)) return 'fr';
+    return hint === 'fr' ? 'fr' : 'en';
   }
 
-  function isGhostCloudVoice(voice) {
-    if (voice.localService) return false;
-    const isEdge = navigator.userAgent.includes('Edg/');
-    if (isEdge) return false;
-    const name = voice.name.toLowerCase();
-    if (name.includes('online') || name.includes('natural')) return true;
-    return false;
-  }
-
-  function detectTextLanguage(text) {
-    if (!text) return 'en';
-    const sample = text.slice(0, 200);
-    const zhChars = sample.match(/[\u4e00-\u9fff]/g);
-    const frWords = sample.match(/\b(le|la|les|de|des|un|une|et|en|du|est|que|qui|dans|pas|pour|sur|avec|je|nous|vous|il|elle|ce|cette|mais|ou|très)\b/gi);
-    if (zhChars && zhChars.length > sample.length * 0.1) return 'zh';
-    if (frWords && frWords.length > 3) return 'fr';
-    return 'en';
+  function getLocalVoices() {
+    return (window.speechSynthesis?.getVoices() || []).filter(voice => voice.localService);
   }
 
   function populateVoices() {
-    const voices = getAvailableVoices();
-    if (!voices.length) return;
+    const select = $('voiceSelect');
+    const voices = getLocalVoices().sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
+    select.replaceChildren(new Option(t('voiceDefault'), ''));
+    for (const voice of voices) select.append(new Option(`${voice.name} (${voice.lang})`, voice.voiceURI));
+    select.value = settings.ttsVoiceURI;
+    if (select.selectedIndex < 0) select.value = '';
+  }
 
-    const selectEl = $('voiceSelect');
+  const edgeGroups = {
+    mandarin: ['zh-CN-XiaoxiaoNeural', 'zh-CN-YunxiNeural', 'zh-CN-YunjianNeural', 'zh-TW-HsiaoChenNeural'],
+    cantonese: ['zh-HK-HiuGaaiNeural', 'zh-HK-WanLungNeural'],
+    english: ['en-US-AriaNeural', 'en-US-GuyNeural', 'en-GB-SoniaNeural'],
+    french: ['fr-FR-DeniseNeural', 'fr-FR-HenriNeural'],
+    japanese: ['ja-JP-NanamiNeural'], korean: ['ko-KR-SunHiNeural']
+  };
+  const edgeDefaults = { zh: edgeGroups.mandarin[0], en: edgeGroups.english[0],
+    fr: edgeGroups.french[0], ja: edgeGroups.japanese[0], ko: edgeGroups.korean[0] };
+  const kokoroVoices = ['af_heart', 'af_bella', 'am_adam', 'am_michael', 'bf_emma', 'bm_george'];
+  let modelStatus = { phase: 'unknown' };
+  let subscribedToKokoro = false;
+  let kokoroPreviewPending = false;
 
-    const localVoices = [];
-    const cloudVoices = [];
-    voices.forEach(v => {
-      if (isGhostCloudVoice(v)) {
-        cloudVoices.push(v);
-      } else {
-        localVoices.push(v);
-      }
-    });
+  function selectedEdgeVoice(language) {
+    return Object.values(edgeGroups).flat().includes(settings.ttsEdgeVoice)
+      ? settings.ttsEdgeVoice : edgeDefaults[language] || edgeDefaults.en;
+  }
 
-    const sortVoices = (arr) => arr.sort((a, b) => {
-      const aLocal = a.localService ? 0 : 1;
-      const bLocal = b.localService ? 0 : 1;
-      if (aLocal !== bLocal) return aLocal - bLocal;
-      return a.name.localeCompare(b.name);
-    });
+  function renderModelStatus() {
+    const { phase, bytes, total, error } = modelStatus;
+    const ready = phase === 'ready';
+    const active = phase === 'downloading';
+    const launch = phase === 'missing' || phase === 'error';
+    const percent = total ? Math.min(99, Math.floor(100 * bytes / total)) : 0;
+    const size = value => String(Math.round(value / 1e5) / 10) + ' MB';
+    const text = $('kokoroStatus');
+    text.classList.toggle('tts-model-ready', ready);
+    text.textContent = ready ? t('kokoroReady') + ' · ' + size(bytes)
+      : active ? t('kokoroProgress', { bytes: size(bytes), total: size(total), percent })
+      : phase === 'deleting' ? t('kokoroDeleting')
+      : phase === 'error' ? [t('kokoroError'), error].filter(Boolean).join(' · ') : t('kokoroSize');
+    $('kokoroProgress').hidden = !active;
+    $('kokoroProgress').value = percent;
+    $('kokoroCancelBtn').hidden = !active;
+    $('kokoroDownloadBtn').hidden = !launch;
+    $('kokoroMirrorField').hidden = !launch;
+    $('kokoroMirrorPresets').hidden = !launch;
+    $('kokoroVoiceFields').hidden = !ready;
+  }
 
-    sortVoices(localVoices);
-    sortVoices(cloudVoices);
-
-    let html = `<option value="">${t('voiceDefault')}</option>`;
-
-    localVoices.forEach(v => {
-      const tag = v.localService ? ` ${t('voiceLocalTag')}` : '';
-      html += `<option value="${v.voiceURI}">${v.name}${tag} (${v.lang})</option>`;
-    });
-
-    if (cloudVoices.length > 0) {
-      cloudVoices.forEach(v => {
-        html += `<option value="${v.voiceURI}">${v.name} ${t('voiceCloudTag')} (${v.lang})</option>`;
+  async function manageKokoro(type) {
+    try {
+      const result = await chrome.runtime.sendMessage({
+        target: 'tts-background', type, mirror: settings.kokoroMirror
       });
-    }
-
-    selectEl.innerHTML = html;
-
-    if (settings.ttsVoiceURI) {
-      selectEl.value = settings.ttsVoiceURI;
+      if (result?.ok && result.status) {
+        updateModelStatus(result.status);
+        return;
+      }
+      throw new Error(result?.error || t('kokoroError'));
+    } catch (error) {
+      modelStatus = { phase: 'error', revision: modelStatus.revision,
+        error: error.message === t('kokoroError') ? undefined : error.message };
+      renderModelStatus();
     }
   }
 
-  if ('speechSynthesis' in window) {
+  function updateModelStatus(status) {
+    if (status.revision < (modelStatus.revision ?? 0)) return;
+    modelStatus = status;
+    renderModelStatus();
+  }
+
+  function syncTtsSettings() {
+    const mode = settings.ttsEngine;
+    $('ttsApiFields').hidden = mode !== 'openai';
+    $('ttsNativeFields').hidden = mode !== 'native';
+    $('ttsEdgeFields').hidden = mode !== 'edge';
+    $('ttsKokoroFields').hidden = mode !== 'kokoro';
+    for (const [id, key] of Object.entries({
+      ttsEngineLabel: 'engineLabel', ttsVoiceLabel: 'voiceLabel', previewVoiceBtn: 'previewBtn',
+      ttsEndpointLabel: 'endpointLabel', ttsModelLabel: 'modelLabel', ttsApiVoiceLabel: 'apiVoiceLabel',
+      ttsKeyBtn: 'keyLabel', previewApiVoiceBtn: 'previewBtn', ttsApiHint: 'apiVoiceHint',
+      ttsEdgeVoiceLabel: 'voiceLabel', previewEdgeVoiceBtn: 'previewBtn', edgeAdvancedLabel: 'edgeAdvanced',
+      edgeVersionLabel: 'edgeVersionLabel', kokoroMirrorLabel: 'kokoroMirror', kokoroDownloadBtn: 'kokoroDownload',
+      kokoroCancelBtn: 'kokoroCancel', kokoroDeleteBtn: 'kokoroDelete', kokoroVoiceLabel: 'voiceLabel',
+      previewKokoroVoiceBtn: kokoroPreviewPending ? 'kokoroSynthesizing' : 'previewBtn', kokoroOfficialBtn: 'kokoroOfficial', kokoroHfMirrorBtn: 'kokoroHfMirror'
+    })) $(id).textContent = t(key);
+    const engine = $('ttsEngineSelect');
+    const labels = { native: 'engineNative', edge: 'engineEdge', kokoro: 'engineKokoro', openai: 'engineApi' };
+    const hasOffscreen = chrome.runtime.getManifest().permissions.includes('offscreen');
+    for (const option of engine.options) {
+      option.textContent = t(labels[option.value]);
+      option.disabled = !hasOffscreen && option.value !== 'native';
+    }
+    engine.value = mode;
+    const edge = $('edgeVoiceSelect');
+    edge.replaceChildren(new Option(t('edgeAuto'), 'auto'));
+    for (const [language, voices] of Object.entries(edgeGroups)) {
+      const group = document.createElement('optgroup');
+      group.label = t(language);
+      for (const voice of voices) {
+        const name = voice.split('-')[2].replace(/Neural$/, '');
+        const label = name === 'HiuGaai' ? t('hiugaai') : name === 'WanLung' ? t('wanlung') : name;
+        group.append(new Option(label, voice));
+      }
+      edge.append(group);
+    }
+    edge.value = settings.ttsEdgeVoice;
+    if (edge.selectedIndex < 0) edge.value = 'auto';
+    $('edgeGecVersion').value = settings.edgeGecVersion;
+    const kokoro = $('kokoroVoiceSelect');
+    kokoro.replaceChildren(...kokoroVoices.map(voice => new Option(t(voice), voice)));
+    kokoro.value = kokoroVoices.includes(settings.kokoroVoice) ? settings.kokoroVoice : 'af_heart';
+    $('kokoroMirror').value = settings.kokoroMirror;
+    renderModelStatus();
+    if (mode === 'kokoro' && !subscribedToKokoro) {
+      subscribedToKokoro = true;
+      void manageKokoro('KOKORO_STATUS');
+    }
+    $('ttsEndpoint').value = settings.ttsEndpoint;
+    $('ttsModel').value = settings.ttsModel;
+    $('ttsApiVoice').value = settings.ttsApiVoice;
     populateVoices();
-    window.speechSynthesis.onvoiceschanged = populateVoices;
   }
 
-  function resolveVoice(preferLocalFallback = false) {
-    const voices = getAvailableVoices();
-    if (!voices.length) return null;
+  window.speechSynthesis?.addEventListener('voiceschanged', populateVoices);
 
-    if (!preferLocalFallback && settings.ttsVoiceURI) {
-      const exact = voices.find(v => v.voiceURI === settings.ttsVoiceURI);
-      if (exact) return exact;
+  function articleTtsLanguage() {
+    const sample = (chunks[currentIndex] || rawBlocks).slice(0, 5).map(node => node.textContent).join(' ');
+    return detectTtsLanguage(sample, document.documentElement.lang.toLowerCase().split('-')[0]);
+  }
+
+  function cantoneseSystemVoice(voices) {
+    const hasLocale = (voice, locale) => {
+      const language = voice.lang.toLowerCase().replaceAll('_', '-');
+      return language === locale || language.startsWith(locale + '-');
+    };
+    return voices.find(voice => hasLocale(voice, 'zh-hk') || hasLocale(voice, 'yue')
+      || /cantonese|hiugaai|wanlung|sinji|粵語|粤语/i.test(voice.name))
+      || voices.find(voice => hasLocale(voice, 'zh-tw'))
+      || voices.find(voice => hasLocale(voice, 'zh-cn'));
+  }
+
+  function localUtterance(text, language, useDefault = false) {
+    const fallback = ttsState.fallback || (ttsState.engine === 'edge' && ttsState.localSentence);
+    const voices = getLocalVoices();
+    const selected = !fallback && !useDefault && voices.find(voice => voice.voiceURI === settings.ttsVoiceURI);
+    const desired = language.toLowerCase();
+    const matching = (desired === 'zh-hk' && cantoneseSystemVoice(voices))
+      || voices.find(voice => voice.lang.toLowerCase() === desired)
+      || voices.find(voice => voice.lang.toLowerCase().split('-')[0] === desired.split('-')[0]);
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = settings.ttsRate;
+    const voice = selected || matching || voices.find(voice => voice.default) || voices[0];
+    if (voice) utterance.voice = voice;
+    utterance.lang = voice?.lang || language;
+    return utterance;
+  }
+
+  async function requestTts(type, payload = {}) {
+    try {
+      return await chrome.runtime.sendMessage({
+        target: 'tts-background', type, session: ttsState.session, ...payload
+      });
+    } catch (error) {
+      return { ok: false, error: error.message };
     }
+  }
 
-    const pool = preferLocalFallback
-      ? voices.filter(v => v.localService && !isGhostCloudVoice(v))
-      : voices.filter(v => !isGhostCloudVoice(v));
-    const searchPool = pool.length ? pool : voices.filter(v => v.localService);
-    const finalPool = searchPool.length ? searchPool : voices;
+  async function sendTts(type, payload) {
+    return (await requestTts(type, payload))?.ok === true;
+  }
 
-    // 检测当前块文本语言
-    let textLang = 'en';
-    if (ttsState.sentences.length > 0) {
-      const sampleText = ttsState.sentences.slice(0, 3).map(s => s.text).join(' ');
-      textLang = detectTextLanguage(sampleText);
+  async function requestPlayback(index, job, onStatus) {
+    const response = await requestTts('TTS_PLAY', { index, job });
+    if (!response?.ok) onStatus({ type: 'TTS_ERROR', index, error: response?.error });
+  }
+
+  function showSpeechFallback(engine, status, error, diagnostic) {
+    if (engine === 'edge') {
+      if (diagnostic) return showToast(t('edgeDiagnostic', { status }));
+      if (status === 429) return showToast(t('edgeRateLimit'));
+      if (status === 403) return showToast(t('edgeForbidden'));
+      if (status) return showToast(t('edgeHttpError', { status }));
+      if (error) return showToast(t('edgeErrorReason', { reason: error }));
     }
+    if (engine === 'kokoro' && error) return showToast(t('kokoroFallback', { reason: error }));
+    showToast(t('cloudFallback'));
+  }
 
-    const langMap = { zh: 'zh', en: 'en', fr: 'fr' };
-    const targetLang = langMap[textLang] || 'en';
+  function onTtsStatus(message) {
+    if (message.target !== 'tts-reader') return;
+    if (message.type === 'KOKORO_UPDATE') {
+      updateModelStatus(message.status);
+    } else if (message.session === ttsState.session) {
+      ttsState.onOnlineStatus?.(message);
+    }
+  }
 
-    return finalPool.find(v => v.lang.toLowerCase().includes(targetLang) && (v.name.includes('Natural') || v.name.includes('Xiaoxiao'))) ||
-      finalPool.find(v => v.lang.toLowerCase().includes(targetLang)) ||
-      finalPool.find(v => v.default) ||
-      finalPool[0];
+  chrome.runtime.onMessage.addListener(onTtsStatus);
+
+  function speechJob(text, language) {
+    const engine = ttsState.engine;
+    const job = { engine, text, rate: settings.ttsRate };
+    if (engine === 'edge') return { ...job, voice: selectedEdgeVoice(language), gecVersion: settings.edgeGecVersion };
+    if (engine === 'kokoro') return { ...job, voice: settings.kokoroVoice || 'af_heart' };
+    return { ...job, endpoint: settings.ttsEndpoint, model: settings.ttsModel, voice: settings.ttsApiVoice };
+  }
+
+  function supportsKokoro(text, language) {
+    if (language === 'en') return true;
+    const han = text.match(/\p{Script=Han}/gu)?.length || 0;
+    const letters = text.match(/\p{Letter}/gu)?.length || 0;
+    return language === 'zh' && han < letters / 2;
+  }
+
+  function speakLocally(text, language, done) {
+    if (!window.speechSynthesis) {
+      showToast(t('toastNoTTS'));
+      if (ttsState.engine === 'edge' && ttsState.localSentence) continueTts(done);
+      else stopSpeaking(true);
+      return;
+    }
+    const session = ttsState.session;
+    const begin = (retry = false) => {
+      const synth = window.speechSynthesis;
+      const utterance = localUtterance(text, language, retry);
+      window.__crActiveUtterance = utterance;
+      const active = () => ttsState.session === session && window.__crActiveUtterance === utterance;
+      const finish = (error = false) => {
+        if (!active()) return;
+        clearTimeout(ttsState.startWatchdog);
+        window.__crActiveUtterance = null;
+        if (error && !retry) {
+          synth.cancel();
+          continueTts(() => begin(true));
+        } else if (error) {
+          showToast(t('toastVoiceUnavailable'));
+          if (ttsState.engine === 'edge' && ttsState.localSentence) continueTts(done);
+          else stopSpeaking(true);
+        } else {
+          continueTts(done);
+        }
+      };
+      const checkStart = () => {
+        if (!active()) return;
+        if (ttsState.isPaused) ttsState.startWatchdog = setTimeout(checkStart, 4000);
+        else finish(true);
+      };
+      ttsState.startWatchdog = setTimeout(checkStart, 4000);
+      utterance.onstart = () => clearTimeout(ttsState.startWatchdog);
+      utterance.onend = () => finish();
+      utterance.onerror = () => finish(true);
+      synth.speak(utterance);
+    };
+    begin();
+  }
+
+  function continueTts(action) {
+    if (ttsState.isPaused) ttsState.pending = action;
+    else action();
+  }
+
+  function setKokoroPreviewPending(pending) {
+    kokoroPreviewPending = pending;
+    const button = $('previewKokoroVoiceBtn');
+    button.disabled = pending;
+    button.textContent = t(pending ? 'kokoroSynthesizing' : 'previewBtn');
   }
 
   function previewSelectedVoice() {
-    if (!('speechSynthesis' in window)) {
-      showToast(t('toastNoVoice'));
+    stopSpeaking(true);
+    $('kokoroPreviewError').hidden = true;
+    const engine = ttsState.engine = settings.ttsEngine;
+    const language = articleTtsLanguage();
+    const locale = engine === 'native'
+      ? getLocalVoices().find(voice => voice.voiceURI === settings.ttsVoiceURI)?.lang || language
+      : engine === 'edge' ? selectedEdgeVoice(language).slice(0, 5)
+      : engine === 'kokoro' ? 'en'
+      : settings.ttsApiVoice.match(/^[a-z]{2}-[A-Z]{2}(?=-)/)?.[0] || language;
+    const samples = {
+      'zh-HK': '你好，歡迎使用 ChunkReader 粵語自然語音朗讀。',
+      zh: '你好，欢迎使用 ChunkReader 语音朗读。',
+      en: 'Hello! This is a voice preview for ChunkReader.',
+      fr: 'Bonjour ! Voici un aperçu de la voix de ChunkReader.',
+      ja: 'こんにちは。ChunkReader の音声読み上げです。',
+      ko: '안녕하세요. ChunkReader 음성 미리 듣기입니다.'
+    };
+    const text = engine === 'kokoro'
+      ? 'Hello! This is Kokoro offline voice.'
+      : samples[locale.toLowerCase() === 'zh-hk' ? 'zh-HK' : locale.split('-')[0]] || samples.en;
+    if (engine === 'kokoro' && modelStatus.phase !== 'ready') {
+      showToast(t('kokoroMissing'));
       return;
     }
-    stopSpeaking(true);
-    window.speechSynthesis.cancel();
-
-    setTimeout(() => {
-      const voice = resolveVoice(false);
-      const lang = (voice?.lang || 'en').toLowerCase();
-      let sampleText;
-      if (lang.startsWith('zh')) {
-        sampleText = '你好，这是当前语音音色的朗读效果试听。';
-      } else if (lang.startsWith('fr')) {
-        sampleText = 'Bonjour, ceci est un aperçu de la synthèse vocale pour ChunkReader.';
-      } else if (lang.startsWith('ja')) {
-        sampleText = 'こんにちは、これは音声読み上げのプレビューです。';
-      } else {
-        sampleText = 'Hello! This is a voice preview for ChunkReader.';
+    const session = ttsState.session = newTtsSession();
+    const done = () => stopSpeaking(true);
+    if (engine === 'native') {
+      speakLocally(text, locale, done);
+      return;
+    }
+    if (engine === 'kokoro') setKokoroPreviewPending(true);
+    const status = ({ type, status: httpStatus, error, diagnostic }) => {
+      if (ttsState.session !== session || ttsState.onOnlineStatus !== status) return;
+      if (engine === 'kokoro') setKokoroPreviewPending(false);
+      if (type === 'TTS_STARTED') return;
+      ttsState.onOnlineStatus = null;
+      if (type === 'TTS_ENDED') return done();
+      if (engine === 'kokoro') {
+        done();
+        const feedback = $('kokoroPreviewError');
+        feedback.textContent = error || t('kokoroError');
+        feedback.hidden = false;
+        return;
       }
+      void sendTts('TTS_STOP');
+      ttsState.engine = 'native';
+      ttsState.fallback = true;
+      showSpeechFallback(engine, httpStatus, error, diagnostic);
+      speakLocally(text, locale, done);
+    };
+    ttsState.onOnlineStatus = status;
+    void requestPlayback(0, speechJob(text, language), status);
+  }
 
-      const utter = new SpeechSynthesisUtterance(sampleText);
-      utter.rate = settings.ttsRate;
-      if (voice) {
-        utter.voice = voice;
-        utter.lang = voice.lang;
-      }
-      window.__crActiveUtterance = utter;
-
-      let started = false;
-      utter.onstart = () => { started = true; };
-      utter.onerror = (e) => {
-        // 只处理真正的语音错误，忽略取消/中断
-        if (e.error === 'canceled' || e.error === 'interrupted') return;
-        showToast(t('toastVoiceUnavailable'));
-      };
-
-      window.speechSynthesis.speak(utter);
-
-      setTimeout(() => {
-        if (!started) {
-          window.speechSynthesis.cancel();
-          const fallback = resolveVoice(true);
-          const u2 = new SpeechSynthesisUtterance(sampleText);
-          u2.rate = settings.ttsRate;
-          if (fallback) {
-            u2.voice = fallback;
-            u2.lang = fallback.lang;
-          }
-          window.__crActiveUtterance = u2;
-          window.speechSynthesis.speak(u2);
-          showToast(t('toastVoiceFallback'));
-        }
-      }, 5000);
-    }, 60);
+  function newTtsSession() {
+    return Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
   }
 
   function clearSpeechHighlights() {
@@ -2504,7 +2826,14 @@
   }
 
   function stopSpeaking(keepButtonIdle = true) {
-    ttsState.sessionToken++;
+    if (kokoroPreviewPending) setKokoroPreviewPending(false);
+    if (ttsState.session && ttsState.engine !== 'native') void sendTts('TTS_STOP');
+    ttsState.session = null;
+    ttsState.onOnlineStatus = null;
+    ttsState.pending = null;
+    ttsState.localSentence = false;
+    ttsState.fallback = false;
+    clearTimeout(ttsState.startWatchdog);
     ttsState.isSpeaking = false;
     ttsState.isPaused = false;
     clearInterval(ttsState.keepAliveTimer);
@@ -2520,118 +2849,109 @@
     }
   }
 
-  function prepareSpeakableSentencesForContainer(rootEl) {
-    const items = [];
-    const blocks = Array.from(rootEl.querySelectorAll('h1, h2, h3, h4, p, li, blockquote, pre, figure, img, table'));
+  function splitTtsText(text) {
+    return (text.match(/[^.!?。！？；;\n]+[.!?。！？；;]*|[.!?。！？；;]+/g) || [])
+      .map(sentence => sentence.trim())
+      .filter(sentence => /[^.!?。！？；;\s]/.test(sentence));
+  }
 
-    blocks.forEach(block => {
-      const tag = block.tagName;
-      if (tag === 'PRE') {
-        items.push({ text: t('toastCodeDesc'), el: block });
-        return;
-      }
-      if (tag === 'IMG' || tag === 'FIGURE') {
-        const alt = block.querySelector('figcaption')?.innerText.trim() || block.alt || '';
-        items.push({ text: alt ? t('toastImageAlt', { alt }) : t('toastImageDesc'), el: block });
-        return;
-      }
-      if (tag === 'TABLE') {
-        const rows = block.querySelectorAll('tr').length;
-        items.push({ text: t('toastTableDesc', { n: rows }), el: block });
-        return;
-      }
+  function speakableText(block, isInPlace) {
+    if (block.tagName === 'PRE') return t('toastCodeDesc');
+    if (block.matches('figure, img')) {
+      const alt = block.querySelector('figcaption')?.innerText.trim() || block.alt || '';
+      return alt ? t('toastImageAlt', { alt }) : t('toastImageDesc');
+    }
+    if (block.tagName === 'TABLE') {
+      return isInPlace ? t('toastInPlaceTable') : t('toastTableDesc', { n: block.rows.length });
+    }
+    return block.innerText ?? block.textContent;
+  }
 
-      const existingSpans = block.querySelectorAll(':scope > .cr-sent');
-      if (existingSpans.length > 0) {
-        existingSpans.forEach(sp => {
-          const t = sp.innerText.trim();
-          if (t) items.push({ text: t, el: sp });
-        });
-        return;
-      }
-
-      const rawText = block.innerText.trim();
-      if (!rawText) return;
-
-      const parts = rawText.match(/[^。！？!?；;\n]+[。！？!?；;\n]?/g) || [rawText];
-      if (parts.length <= 1 || block.querySelector('a, code, strong, em, span')) {
-        block.classList.add('cr-sent');
-        items.push({ text: rawText, el: block });
-      } else {
-        block.innerHTML = parts.map(p => `<span class="cr-sent">${p}</span>`).join('');
-        block.querySelectorAll('.cr-sent').forEach(sp => {
-          const t = sp.innerText.trim();
-          if (t) items.push({ text: t, el: sp });
-        });
-      }
+  function prepareSpeakableSentencesForContainer(root) {
+    if (!root) return [];
+    const selector = 'h1, h2, h3, h4, p, li, blockquote, pre, figure, img, table';
+    const blocks = Array.from(root.querySelectorAll(selector)).filter(block => {
+      const parentBlock = block.parentElement.closest(selector);
+      return !parentBlock || !root.contains(parentBlock);
     });
-
-    items.forEach((item, idx) => {
-      item.el.style.cursor = 'pointer';
-      item.el.onclick = (e) => {
-        if (ttsState.isSpeaking) {
-          e.stopPropagation();
-          speakFromSentence(idx);
+    const items = (blocks.length ? blocks : [root]).flatMap(block => {
+      const existing = Array.from(block.querySelectorAll(':scope > .cr-sent'));
+      if (existing.length) return existing.map(el => ({ text: el.textContent.trim(), el }));
+      const canWrap = !block.children.length && !block.matches('pre, figure, img, table');
+      const source = canWrap ? block.textContent : speakableText(block, false);
+      const sentences = splitTtsText(source);
+      if (canWrap && sentences.length > 1) {
+        const content = document.createDocumentFragment();
+        let offset = 0;
+        const wrapped = sentences.map(text => {
+          const start = source.indexOf(text, offset);
+          const el = document.createElement('span');
+          el.className = 'cr-sent';
+          el.textContent = text;
+          content.append(source.slice(offset, start), el);
+          offset = start + text.length;
+          return { text, el };
+        });
+        content.append(source.slice(offset));
+        block.replaceChildren(content);
+        return wrapped;
+      }
+      block.classList.add('cr-sent');
+      return sentences.map(text => ({ text, el: block }));
+    });
+    const bound = new Set();
+    items.forEach((item, index) => {
+      if (bound.has(item.el)) return;
+      bound.add(item.el);
+      item.el.onclick = event => {
+        if (ttsState.isSpeaking && !event.target.closest('a, button')) {
+          event.stopPropagation();
+          speakFromSentence(index, ttsState.fallback);
         }
       };
     });
-
     return items;
   }
 
   function prepareSpeakableSentencesForInPlace(nodes) {
-    return nodes.map(node => {
-      const tag = node.tagName;
-      if (tag === 'PRE') return { text: t('toastCodeDesc'), el: node, isInPlace: true };
-      if (tag === 'IMG' || tag === 'FIGURE') return { text: t('toastImageDesc'), el: node, isInPlace: true };
-      if (tag === 'TABLE') return { text: t('toastInPlaceTable'), el: node, isInPlace: true };
-      return { text: node.innerText.trim(), el: node, isInPlace: true };
-    }).filter(item => item.text.length > 0);
+    return nodes.flatMap(el => splitTtsText(speakableText(el, true)).map(text => ({ text, el, isInPlace: true })));
   }
 
-  function speakFromSentence(startIdx = 0) {
-    if (!('speechSynthesis' in window)) {
-      showToast(t('toastNoTTS'));
-      return;
-    }
-
+  function speakFromSentence(startIdx = 0, fallback = false) {
     stopSpeaking(false);
-    const token = ++ttsState.sessionToken;
+    const session = ttsState.session = newTtsSession();
+    ttsState.engine = fallback ? 'native' : settings.ttsEngine;
+    ttsState.fallback = fallback;
     ttsState.isSpeaking = true;
-    ttsState.isPaused = false;
+    const button = $('speakBtn');
+    button.textContent = t('stopBtn');
+    button.classList.add('speaking');
 
-    const btn = $('speakBtn');
-    btn.textContent = t('stopBtn');
-    btn.classList.add('speaking');
-
-    if (settings.mode === 'card') {
-      const targetContainer = settings.cardLayout === 'paged'
-        ? pagedCardEl
-        : stageScrollEl.querySelectorAll('.scroll-card')[currentIndex];
-      ttsState.sentences = targetContainer ? prepareSpeakableSentencesForContainer(targetContainer) : [];
-    } else {
-      ttsState.sentences = prepareSpeakableSentencesForInPlace(chunks[currentIndex]);
-    }
-
-    if (ttsState.sentences.length === 0) {
+    const card = settings.cardLayout === 'paged' ? pagedCardEl : stageScrollEl.querySelectorAll('.scroll-card')[currentIndex];
+    const sentences = settings.mode === 'card' ? prepareSpeakableSentencesForContainer(card)
+      : prepareSpeakableSentencesForInPlace(chunks[currentIndex]);
+    if (!sentences.length) {
       stopSpeaking(true);
       showToast(t('toastNoText'));
       return;
     }
 
+    const language = articleTtsLanguage();
+    const languageFor = text => detectTtsLanguage(text, language);
+    let explainedKokoroLanguage = false;
+    const kokoroCanRead = text => supportsKokoro(text, languageFor(text));
     ttsState.keepAliveTimer = setInterval(() => {
-      if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-        window.speechSynthesis.pause();
-        window.speechSynthesis.resume();
+      const synth = window.speechSynthesis;
+      if ((ttsState.engine === 'native' || ttsState.localSentence) && synth?.speaking && !synth.paused && !ttsState.isPaused) {
+        synth.pause();
+        synth.resume();
       }
     }, 10000);
 
-    let useLocalFallback = false;
+    function playNext(index) {
+      if (ttsState.session !== session) return;
 
-    function playNext(idx) {
-      if (token !== ttsState.sessionToken || !ttsState.isSpeaking) return;
-
-      if (idx >= ttsState.sentences.length) {
+      if (index >= sentences.length) {
         clearSpeechHighlights();
         if (settings.ttsAutoNext && currentIndex < chunks.length - 1) {
           goToChunk(currentIndex + 1, 'next', true, true);
@@ -2642,81 +2962,81 @@
         return;
       }
 
-      ttsState.sentenceIndex = idx;
-      const item = ttsState.sentences[idx];
+      ttsState.sentenceIndex = index;
+      const { text, el, isInPlace } = sentences[index];
       clearSpeechHighlights();
-
-      if (item.isInPlace) {
-        item.el.classList.add('cr-tts-active-block');
-        item.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else {
-        item.el.classList.add('speaking-now');
-        item.el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      el.classList.add(isInPlace ? 'cr-tts-active-block' : 'speaking-now');
+      el.scrollIntoView({ behavior: 'smooth', block: isInPlace ? 'center' : 'nearest' });
+      const done = () => playNext(index + 1);
+      const locale = languageFor(text);
+      ttsState.localSentence = ttsState.engine === 'kokoro' && !kokoroCanRead(text);
+      if (ttsState.localSentence && !explainedKokoroLanguage) {
+        explainedKokoroLanguage = true;
+        showToast(t('kokoroLanguage'));
+      }
+      if (ttsState.engine === 'native' || ttsState.localSentence) {
+        speakLocally(text, locale, done);
+        return;
       }
 
-      const voice = resolveVoice(useLocalFallback);
-      const utter = new SpeechSynthesisUtterance(item.text);
-      utter.rate = settings.ttsRate;
-      if (voice) {
-        utter.voice = voice;
-        utter.lang = voice.lang;
-      }
-      window.__crActiveUtterance = utter;
-
-      let hasStarted = false;
-      const startWatchdog = setTimeout(() => {
-        if (!hasStarted && token === ttsState.sessionToken && ttsState.isSpeaking) {
-          useLocalFallback = true;
-          window.speechSynthesis.cancel();
-          setTimeout(() => playNext(idx), 60);
+      const job = speechJob(text, locale);
+      const status = ({ type, index: completedIndex, status: httpStatus, error, diagnostic }) => {
+        if (ttsState.session !== session || ttsState.onOnlineStatus !== status || completedIndex !== index) return;
+        if (type === 'TTS_STARTED') return;
+        ttsState.onOnlineStatus = null;
+        if (type === 'TTS_ENDED') {
+          continueTts(done);
+          return;
         }
-      }, 2400);
-
-      utter.onstart = () => {
-        hasStarted = true;
-        clearTimeout(startWatchdog);
-      };
-      utter.onend = () => {
-        clearTimeout(startWatchdog);
-        if (token === ttsState.sessionToken && ttsState.isSpeaking) {
-          playNext(idx + 1);
+        showSpeechFallback(job.engine, httpStatus, error, diagnostic);
+        if (job.engine === 'edge') {
+          ttsState.localSentence = true;
+          const voiceLocale = job.voice.split('-').slice(0, 2).join('-');
+          continueTts(() => speakLocally(text, voiceLocale, done));
+          return;
         }
+        void sendTts('TTS_STOP');
+        ttsState.engine = 'native';
+        ttsState.fallback = true;
+        continueTts(() => speakLocally(text, locale, done));
       };
-      utter.onerror = (e) => {
-        clearTimeout(startWatchdog);
-        if (e.error !== 'interrupted' && e.error !== 'canceled' && token === ttsState.sessionToken && ttsState.isSpeaking) {
-          playNext(idx + 1);
-        }
-      };
-
-      window.speechSynthesis.speak(utter);
+      ttsState.onOnlineStatus = status;
+      void requestPlayback(index, job, status);
+      const next = sentences[index + 1];
+      if (next && (ttsState.engine !== 'kokoro' || kokoroCanRead(next.text))) void sendTts('TTS_PREFETCH', {
+        index: index + 1, job: speechJob(next.text, languageFor(next.text))
+      });
     }
 
-    setTimeout(() => playNext(startIdx), 60);
+    playNext(Math.min(startIdx, sentences.length - 1));
+  }
+
+  function toggleSpeechPause() {
+    if (!ttsState.isSpeaking) return;
+    const paused = ttsState.isPaused = !ttsState.isPaused;
+    if (ttsState.engine !== 'native' && !ttsState.localSentence) {
+      const session = ttsState.session;
+      void sendTts(paused ? 'TTS_PAUSE' : 'TTS_RESUME').then(ok => {
+        if (!ok && !paused && session === ttsState.session && !ttsState.isPaused) {
+          restartSpeechAtCurrentSentence();
+        }
+      });
+    } else if (paused) {
+      window.speechSynthesis?.pause();
+    } else {
+      window.speechSynthesis?.resume();
+    }
+    $('speakBtn').textContent = t(paused ? 'resumeBtn' : 'stopBtn');
+    if (!paused && ttsState.pending) {
+      const action = ttsState.pending;
+      ttsState.pending = null;
+      action();
+    }
   }
 
   $('speakBtn').addEventListener('click', () => {
-    if (ttsState.isSpeaking && !ttsState.isPaused) {
-      // 正在朗读 → 暂停
-      ttsState.isPaused = true;
-      if ('speechSynthesis' in window) window.speechSynthesis.pause();
-      clearInterval(ttsState.keepAliveTimer);
-      $('speakBtn').textContent = t('resumeBtn');
-    } else if (ttsState.isPaused) {
-      // 已暂停 → 继续
-      ttsState.isPaused = false;
-      if ('speechSynthesis' in window) window.speechSynthesis.resume();
-      ttsState.keepAliveTimer = setInterval(() => {
-        if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-          window.speechSynthesis.pause();
-          window.speechSynthesis.resume();
-        }
-      }, 10000);
-      $('speakBtn').textContent = t('stopBtn');
-      $('speakBtn').classList.add('speaking');
-    } else {
-      speakFromSentence(0);
-    }
+    if (ttsState.isSpeaking) toggleSpeechPause();
+    else speakFromSentence();
   });
 
   // ==================== 8. 顶部可拖动进度条 ====================
@@ -2941,15 +3261,15 @@
   function goToChunk(nextIdx, direction = 'none', scrollToActive = true, autoContinueSpeech = false) {
     if (nextIdx < 0 || nextIdx >= chunks.length) return;
 
-    const wasSpeaking = ttsState.isSpeaking;
-    if (wasSpeaking && !autoContinueSpeech) {
+    const session = ttsState.session;
+    if (session && !autoContinueSpeech) {
       stopSpeaking(true);
     }
 
     currentIndex = nextIdx;
     const afterRender = () => {
-      if (wasSpeaking && autoContinueSpeech) {
-        speakFromSentence(0);
+      if (session && session === ttsState.session && autoContinueSpeech) {
+        continueTts(() => speakFromSentence(0, ttsState.fallback));
       }
     };
 
@@ -3039,15 +3359,13 @@
     e.stopPropagation();
     popoverEl.classList.toggle('open');
   });
-  // 点击外部关闭设置弹窗（监听 document + composedPath 以捕获 Shadow DOM 外部的点击）
-  document.addEventListener('click', (e) => {
-    const path = e.composedPath();
-    const containsPopover = path.some(el => el === popoverEl);
-    const containsSettingsBtn = path.some(el => el === $('settingsBtn'));
-    if (!containsPopover && !containsSettingsBtn) {
-      popoverEl.classList.remove('open');
-    }
-  });
+  function closeSettingsOnOutsideClick(event) {
+    const path = event.composedPath();
+    const inside = event.currentTarget === shadow ? popoverEl : host;
+    if (!path.includes(inside)) popoverEl.classList.remove('open');
+  }
+  shadow.addEventListener('click', closeSettingsOnOutsideClick);
+  document.addEventListener('click', closeSettingsOnOutsideClick);
 
   shadow.querySelectorAll('#themeDots .t-dot').forEach(dot => {
     dot.addEventListener('click', () => {
@@ -3202,26 +3520,15 @@
       c.classList.toggle('active', Math.abs(parseFloat(c.dataset.rate) - settings.ttsRate) < 0.01);
     });
   });
+  function restartSpeechAtCurrentSentence() {
+    if (ttsState.isSpeaking) speakFromSentence(ttsState.sentenceIndex, ttsState.fallback);
+  }
+
   popRateRange.addEventListener('change', () => {
     saveState();
-    if (ttsState.isSpeaking) {
-      if (ttsState.isPaused) {
-        ttsState.isPaused = false;
-        if ('speechSynthesis' in window) window.speechSynthesis.resume();
-        ttsState.keepAliveTimer = setInterval(() => {
-          if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-            window.speechSynthesis.pause();
-            window.speechSynthesis.resume();
-          }
-        }, 10000);
-        $('speakBtn').textContent = t('stopBtn');
-        $('speakBtn').classList.add('speaking');
-      }
-      speakFromSentence(ttsState.sentenceIndex);
-    }
+    restartSpeechAtCurrentSentence();
   });
 
-  // 快捷倍速胶囊按钮
   shadow.querySelectorAll('.speed-capsule').forEach(capsule => {
     capsule.addEventListener('click', () => {
       const rate = parseFloat(capsule.dataset.rate);
@@ -3229,32 +3536,66 @@
       syncSpeedUI(rate);
       showToast(t('toastSpeedChanged', { n: rate.toFixed(1) }));
       saveState();
-      if (ttsState.isSpeaking) {
-        if (ttsState.isPaused) {
-          ttsState.isPaused = false;
-          if ('speechSynthesis' in window) window.speechSynthesis.resume();
-          ttsState.keepAliveTimer = setInterval(() => {
-            if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-              window.speechSynthesis.pause();
-              window.speechSynthesis.resume();
-            }
-          }, 10000);
-          $('speakBtn').textContent = t('stopBtn');
-          $('speakBtn').classList.add('speaking');
-        }
-        speakFromSentence(ttsState.sentenceIndex);
-      }
+      restartSpeechAtCurrentSentence();
     });
   });
 
-  $('voiceSelect').addEventListener('change', (e) => {
-    settings.ttsVoiceURI = e.target.value;
+  $('ttsEngineSelect').addEventListener('change', event => {
+    stopSpeaking();
+    settings.ttsEngine = event.target.value;
+    syncTtsSettings();
+    saveState();
+  });
+
+  for (const id of ['ttsEndpoint', 'ttsModel', 'ttsApiVoice']) {
+    $(id).addEventListener('change', () => {
+      stopSpeaking();
+      settings[id] = $(id).value.trim();
+      saveState();
+    });
+  }
+
+  $('ttsKeyBtn').addEventListener('click', () => sendTts('TTS_KEY_SETTINGS'));
+  $('voiceSelect').addEventListener('change', (event) => {
+    settings.ttsVoiceURI = event.target.value;
     saveState();
     previewSelectedVoice();
   });
-
   $('previewVoiceBtn').addEventListener('click', previewSelectedVoice);
-
+  $('previewApiVoiceBtn').addEventListener('click', previewSelectedVoice);
+  $('previewEdgeVoiceBtn').addEventListener('click', previewSelectedVoice);
+  $('previewKokoroVoiceBtn').addEventListener('click', previewSelectedVoice);
+  for (const [id, key] of [['edgeVoiceSelect', 'ttsEdgeVoice'], ['kokoroVoiceSelect', 'kokoroVoice'], ['kokoroMirror', 'kokoroMirror']]) {
+    $(id).addEventListener('change', event => {
+      if (key !== 'kokoroMirror') stopSpeaking();
+      settings[key] = event.target.value.trim();
+      saveState();
+    });
+  }
+  $('edgeGecVersion').addEventListener('change', event => {
+    const version = event.target.value.trim();
+    if (/^2-\d+(?:\.\d+){3}$/.test(version)) {
+      stopSpeaking();
+      settings.edgeGecVersion = version;
+      saveState();
+    } else {
+      event.target.value = settings.edgeGecVersion;
+      showToast(t('edgeVersionInvalid'));
+    }
+  });
+  for (const button of $('kokoroMirrorPresets').querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+      settings.kokoroMirror = button.dataset.mirror;
+      $('kokoroMirror').value = settings.kokoroMirror;
+      saveState();
+    });
+  }
+  $('kokoroDownloadBtn').addEventListener('click', () => manageKokoro('KOKORO_DOWNLOAD'));
+  $('kokoroCancelBtn').addEventListener('click', () => manageKokoro('KOKORO_CANCEL'));
+  $('kokoroDeleteBtn').addEventListener('click', () => {
+    stopSpeaking();
+    void manageKokoro('KOKORO_DELETE');
+  });
   $('autoNextCheck').addEventListener('change', (e) => {
     settings.ttsAutoNext = e.target.checked;
     saveState();
@@ -3464,9 +3805,9 @@
     }
 
     if (e.isComposing) return;
-    const tag = document.activeElement?.tagName;
-    if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(tag)) return;
-    if (document.activeElement?.isContentEditable) return;
+    const active = shadow.activeElement || document.activeElement;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(active?.tagName) || active?.isContentEditable) return;
+    if (active?.tagName === 'BUTTON' && [' ', 'Enter'].includes(e.key)) return;
 
     if (e.key === 'Escape') {
       window.__chunkReaderCleanup();
@@ -3494,24 +3835,9 @@
       if (ttsState.isSpeaking) stopSpeaking(true);
       else speakFromSentence(0);
     } else if (e.key.toLowerCase() === 'p') {
-      if (ttsState.isSpeaking && !ttsState.isPaused) {
-        ttsState.isPaused = true;
-        if ('speechSynthesis' in window) window.speechSynthesis.pause();
-        clearInterval(ttsState.keepAliveTimer);
-        $('speakBtn').textContent = t('resumeBtn');
-        showToast(t('pauseBtn'));
-      } else if (ttsState.isPaused) {
-        ttsState.isPaused = false;
-        if ('speechSynthesis' in window) window.speechSynthesis.resume();
-        ttsState.keepAliveTimer = setInterval(() => {
-          if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-            window.speechSynthesis.pause();
-            window.speechSynthesis.resume();
-          }
-        }, 10000);
-        $('speakBtn').textContent = t('stopBtn');
-        $('speakBtn').classList.add('speaking');
-        showToast(t('resumeBtn'));
+      if (ttsState.isSpeaking) {
+        toggleSpeechPause();
+        showToast(t(ttsState.isPaused ? 'pauseBtn' : 'resumeBtn'));
       }
     } else if (e.key === '[') {
       e.preventDefault();
@@ -3519,14 +3845,14 @@
       syncSpeedUI(settings.ttsRate);
       showToast(t('toastSpeedChanged', { n: settings.ttsRate.toFixed(1) }));
       saveState();
-      if (ttsState.isSpeaking) speakFromSentence(ttsState.sentenceIndex);
+      restartSpeechAtCurrentSentence();
     } else if (e.key === ']') {
       e.preventDefault();
       settings.ttsRate = Math.min(2.5, Math.round((settings.ttsRate + 0.1) * 10) / 10);
       syncSpeedUI(settings.ttsRate);
       showToast(t('toastSpeedChanged', { n: settings.ttsRate.toFixed(1) }));
       saveState();
-      if (ttsState.isSpeaking) speakFromSentence(ttsState.sentenceIndex);
+      restartSpeechAtCurrentSentence();
     }
   }
   document.addEventListener('keydown', onKeyDown);
@@ -3540,6 +3866,7 @@
 
     // Don't interfere with settings popover or lightbox
     const path = e.composedPath();
+    if (e.currentTarget === document && path.includes(host)) return;
     if (path.some(el => el === popoverEl || el === lightboxEl)) return;
 
     // Minimum scroll threshold
@@ -3588,15 +3915,20 @@
       goToChunk(nextIdx, direction, true);
     }
   }
+  shadow.addEventListener('wheel', onWheel, { passive: false });
   document.addEventListener('wheel', onWheel, { passive: false });
 
   window.__chunkReaderCleanup = () => {
     try {
       stopSpeaking(true);
+      if (subscribedToKokoro) void sendTts('KOKORO_UNSUBSCRIBE');
+      chrome.runtime.onMessage.removeListener(onTtsStatus);
+      window.speechSynthesis?.removeEventListener('voiceschanged', populateVoices);
       clearTimeout(fadeTimer);
       topbarResizeObserver.disconnect();
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('wheel', onWheel);
+      document.removeEventListener('click', closeSettingsOnOutsideClick);
       clearInPlaceMarks();
     } catch (err) {
       console.warn('[ChunkReader] cleanup warning:', err);
@@ -3613,7 +3945,13 @@
   // ==================== 12. 初始化 ====================
   chrome.storage.local.get(['cr_settings', pageKey], (res) => {
     if (res.cr_settings) {
-      settings = { ...settings, ...res.cr_settings };
+      const { edgeGecVersion, ...saved } = res.cr_settings;
+      settings = { ...settings, ...saved };
+      if (typeof edgeGecVersion === 'string' && /^2-\d+(?:\.\d+){3}$/.test(edgeGecVersion)) {
+        settings.edgeGecVersion = edgeGecVersion;
+      }
+      if (!['native', 'edge', 'kokoro', 'openai'].includes(settings.ttsEngine)) settings.ttsEngine = 'native';
+      if (!chrome.runtime.getManifest().permissions.includes('offscreen')) settings.ttsEngine = 'native';
     }
 
     // 解析语言设置
@@ -3631,7 +3969,7 @@
     $('autoNextCheck').checked = settings.ttsAutoNext;
     $('keySpaceCheck').checked = settings.keySpace;
     $('keyEnterCheck').checked = settings.keyEnter;
-    populateVoices();
+    syncTtsSettings();
     updateNavHint();
 
     chunks = buildChunks(rawBlocks, settings.chunkSize);

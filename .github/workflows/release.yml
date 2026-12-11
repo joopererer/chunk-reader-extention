@@ -13,12 +13,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Package Chromium & Firefox Archives
         run: |
-          VERSION=${GITHUB_REF_NAME}
-          zip -r chunk-reader-${VERSION}-chromium.zip manifest.json background.js popup.html popup.js reader.js pdf-parser.js history.html history.js lib/pdf.min.js lib/pdf.worker.min.js icons/*.png _locales/
-          cp chunk-reader-${VERSION}-chromium.zip chunk-reader-${VERSION}-firefox.xpi
+          python3 package-extension.py --version "${GITHUB_REF_NAME}"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

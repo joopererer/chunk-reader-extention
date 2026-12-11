@@ -37,9 +37,16 @@ Intelligently splits lengthy web pages into digestible chunks, supporting dual r
 - Font switching, font size and chunk granularity adjustment.
 - System voice preview, speed control (0.7x – 2.0x), and sentence-by-sentence highlight sync.
 
-### TTS Read-Aloud with Voice Preview
+### Read-Aloud in v1.8.0
 
-- Listen to system voices before selecting, adjust playback speed, and follow along with sentence-by-sentence highlighting.
+Open **Appearance & TTS** in the reader to choose an engine and preview its voice.
+
+- **Browser (offline)** is the default and uses the device's installed system voices.
+- **Microsoft Neural** uses the Edge v2 protocol with automatic language selection and grouped voices, including Cantonese HiuGaai and WanLung. The advanced section accepts a v2 GEC version.
+- **Offline AI Voice (Kokoro-82M)** uses six English voices. Download the q8 model once (about 92 MB) from Hugging Face or a compatible mirror. Subsequent synthesis reads the browser cache and runs locally, preferring WebGPU and falling back to WASM. Non-English sentences use the system voice.
+- **Custom API** supports OpenAI-compatible speech endpoints. The defaults are `https://api.openai.com/v1/audio/speech`, `tts-1` and `nova`. HTTPS and loopback HTTP are supported. Compatible gateways can provide additional voices such as Xiaoxiao or Cantonese HiuGaai. **Set API key** opens a password field on an extension page and saves the key locally for the displayed API origin.
+
+The engines share sentence highlighting, speed controls, pause and resume, and optional automatic continuation to the next chunk. Chromium uses Offscreen to synthesize the next supported sentence while the current sentence plays. Edge allows ten seconds per attempt and retries transient failures once before using a system voice for that sentence. The Custom API retains its eight-second timeout. The Firefox package uses the browser's system voices.
 
 ### Markdown Note Export
 
@@ -148,12 +155,11 @@ article-chunk-reader/
 
 ## Roadmap
 
-- [ ] **v1.5.0 – Offline Neural TTS**: Optional downloadable Piper / Kokoro ONNX WASM offline neural voice packs for fully offline high-quality speech synthesis.
 - [ ] **v2.0.0 – Realistic Page-Curl Animation**: Lightweight Canvas curve-mesh implementation for paper-curl page-turning animation without glare or lag.
 
 ## Release Notes
 
-> When packaging for Chrome Web Store upload, the `.zip` should only include extension runtime files (`manifest.json`, `icons/`, `popup.html`, `popup.js`, `reader.js`). Do not include `README.md`, `CHANGELOG.md`, or other documentation in the release package.
+Run `npm ci --ignore-scripts` followed by `python package-extension.py` from the repository root. The script bundles the Kokoro runtime for Chromium and builds the Chromium ZIP and Firefox XPI. The q8 weights are downloaded from the reader settings when requested.
 
 ## Privacy
 

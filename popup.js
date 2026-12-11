@@ -11,6 +11,14 @@ const DEFAULT_SETTINGS = {
   fontFamily: 'sans',
   ttsRate: 1.0,
   ttsVoiceURI: '',
+  ttsEngine: 'native',
+  ttsEdgeVoice: 'auto',
+  edgeGecVersion: '2-155.0.4283.45',
+  kokoroMirror: 'https://huggingface.co',
+  kokoroVoice: 'af_heart',
+  ttsEndpoint: 'https://api.openai.com/v1/audio/speech',
+  ttsModel: 'tts-1',
+  ttsApiVoice: 'nova',
   ttsAutoNext: true,
   keySpace: false,
   keyEnter: false,
@@ -139,6 +147,55 @@ async function saveSettings(partial) {
   const next = { ...current, ...partial };
   await chrome.storage.local.set({ cr_settings: next });
   return next;
+}
+
+const TTS_KEY_COPY = {
+  zh_CN: ['自定义语音 API', 'API Key', '保存密钥', '已保存。可返回阅读器试听。', '密钥用于此 API 来源。留空并保存可清除密钥。', '请先在阅读器中填写有效的 API 地址。', '无法保存密钥。'],
+  en: ['Custom Speech API', 'API key', 'Save Key', 'Key saved. Return to the reader to preview.', 'The key is used for this API origin. Save an empty field to clear the key.', 'Enter a valid API endpoint in the reader first.', 'Could not save the key.'],
+  fr: ['API vocale personnalisée', 'Clé API', 'Enregistrer la clé', 'Clé enregistrée. Revenez au lecteur pour écouter un aperçu.', 'La clé est utilisée pour cette origine. Enregistrez le champ vide pour effacer la clé.', 'Saisissez d’abord une adresse d’API valide dans le lecteur.', 'Impossible d’enregistrer la clé.']
+};
+
+async function initTtsKeySettings() {
+  const settings = await getSettings();
+  const language = resolveLang(settings.lang);
+  const [title, label, save, saved, hint, invalid, failed] = TTS_KEY_COPY[language] || TTS_KEY_COPY.en;
+  document.body.classList.add('tts-key-view');
+  document.documentElement.lang = language === 'zh_CN' ? 'zh-CN' : language;
+  const form = document.getElementById('ttsKeyForm');
+  form.hidden = false;
+  document.getElementById('ttsKeyTitle').textContent = title;
+  document.getElementById('ttsKeyLabel').textContent = label;
+  document.getElementById('ttsKeySave').textContent = save;
+  document.getElementById('ttsKeyHint').textContent = hint;
+  const status = document.getElementById('ttsKeyStatus');
+  const field = document.getElementById('ttsKeyInput');
+  let origin;
+  try {
+    const url = new URL(settings.ttsEndpoint);
+    if (!['https:', 'http:'].includes(url.protocol)) throw new Error('Invalid origin');
+    origin = url.origin;
+  } catch {
+    status.textContent = invalid;
+    document.getElementById('ttsKeySave').disabled = true;
+    return;
+  }
+  document.getElementById('ttsKeyOrigin').textContent = origin;
+  const { cr_tts_credential: credential } = await chrome.storage.local.get('cr_tts_credential');
+  if (credential?.origin === origin) field.value = credential.key;
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const key = field.value.trim();
+    try {
+      if (key) await chrome.storage.local.set({ cr_tts_credential: { origin, key } });
+      else if ((await chrome.storage.local.get('cr_tts_credential')).cr_tts_credential?.origin === origin) {
+        await chrome.storage.local.remove('cr_tts_credential');
+      }
+      field.value = key;
+      status.textContent = saved;
+    } catch {
+      status.textContent = failed;
+    }
+  });
 }
 
 // 检查当前标签页是否为 file:// PDF，显示提示
@@ -368,4 +425,5 @@ async function loadHistory() {
   });
 }
 
-initUI();
+if (new URLSearchParams(location.search).has('tts')) void initTtsKeySettings();
+else void initUI();

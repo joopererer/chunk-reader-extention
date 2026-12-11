@@ -242,6 +242,19 @@
       color: var(--muted);
       font-size: 11px;
     }
+    .tts-key-view > :not(.header):not(#ttsKeyForm) { display: none; }
+    .tts-key-view .lang-select { display: none; }
+    #ttsKeyForm input {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 6px 0 12px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    #ttsKeyOrigin { overflow-wrap: anywhere; }
   </style>
 </head>
 <body data-theme="obsidian">
@@ -254,9 +267,19 @@
         <option value="en">EN</option>
         <option value="fr">FR</option>
       </select>
-      <span class="badge">v1.6.3</span>
+      <span class="badge">v1.8.0</span>
     </div>
   </div>
+
+  <form id="ttsKeyForm" class="section" hidden>
+    <h3 id="ttsKeyTitle"></h3>
+    <p id="ttsKeyOrigin"></p>
+    <p id="ttsKeyHint"></p>
+    <label id="ttsKeyLabel" for="ttsKeyInput"></label>
+    <input id="ttsKeyInput" type="password" autocomplete="off">
+    <button id="ttsKeySave" class="btn-primary" type="submit"></button>
+    <p id="ttsKeyStatus" role="status"></p>
+  </form>
 
   <button id="startBtn" class="btn-primary">开始 / 切换阅读模式</button>
   <button id="openPdfBtn" class="btn-secondary">📄 打开本地 PDF 文件</button>

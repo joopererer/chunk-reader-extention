@@ -1,5 +1,7 @@
 {
   "devDependencies": {
+    "esbuild": "0.27.2",
+    "kokoro-js": "1.2.1",
     "playwright": "^1.65.2"
   },
   "dependencies": {
