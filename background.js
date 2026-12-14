@@ -8,6 +8,11 @@ const edgeRequestFilter = {
   types: ['websocket']
 };
 
+// 一次性自动进入阅读模式的标签页标记 Map
+// key: tabId, value: { targetUrl, timestamp }
+const pendingAutoReadTabs = new Map();
+const PENDING_AUTO_READ_TTL = 60000; // 60 秒过期时间
+
 function rememberEdgeHandshake(details) {
   if (details.initiator !== chrome.runtime.getURL('').slice(0, -1) || details.statusCode === 101) return;
   const id = new URL(details.url).searchParams.get('ConnectionId');
@@ -85,6 +90,12 @@ function queueTts(tabId, task) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  // 处理 OPEN_AND_READ 消息
+  if (message.type === 'OPEN_AND_READ') {
+    handleOpenAndRead(message, sender, respond);
+    return true;
+  }
+  
   if (message.target === 'tts-background' && message.type === 'EDGE_HANDSHAKE_STATUS'
     && sender.url === chrome.runtime.getURL('offscreen.html')) {
     const result = edgeHandshakeFailures.get(message.connectionId);
@@ -130,10 +141,110 @@ function stopTabSpeech(tabId) {
   })).catch(() => {});
 }
 
-chrome.tabs.onRemoved.addListener(stopTabSpeech);
-chrome.tabs.onUpdated.addListener((tabId, change) => {
-  if (change.status === 'loading') stopTabSpeech(tabId);
+// ==================== 一次性自动进入阅读模式机制 ====================
+
+/**
+ * 规范化 URL（去掉 hash）用于比较
+ */
+function normalizeUrl(url) {
+  try {
+    const u = new URL(url);
+    return u.origin + u.pathname + u.search;
+  } catch {
+    return url;
+  }
+}
+
+/**
+ * 查找已打开相同 URL（忽略 hash）的标签页
+ */
+async function findExistingTabWithUrl(targetUrl) {
+  const normalized = normalizeUrl(targetUrl);
+  const tabs = await chrome.tabs.query({});
+  for (const tab of tabs) {
+    if (tab.url && normalizeUrl(tab.url) === normalized) {
+      return tab;
+    }
+  }
+  return null;
+}
+
+/**
+ * 处理 OPEN_AND_READ 消息：打开或激活标签页并自动进入阅读模式
+ */
+async function handleOpenAndRead(message, sender, respond) {
+  const { url } = message;
+  if (!url) {
+    respond({ ok: false, error: 'No URL provided' });
+    return;
+  }
+
+  try {
+    // 检查是否已有打开相同 URL 的标签页
+    const existingTab = await findExistingTabWithUrl(url);
+    
+    if (existingTab) {
+      // 激活现有标签页并触发进入阅读模式
+      await chrome.tabs.update(existingTab.id, { active: true });
+      await chrome.windows.update(existingTab.windowId, { focused: true });
+      
+      // 立即注入阅读器
+      await toggleReaderOnTab(existingTab.id);
+      respond({ ok: true, reused: true });
+    } else {
+      // 创建新标签页
+      const newTab = await chrome.tabs.create({ url });
+      // 记录一次性标记，等待页面加载完成后自动注入
+      pendingAutoReadTabs.set(newTab.id, {
+        targetUrl: url,
+        timestamp: Date.now()
+      });
+      respond({ ok: true, reused: false });
+    }
+  } catch (error) {
+    respond({ ok: false, error: error.message });
+  }
+}
+
+/**
+ * 清理过期的 pendingAutoReadTabs 条目
+ */
+function cleanupPendingAutoReadTabs() {
+  const now = Date.now();
+  for (const [tabId, data] of pendingAutoReadTabs) {
+    if (now - data.timestamp > PENDING_AUTO_READ_TTL) {
+      pendingAutoReadTabs.delete(tabId);
+    }
+  }
+}
+
+// 监听标签页关闭，清理一次性标记
+chrome.tabs.onRemoved.addListener((tabId) => {
+  pendingAutoReadTabs.delete(tabId);
+  stopTabSpeech(tabId);
 });
+
+// 监听标签页更新，在页面加载完成后自动注入阅读器
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  // 处理 TTS 停止
+  if (changeInfo.status === 'loading') {
+    stopTabSpeech(tabId);
+  }
+  
+  // 处理一次性自动进入阅读模式
+  if (changeInfo.status === 'complete' && pendingAutoReadTabs.has(tabId)) {
+    // 从 pendingAutoReadTabs 删除该一次性标记
+    pendingAutoReadTabs.delete(tabId);
+    
+    // 延迟 300ms 等待 SPA 页面正文渲染稳定后注入阅读器
+    setTimeout(() => {
+      toggleReaderOnTab(tabId).catch(() => {});
+    }, 300);
+  }
+});
+
+// 定期清理过期的 pendingAutoReadTabs
+setInterval(cleanupPendingAutoReadTabs, 30000);
 
 // 判断 URL 是否为 PDF 页面
 function isPdfUrl(url) {

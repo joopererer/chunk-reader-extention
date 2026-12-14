@@ -419,8 +419,10 @@ async function loadHistory() {
   }).join('');
 
   document.querySelectorAll('.history-item').forEach(el => {
-    el.addEventListener('click', () => {
-      chrome.tabs.create({ url: el.dataset.url });
+    el.addEventListener('click', async () => {
+      const url = el.dataset.url;
+      // 发送消息给 background.js，请求打开并自动进入阅读模式
+      chrome.runtime.sendMessage({ type: 'OPEN_AND_READ', url });
     });
   });
 }

@@ -115,7 +115,8 @@
       navHintPause: 'P 暂停',
       pdfBadge: '[PDF]',
       pdfLoading: '正在解析 PDF… 第 {page} / {total} 页',
-      pdfParseError: 'PDF 解析失败，请检查文件是否损坏'
+      pdfParseError: 'PDF 解析失败，请检查文件是否损坏',
+      toastProgressRestored: '已恢复至上次阅读进度'
     },
     en: {
       modeCard: 'Immersive Card', modeFocus: 'In-Place Focus',
@@ -193,7 +194,8 @@
       navHintPause: 'P pause',
       pdfBadge: '[PDF]',
       pdfLoading: 'Parsing PDF… Page {page} / {total}',
-      pdfParseError: 'Failed to parse PDF. The file may be corrupted.'
+      pdfParseError: 'Failed to parse PDF. The file may be corrupted.',
+      toastProgressRestored: 'Reading progress restored'
     },
     fr: {
       modeCard: 'Carte Immersive', modeFocus: 'Focus sur place',
@@ -271,7 +273,8 @@
       navHintPause: 'P pause',
       pdfBadge: '[PDF]',
       pdfLoading: 'Analyse du PDF… Page {page} / {total}',
-      pdfParseError: 'Échec de l\'analyse du PDF. Le fichier est peut-être corrompu.'
+      pdfParseError: 'Échec de l\'analyse du PDF. Le fichier est peut-être corrompu.',
+      toastProgressRestored: 'Progression de lecture restaurée'
     }
   };
 
@@ -2426,12 +2429,17 @@
       return;
     }
     try {
+      // 计算当前阅读进度比例（用于兼容分块策略变化后的进度恢复）
+      const total = chunks.length;
+      const progressRatio = total > 1 ? currentIndex / (total - 1) : 1;
+      
       chrome.storage.local.set({
         cr_settings: settings,
         [pageKey]: {
           title: pageTitle,
           currentIndex,
           totalChunks: chunks.length,
+          progressRatio,
           notes: savedNotes,
           updatedAt: Date.now()
         }
@@ -3976,7 +3984,14 @@
     renderProgressNodes();
 
     if (res[pageKey]) {
-      if (typeof res[pageKey].currentIndex === 'number') {
+      // 优先使用 progressRatio 恢复进度（兼容分块策略变化）
+      if (typeof res[pageKey].progressRatio === 'number') {
+        const ratio = res[pageKey].progressRatio;
+        currentIndex = Math.min(Math.round(ratio * (chunks.length - 1)), chunks.length - 1);
+        // 显示轻提示
+        showToast(t('toastProgressRestored'));
+      } else if (typeof res[pageKey].currentIndex === 'number') {
+        // 兼容旧版本：使用 currentIndex
         currentIndex = Math.min(res[pageKey].currentIndex, chunks.length - 1);
       }
       if (Array.isArray(res[pageKey].notes)) {

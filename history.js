@@ -263,7 +263,18 @@ function bindCardEvents() {
   document.querySelectorAll('.continue-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
-      chrome.tabs.create({ url: btn.dataset.url });
+      const url = btn.dataset.url;
+      // 发送消息给 background.js，请求打开并自动进入阅读模式
+      chrome.runtime.sendMessage({ type: 'OPEN_AND_READ', url });
+    });
+  });
+
+  // 标题链接点击：也发送 OPEN_AND_READ 消息
+  document.querySelectorAll('.card-title').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const url = link.href;
+      chrome.runtime.sendMessage({ type: 'OPEN_AND_READ', url });
     });
   });
 
