@@ -46,7 +46,9 @@
       layoutPaged: '单块卡片', layoutScroll: '上下流式',
       chunkCounter: '第 {n} / {total} 块',
       speakBtn: '▶ 朗读', stopBtn: '⏹ 停止朗读',
+      speakBtnTitle: '快捷键 R · 开始朗读', stopBtnTitle: '快捷键 R · 停止朗读', resumeBtnTitle: '快捷键 R · 继续朗读',
       bookmarkOff: '☆ 摘录本块', bookmarkOn: '★ 已摘录',
+      bookmarkBtnTitle: '快捷键 B · 摘录本块', bookmarkOnTitle: '快捷键 B · 取消摘录',
       exportBtn: '导出笔记 ({n})', settingsBtn: '外观与朗读', closeBtn: '退出 (ESC)',
       colorScheme: '配色方案',
       themeObsidian: '暗夜黑', themeSepia: '暖纸黄', themePaper: '极简白', themeForest: '墨绿夜',
@@ -126,14 +128,23 @@
       toastProgressRestored: '已恢复至上次阅读进度',
       driftWelcome: '欢迎回来 · 上次读到第 {x}/{y} 块：「{snippet}」',
       driftLocate: '定位到该句',
-      driftClose: '关闭'
+      driftClose: '关闭',
+      rsvpBtn: '⚡ 闪读本块', rsvpBtnTitle: '快捷键 Shift+S',
+      rsvpTitle: '视觉中心闪读 · ORP', rsvpWpmLabel: '闪读速度', rsvpWpmUnit: '{n} WPM',
+      rsvpCodeSkipped: '[代码块已跳过]', rsvpMediaSkipped: '[图表已跳过]',
+      rsvpHint: '空格 暂停 · ←/→ ±5 词 · Esc 退出',
+      rsvpPlayBtn: '▶ 播放', rsvpPauseBtn: '⏸ 暂停', rsvpRestartBtn: '↺ 重播', rsvpRestartTitle: '从头重播',
+      rsvpCloseTitle: '关闭 (Esc)', rsvpDone: '本块闪读完成', rsvpEmpty: '当前块没有可闪读的文本', rsvpPausedBadge: '已暂停',
+      etaMinutes: '· 约剩 {n} 分钟', etaLessMinute: '· < 1 分钟'
     },
     en: {
       modeCard: 'Immersive Card', modeFocus: 'In-Place Focus',
       layoutPaged: 'Single Card', layoutScroll: 'Scroll Flow',
       chunkCounter: 'Chunk {n} / {total}',
       speakBtn: '▶ Read', stopBtn: '⏹ Stop',
+      speakBtnTitle: 'Shortcut R · Read aloud', stopBtnTitle: 'Shortcut R · Stop reading', resumeBtnTitle: 'Shortcut R · Resume reading',
       bookmarkOff: '☆ Bookmark', bookmarkOn: '★ Bookmarked',
+      bookmarkBtnTitle: 'Shortcut B · Bookmark chunk', bookmarkOnTitle: 'Shortcut B · Remove bookmark',
       exportBtn: 'Export Notes ({n})', settingsBtn: 'Appearance & TTS', closeBtn: 'Exit (ESC)',
       colorScheme: 'Color Scheme',
       themeObsidian: 'Obsidian', themeSepia: 'Sepia', themePaper: 'Paper', themeForest: 'Forest',
@@ -213,14 +224,23 @@
       toastProgressRestored: 'Reading progress restored',
       driftWelcome: 'Welcome back · Chunk {x}/{y}: “{snippet}”',
       driftLocate: 'Jump to sentence',
-      driftClose: 'Dismiss'
+      driftClose: 'Dismiss',
+      rsvpBtn: '⚡ Speed Read', rsvpBtnTitle: 'Shortcut Shift+S',
+      rsvpTitle: 'ORP Speed Read', rsvpWpmLabel: 'Speed', rsvpWpmUnit: '{n} WPM',
+      rsvpCodeSkipped: '[Code block skipped]', rsvpMediaSkipped: '[Media skipped]',
+      rsvpHint: 'Space pause · ←/→ ±5 words · Esc exit',
+      rsvpPlayBtn: '▶ Play', rsvpPauseBtn: '⏸ Pause', rsvpRestartBtn: '↺ Replay', rsvpRestartTitle: 'Replay from start',
+      rsvpCloseTitle: 'Close (Esc)', rsvpDone: 'Chunk speed-read complete', rsvpEmpty: 'No readable text in this chunk', rsvpPausedBadge: 'Paused',
+      etaMinutes: '· ~{n} min left', etaLessMinute: '· < 1 min left'
     },
     fr: {
       modeCard: 'Carte Immersive', modeFocus: 'Focus sur place',
       layoutPaged: 'Carte unique', layoutScroll: 'Défilement',
       chunkCounter: 'Bloc {n} / {total}',
       speakBtn: '▶ Lire', stopBtn: '⏹ Arrêter',
+      speakBtnTitle: 'Raccourci R · Lire', stopBtnTitle: 'Raccourci R · Arrêter la lecture', resumeBtnTitle: 'Raccourci R · Reprendre la lecture',
       bookmarkOff: '☆ Signet', bookmarkOn: '★ Signalé',
+      bookmarkBtnTitle: 'Raccourci B · Ajouter un signet', bookmarkOnTitle: 'Raccourci B · Retirer le signet',
       exportBtn: 'Exporter ({n})', settingsBtn: 'Apparence & TTS', closeBtn: 'Quitter (ESC)',
       colorScheme: 'Thème de couleur',
       themeObsidian: 'Obsidienne', themeSepia: 'Sépia', themePaper: 'Papier', themeForest: 'Forêt',
@@ -300,7 +320,14 @@
       toastProgressRestored: 'Progression de lecture restaurée',
       driftWelcome: 'Bon retour · Bloc {x}/{y} : « {snippet} »',
       driftLocate: 'Aller à la phrase',
-      driftClose: 'Fermer'
+      driftClose: 'Fermer',
+      rsvpBtn: '⚡ Lecture éclair', rsvpBtnTitle: 'Raccourci Maj+S',
+      rsvpTitle: 'Lecture éclair ORP', rsvpWpmLabel: 'Vitesse', rsvpWpmUnit: '{n} WPM',
+      rsvpCodeSkipped: '[Bloc de code ignoré]', rsvpMediaSkipped: '[Média ignoré]',
+      rsvpHint: 'Espace pause · ←/→ ±5 mots · Échap quitter',
+      rsvpPlayBtn: '▶ Lire', rsvpPauseBtn: '⏸ Pause', rsvpRestartBtn: '↺ Rejouer', rsvpRestartTitle: 'Rejouer depuis le début',
+      rsvpCloseTitle: 'Fermer (Échap)', rsvpDone: 'Lecture éclair du bloc terminée', rsvpEmpty: 'Aucun texte lisible dans ce bloc', rsvpPausedBadge: 'En pause',
+      etaMinutes: '· ~{n} min restantes', etaLessMinute: '· < 1 min restante'
     }
   };
 
@@ -323,6 +350,24 @@
     return str;
   }
 
+  function syncSpeakBtnUI() {
+    const btn = $('speakBtn');
+    if (!btn) return;
+    const key = ttsState.isPaused ? 'resumeBtn' : ttsState.isSpeaking ? 'stopBtn' : 'speakBtn';
+    btn.textContent = t(key);
+    btn.title = t(key + 'Title');
+    btn.classList.toggle('speaking', ttsState.isSpeaking);
+  }
+
+  function syncBookmarkBtnUI() {
+    const btn = $('bookmarkBtn');
+    if (!btn) return;
+    const isBookmarked = savedNotes.some(n => n.chunkIndex === currentIndex);
+    btn.textContent = isBookmarked ? t('bookmarkOn') : t('bookmarkOff');
+    btn.title = t(isBookmarked ? 'bookmarkOnTitle' : 'bookmarkBtnTitle');
+    btn.classList.toggle('bookmarked', isBookmarked);
+  }
+
   function applyI18n() {
     // Topbar buttons
     shadow.querySelectorAll('#modeSwitch .pill-btn').forEach(btn => {
@@ -337,12 +382,20 @@
     if (pdfBadge) pdfBadge.textContent = t('pdfBadge');
 
     // Right controls
-    $('speakBtn').textContent = t(ttsState.isPaused ? 'resumeBtn' : ttsState.isSpeaking ? 'stopBtn' : 'speakBtn');
-    const isBookmarked = savedNotes.some(n => n.chunkIndex === currentIndex);
-    $('bookmarkBtn').textContent = isBookmarked ? t('bookmarkOn') : t('bookmarkOff');
+    syncSpeakBtnUI();
+    syncBookmarkBtnUI();
     $('exportBtn').textContent = t('exportBtn', { n: savedNotes.length });
     $('settingsBtn').textContent = t('settingsBtn');
     $('closeBtn').textContent = t('closeBtn');
+    $('rsvpBtn').textContent = t('rsvpBtn');
+    $('rsvpBtn').title = t('rsvpBtnTitle');
+    $('rsvpTitle').textContent = t('rsvpTitle');
+    $('rsvpWpmLabel').textContent = t('rsvpWpmLabel');
+    $('rsvpWpmVal').textContent = t('rsvpWpmUnit', { n: settings.rsvpWpm });
+    $('rsvpHint').textContent = t('rsvpHint');
+    $('rsvpRestartBtn').title = t('rsvpRestartTitle');
+    $('rsvpCloseBtn').title = t('rsvpCloseTitle');
+    syncRsvpPlayBtn();
 
     // Settings popover labels
     const popRows = popoverEl.querySelectorAll('.pop-row');
@@ -1366,6 +1419,8 @@
     bionicBold: false,
     keySpace: false,
     keyEnter: false,
+    rsvpWpm: 300,
+    calibratedWpm: 0,
     lang: 'auto'
   };
 
@@ -1380,10 +1435,22 @@
   const anchorDwell = new Map();
   // 主锚点（Primary Anchor）：仅在朗读/点击/摘录/滚动静止时更新，索引 + 文本指纹双保险
   const primaryAnchorByChunk = new Map();
+  // 句子级主锚点指纹（前 36 字）：点击朗读 / 划词摘录时锁定，恢复时优先命中
+  const sentenceAnchorByChunk = new Map();
+  // 句子级主锚点索引（块内全局句索引）：与句指纹组成三重定位，杜绝重复短句撞车
+  const sentenceAnchorIndexByChunk = new Map();
   let lastScrollAt = 0;
   let primaryIdleSuppressedUntil = 0;
   let anchorLocateTimer = null;
   let anchorPulseTimer = null;
+  // 恢复定位锁：锁定期间禁止 scroll 采样 / saveState 覆写历史进度
+  let isRestoringPosition = false;
+  // 销毁锁：退出阅读器第一步置位，严禁卸载/容器高度归零瞬间 saveState 覆写历史进度
+  let isTearingDown = false;
+  let userScrolledSinceRestore = false;
+  let restoreCalibrateDeadline = 0;
+  let restoreResizeObserver = null;
+  let restoreCalibrateTimer = null;
 
   window.__crActiveUtterance = null;
 
@@ -2258,6 +2325,135 @@
         border-color: var(--accent);
         font-weight: 600;
       }
+
+      .eta-text { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+      /* ==================== RSVP 视觉中心闪读浮层 ==================== */
+      #crRsvp {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(8px);
+        align-items: center;
+        justify-content: center;
+      }
+      #crRsvp.open { display: flex; }
+      .rsvp-panel {
+        width: min(680px, 92vw);
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px 22px 14px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-family: var(--font-family);
+      }
+      .rsvp-head { display: flex; align-items: center; gap: 10px; }
+      .rsvp-title {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        flex: 1;
+      }
+      .rsvp-badge {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 10px;
+        background: var(--quote-bg);
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+      .rsvp-badge.hidden { display: none; }
+      .rsvp-stage {
+        position: relative;
+        height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        overflow: hidden;
+      }
+      /* 中央垂直准星线（上下短刻度） */
+      .rsvp-stage::before,
+      .rsvp-stage::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        width: 2px;
+        height: 14px;
+        background: var(--muted);
+        opacity: 0.55;
+        transform: translateX(-50%);
+      }
+      .rsvp-stage::before { top: 10px; }
+      .rsvp-stage::after { bottom: 10px; }
+      .rsvp-word {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: baseline;
+        width: 100%;
+        font-size: 42px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: pre;
+      }
+      .rsvp-left { text-align: right; }
+      .rsvp-orp { color: #ff6b5e; }
+      .rsvp-right { text-align: left; }
+      .rsvp-word.placeholder {
+        display: block;
+        text-align: center;
+        font-size: 16px;
+        font-weight: 500;
+      }
+      .rsvp-word.placeholder .rsvp-orp { color: var(--muted); }
+      .rsvp-progress-track {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--border);
+        overflow: hidden;
+      }
+      .rsvp-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        transition: width 0.12s linear;
+      }
+      .rsvp-foot { display: flex; align-items: center; gap: 10px; justify-content: center; }
+      .rsvp-ctl-btn {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .rsvp-ctl-btn:hover { border-color: var(--accent); }
+      .rsvp-play { min-width: 96px; font-weight: 600; }
+      .rsvp-count {
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        min-width: 70px;
+        text-align: right;
+      }
+      .rsvp-speed-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+      .rsvp-speed-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+      .rsvp-speed-val { min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+      .rsvp-hint { text-align: center; font-size: 11px; color: var(--muted); opacity: 0.8; }
+      @media (max-width: 680px) {
+        .rsvp-word { font-size: 32px; }
+        .rsvp-stage { height: 120px; }
+      }
     </style>
 
     <div class="topbar">
@@ -2287,11 +2483,13 @@
           </div>
         </div>
         <span id="percentText">0%</span>
+        <span id="etaText" class="eta-text"></span>
       </div>
 
       <div class="right-controls">
-        <button class="icon-btn" id="speakBtn" title="快捷键 R 朗读/停止">▶ 朗读</button>
-        <button class="icon-btn" id="bookmarkBtn" title="快捷键 B">☆ 摘录本块</button>
+        <button class="icon-btn" id="rsvpBtn">⚡ 闪读本块</button>
+        <button class="icon-btn" id="speakBtn">▶ 朗读</button>
+        <button class="icon-btn" id="bookmarkBtn">☆ 摘录本块</button>
         <button class="icon-btn" id="exportBtn">导出笔记 (0)</button>
         <button class="icon-btn" id="settingsBtn">外观与朗读</button>
         <button class="icon-btn" id="closeBtn">退出 (ESC)</button>
@@ -2507,11 +2705,36 @@
       </div>
       <div class="lb-caption" id="lbCaption"></div>
       <div class="lb-toolbar">
-        <button class="lb-btn" id="lbZoomOut" title="缩小">−</button>
+        <button class="lb-btn" id="lbZoomOut">−</button>
         <span class="lb-zoom-pct" id="lbZoomPct">100%</span>
-        <button class="lb-btn" id="lbZoomIn" title="放大">+</button>
-        <button class="lb-btn" id="lbZoomReset" title="重置 1:1">1:1</button>
-        <button class="lb-btn" id="lbClose" title="关闭 (ESC)">ESC</button>
+        <button class="lb-btn" id="lbZoomIn">+</button>
+        <button class="lb-btn" id="lbZoomReset">1:1</button>
+        <button class="lb-btn" id="lbClose">ESC</button>
+      </div>
+    </div>
+
+    <div id="crRsvp" role="dialog" aria-modal="true">
+      <div class="rsvp-panel">
+        <div class="rsvp-head">
+          <span class="rsvp-title" id="rsvpTitle">视觉中心闪读 · ORP</span>
+          <span class="rsvp-badge hidden" id="rsvpPausedBadge">已暂停</span>
+          <button class="rsvp-ctl-btn" id="rsvpCloseBtn">✕</button>
+        </div>
+        <div class="rsvp-stage">
+          <div class="rsvp-word" id="rsvpWord"><span class="rsvp-left" id="rsvpLeft"></span><span class="rsvp-orp" id="rsvpOrp"></span><span class="rsvp-right" id="rsvpRight"></span></div>
+        </div>
+        <div class="rsvp-progress-track"><div class="rsvp-progress-fill" id="rsvpProgressFill"></div></div>
+        <div class="rsvp-foot">
+          <button class="rsvp-ctl-btn" id="rsvpRestartBtn">↺</button>
+          <button class="rsvp-ctl-btn rsvp-play" id="rsvpPlayBtn">⏸ 暂停</button>
+          <span class="rsvp-count" id="rsvpCount">0 / 0</span>
+        </div>
+        <div class="rsvp-speed-row">
+          <span id="rsvpWpmLabel">闪读速度</span>
+          <input type="range" id="rsvpWpmRange" min="150" max="650" step="10" value="300" />
+          <span class="rsvp-speed-val" id="rsvpWpmVal">300 WPM</span>
+        </div>
+        <div class="rsvp-hint" id="rsvpHint">空格 暂停 · ←/→ ±5 词 · Esc 退出</div>
       </div>
     </div>
   `;
@@ -2570,6 +2793,10 @@
       showToast(t('toastExtUpdated'));
       return;
     }
+    // 销毁期间严禁覆写存储进度（卸载节点/容器高度归零瞬间不得把进度坍缩成第 1 块或块首）
+    if (isTearingDown) return;
+    // 恢复定位期间严禁覆写存储进度（避免定位途经中间块把历史进度覆写）
+    if (isRestoringPosition) return;
     try {
       // 计算当前阅读进度比例（用于兼容分块策略变化后的进度恢复）
       const total = chunks.length;
@@ -2582,8 +2809,11 @@
           currentIndex,
           totalChunks: chunks.length,
           progressRatio,
+          anchoredChunkIndex: currentIndex,
           anchoredParagraphIndex: primaryAnchorByChunk.get(currentIndex)?.index ?? -1,
           anchoredTextSnippet: primaryAnchorByChunk.get(currentIndex)?.snippet ?? '',
+          anchoredSentenceIndex: sentenceAnchorIndexByChunk.get(currentIndex) ?? -1,
+          anchoredSentenceSnippet: sentenceAnchorByChunk.get(currentIndex) ?? '',
           notes: savedNotes,
           updatedAt: Date.now()
         }
@@ -2622,11 +2852,13 @@
     $('nextBtn').textContent = currentIndex === total - 1 ? t('nextBtnDone') : t('nextBtn');
     $('nextBtn').disabled = currentIndex === total - 1;
 
-    const isBookmarked = savedNotes.some(n => n.chunkIndex === currentIndex);
-    const bmBtn = $('bookmarkBtn');
-    bmBtn.textContent = isBookmarked ? t('bookmarkOn') : t('bookmarkOff');
-    bmBtn.classList.toggle('bookmarked', isBookmarked);
+    syncBookmarkBtnUI();
     $('exportBtn').textContent = t('exportBtn', { n: savedNotes.length });
+    updateEtaUI();
+    if (currentIndex === total - 1 && !finishedRecorded) {
+      finishedRecorded = true;
+      recordArticleFinished();
+    }
   }
 
   // ==================== 7. 智能语音朗读引擎 + 音色试听 ====================
@@ -2994,11 +3226,7 @@
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
     clearSpeechHighlights();
-    if (keepButtonIdle) {
-      const btn = $('speakBtn');
-      btn.textContent = t('speakBtn');
-      btn.classList.remove('speaking');
-    }
+    if (keepButtonIdle) syncSpeakBtnUI();
   }
 
   function splitTtsText(text) {
@@ -3164,9 +3392,7 @@
     ttsState.engine = fallback ? 'native' : settings.ttsEngine;
     ttsState.fallback = fallback;
     ttsState.isSpeaking = true;
-    const button = $('speakBtn');
-    button.textContent = t('stopBtn');
-    button.classList.add('speaking');
+    syncSpeakBtnUI();
 
     const card = settings.cardLayout === 'paged' ? pagedCardEl : stageScrollEl.querySelectorAll('.scroll-card')[currentIndex];
     const sentences = settings.mode === 'card' ? prepareSpeakableSentencesForContainer(card)
@@ -3213,7 +3439,8 @@
         (els || [el]).forEach(part => part.classList.add('cr-sentence-active'));
         const paragraph = el.closest('h1, h2, h3, h4, p, li, blockquote, pre, figure, img, table');
         const paraIdx = anchorParagraphs(activeReaderCard()).indexOf(paragraph);
-        if (paraIdx >= 0) setPrimaryAnchor(currentIndex, paraIdx);
+        // 朗读到该句：立即锁定句子级指纹 + 句索引 + 所在段落为主锚点
+        if (paraIdx >= 0) setSentenceAnchor(currentIndex, paraIdx, text, Number(el.dataset.sentenceIndex));
       }
       el.scrollIntoView({ behavior: 'smooth', block: isInPlace ? 'center' : 'nearest' });
       const done = () => playNext(index + 1);
@@ -3275,7 +3502,7 @@
     } else {
       window.speechSynthesis?.resume();
     }
-    $('speakBtn').textContent = t(paused ? 'resumeBtn' : 'stopBtn');
+    syncSpeakBtnUI();
     if (!paused && ttsState.pending) {
       const action = ttsState.pending;
       ttsState.pending = null;
@@ -3302,7 +3529,7 @@
     const card = el.closest('.scroll-card');
     const chunkIdx = card ? Number(card.dataset.idx) : currentIndex;
     const paraIdx = anchorParagraphs(card || pagedCardEl).indexOf(paragraph);
-    if (paraIdx >= 0) setPrimaryAnchor(chunkIdx, paraIdx);
+    if (paraIdx >= 0) setSentenceAnchor(chunkIdx, paraIdx, sentenceFullText(card || pagedCardEl, el), Number(el.dataset.sentenceIndex));
     speakFromSentence(Number(el.dataset.sentenceIndex), ttsState.fallback);
   }
   pagedCardEl.addEventListener('click', onSentenceClick, true);
@@ -3440,6 +3667,82 @@
     return fallbackIndex >= 0 && fallbackIndex < texts.length ? fallbackIndex : -1;
   }
 
+  // 句子级指纹：归一化空白后取前 36 字
+  function sentenceTextSnippet(text) {
+    return anchorTextSnippet(text, 36);
+  }
+
+  // 三重定位（严格限定在目标块容器内）：①sentenceIndex 对应句指纹吻合→精准命中该句（零撞车）；
+  // ②分块变化致句索引偏移时，块内搜索包含句指纹的元素；③回退段指纹→旧段索引
+  function resolveAnchorTarget(paragraphTexts, sentenceEntries, sentenceSnippet, snippet, fallbackIndex = -1, sentenceIndex = -1) {
+    if (sentenceSnippet) {
+      if (sentenceIndex >= 0) {
+        const exact = sentenceEntries.find(entry => entry.index === sentenceIndex);
+        if (exact && exact.paraIdx >= 0 && sentenceTextSnippet(exact.text) === sentenceSnippet) {
+          return { paraIdx: exact.paraIdx, sentenceEl: exact.el, sentenceIndex: exact.index };
+        }
+      }
+      const hit = sentenceEntries.find(entry => entry.paraIdx >= 0 && sentenceTextSnippet(entry.text) === sentenceSnippet);
+      if (hit) return { paraIdx: hit.paraIdx, sentenceEl: hit.el, sentenceIndex: hit.index };
+    }
+    return { paraIdx: findAnchorParagraphIndex(paragraphTexts, snippet, fallbackIndex), sentenceEl: null, sentenceIndex: -1 };
+  }
+
+  // 汇总卡片内句子元素（一句可能拆为多个 span，按 data-sentence-index 合并），映射到所在段落索引
+  function buildSentenceEntries(card, paragraphs) {
+    if (!card) return [];
+    const byIndex = new Map();
+    card.querySelectorAll('[data-sentence-index]').forEach(el => {
+      const idx = Number(el.dataset.sentenceIndex);
+      if (!byIndex.has(idx)) byIndex.set(idx, []);
+      byIndex.get(idx).push(el);
+    });
+    return Array.from(byIndex.entries()).map(([idx, els]) => {
+      const el = els[0];
+      const text = els.map(part => part.textContent).join('').trim();
+      const paragraph = el.closest('h1, h2, h3, h4, p, li, blockquote, pre, figure, img, table');
+      return { index: idx, text, el, paraIdx: paragraphs.indexOf(paragraph) };
+    });
+  }
+
+  // 取某句完整文本（一句可能拆为多个同索引 span）
+  function sentenceFullText(root, el) {
+    const idx = el?.dataset?.sentenceIndex;
+    if (!root || idx == null) return el?.textContent || '';
+    return Array.from(root.querySelectorAll('[data-sentence-index="' + idx + '"]'))
+      .map(part => part.textContent).join('');
+  }
+
+  // 点击某句朗读 / 划词摘录：立即锁定该句（索引+指纹）及其所在段落为主锚点并写入存储
+  function setSentenceAnchor(chunkIdx, paraIdx, sentenceText, sentenceIndex = -1) {
+    if (paraIdx < 0) return;
+    setPrimaryAnchor(chunkIdx, paraIdx);
+    const snippet = sentenceTextSnippet(sentenceText);
+    if (snippet) {
+      sentenceAnchorByChunk.set(chunkIdx, snippet);
+      sentenceAnchorIndexByChunk.set(chunkIdx, Number.isInteger(sentenceIndex) && sentenceIndex >= 0 ? sentenceIndex : -1);
+      saveState();
+    }
+  }
+
+  // 恢复定位专用：对真实滚动容器（流式 #stageScroll / 单块 #pagedCard）直接赋值 scrollTop，
+  // 临时关闭 CSS scroll-behavior:smooth 保证瞬时直达；目标落在容器可视高度 35% 处
+  function restoreScrollTo(container, target) {
+    if (!container || !target) return -1;
+    const topbarH = topbarEl?.offsetHeight || 64;
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    // 目标相对容器内容顶部的偏移；容器顶边若被固定工具栏（约 64px）覆盖则扣除，防止目标藏到工具栏后
+    const visibleTop = Math.max(containerRect.top, topbarH);
+    const targetOffset = targetRect.top - visibleTop + container.scrollTop;
+    const desired = Math.max(0, Math.round(targetOffset - container.clientHeight * 0.35));
+    const prevBehavior = container.style.scrollBehavior;
+    container.style.scrollBehavior = 'auto';
+    container.scrollTop = desired;
+    container.style.scrollBehavior = prevBehavior;
+    return container.scrollTop;
+  }
+
   function activeReaderCard() {
     if (settings.mode !== 'card') return null;
     return settings.cardLayout === 'paged' ? pagedCardEl : stageScrollEl.querySelectorAll('.scroll-card')[currentIndex];
@@ -3475,6 +3778,11 @@
     const snippet = paragraph ? anchorTextSnippet(paragraph.textContent)
       : (prev?.index === paraIdx ? prev.snippet : '');
     primaryAnchorByChunk.set(chunkIdx, { index: paraIdx, snippet });
+    // 主锚点切换到其他段落时，旧句子指纹与句索引随之失效
+    if (prev && prev.index !== paraIdx) {
+      sentenceAnchorByChunk.delete(chunkIdx);
+      sentenceAnchorIndexByChunk.delete(chunkIdx);
+    }
     if (card) {
       paragraphs.forEach(p => p.classList.remove('cr-paragraph-primary-anchor'));
       paragraph?.classList.add('cr-paragraph-primary-anchor');
@@ -3501,7 +3809,19 @@
 
   // 视口停留累计超过 2.5 秒的段落视为「真实读过」
   const anchorDwellTimer = setInterval(() => {
-    if (document.visibilityState === 'hidden' || settings.mode !== 'card') return;
+    if (isTearingDown || document.visibilityState === 'hidden' || settings.mode !== 'card') return;
+    // 专注阅读采样：60 秒内有交互才计入有效时长（剔除挂机）；TTS/闪读期间不采样
+    const lastActivity = Math.max(lastUserActivityAt, lastScrollAt);
+    if (Date.now() - lastActivity <= 60000 && !ttsState.isSpeaking && !isRsvpOpen()) {
+      if (readingSample.chunkIdx !== currentIndex) {
+        flushReadingSample();
+        readingSample.chunkIdx = currentIndex;
+      }
+      readingSample.activeMs += 500;
+      focusPending.ms += 500;
+      if (focusPending.ms >= 15000) flushFocusStats();
+    }
+    if (++etaTickCount % 10 === 0) updateEtaUI();
     const card = activeReaderCard();
     if (!card) return;
     const rect = card.getBoundingClientRect();
@@ -3517,12 +3837,398 @@
       if (dwell >= 2500) markParagraphAnchored(currentIndex, idx);
     });
     // 滚动静止超过 2.5 秒：只取最靠近视口 45% 高度线的那一个可见段落作为主锚点
-    if (lastScrollAt > 0 && !ttsState.isSpeaking && Date.now() > primaryIdleSuppressedUntil && Date.now() - lastScrollAt > 2500) {
+    if (lastScrollAt > 0 && !ttsState.isSpeaking && !isRestoringPosition && Date.now() > primaryIdleSuppressedUntil && Date.now() - lastScrollAt > 2500) {
       const paragraphs = anchorParagraphs(card);
       const idx = pickPrimaryAnchorIndex(paragraphs.map(p => p.getBoundingClientRect()), window.innerHeight);
       if (idx >= 0 && idx !== primaryAnchorByChunk.get(currentIndex)?.index) setPrimaryAnchor(currentIndex, idx);
     }
   }, 500);
+
+  // ==================== 7.7 RSVP 闪读纯函数（ORP 对齐 / 中英分词 / 标点停顿） ====================
+  // 英文最佳识别点：1 字母第 1 位、2–5 第 2 位、6–9 第 3 位、10–13 第 4 位、14+ 第 5 位（约词长 30%）
+  function rsvpOrpIndex(len) {
+    if (len <= 1) return 0;
+    if (len <= 5) return 1;
+    if (len <= 9) return 2;
+    if (len <= 13) return 3;
+    return 4;
+  }
+
+  // 带前后标点的词按核心词长计算 ORP，再偏移回原字符串位置
+  function rsvpWordOrp(word) {
+    const lead = (word.match(/^[^A-Za-z0-9]+/) || [''])[0].length;
+    const core = word.replace(/^[^A-Za-z0-9]+/, '').replace(/[^A-Za-z0-9]+$/, '');
+    return lead + rsvpOrpIndex(core.length || word.length);
+  }
+
+  // 标点微停顿：逗号/分号 1.4x，句末/段落换行 2.0x，长单词（≥10 字母）1.25x
+  function rsvpPauseMultiplier(token) {
+    const text = (token || '').trim();
+    if (!text) return 2.0;
+    if (/[。！？!?…]$/.test(text) || /\.$/.test(text)) return 2.0;
+    if (/[，、；,;]$/.test(text)) return 1.4;
+    const letters = text.match(/[A-Za-z]/g);
+    if (letters && letters.length >= 10) return 1.25;
+    return 1;
+  }
+
+  // 中文按 2–3 字短词组切分，余 3 字整组收取，避免尾部落单字
+  function rsvpCjkGroups(run) {
+    const groups = [];
+    let rest = run || '';
+    while (rest.length > 0) {
+      const take = rest.length === 3 ? 3 : Math.min(2, rest.length);
+      groups.push(rest.slice(0, take));
+      rest = rest.slice(take);
+    }
+    return groups;
+  }
+
+  // 中英混排分词：英文按词、CJK 按短词组；孤立标点并入前一 token；段落换行强制 2.0x 停顿
+  function rsvpTokensFromText(text) {
+    const tokens = [];
+    const pieceRe = /[一-鿿㐀-䶿぀-ヿ가-힯]+|[^\s一-鿿㐀-䶿぀-ヿ가-힯]+/g;
+    const cjkRe = /[一-鿿㐀-䶿぀-ヿ가-힯]/;
+    const lines = (text || '').split(/\n+/);
+    lines.forEach((line, lineIdx) => {
+      const pieces = line.match(pieceRe) || [];
+      pieces.forEach(piece => {
+        if (cjkRe.test(piece[0])) {
+          rsvpCjkGroups(piece).forEach(group => {
+            tokens.push({ text: group, orp: Math.floor((group.length - 1) / 2), pause: rsvpPauseMultiplier(group), kind: 'cjk' });
+          });
+        } else if (/^[\p{P}\p{S}]+$/u.test(piece) && !/[([{（【《「『“‘$]/.test(piece) && tokens.length > 0) {
+          const prev = tokens[tokens.length - 1];
+          prev.text += piece;
+          prev.pause = Math.max(prev.pause, rsvpPauseMultiplier(prev.text));
+        } else {
+          tokens.push({ text: piece, orp: rsvpWordOrp(piece), pause: rsvpPauseMultiplier(piece), kind: 'word' });
+        }
+      });
+      if (lineIdx < lines.length - 1 && tokens.length > 0) {
+        const last = tokens[tokens.length - 1];
+        last.pause = Math.max(last.pause, 2.0);
+      }
+    });
+    return tokens;
+  }
+
+  // ==================== 7.8 RSVP 闪读浮层控制 ====================
+  const rsvpEl = $('crRsvp');
+  const rsvpState = { tokens: [], index: 0, playing: false, timer: null };
+
+  function isRsvpOpen() {
+    return rsvpEl.classList.contains('open');
+  }
+
+  // 从当前块提取闪读序列：代码块/图表显示紧凑占位，段落边界强制 2.0x 停顿
+  function rsvpCollectTokens() {
+    const nodes = chunks[currentIndex] || [];
+    const tokens = [];
+    nodes.forEach(node => {
+      if (node.tagName === 'PRE' || node.querySelector?.('pre')) {
+        tokens.push({ text: t('rsvpCodeSkipped'), orp: 0, pause: 2.0, kind: 'placeholder' });
+        return;
+      }
+      if (['IMG', 'TABLE', 'FIGURE'].includes(node.tagName)) {
+        tokens.push({ text: t('rsvpMediaSkipped'), orp: 0, pause: 2.0, kind: 'placeholder' });
+        return;
+      }
+      const text = (node.textContent || '').trim();
+      if (!text) return;
+      tokens.push(...rsvpTokensFromText(text));
+      if (tokens.length) {
+        const last = tokens[tokens.length - 1];
+        last.pause = Math.max(last.pause, 2.0);
+      }
+    });
+    return tokens;
+  }
+
+  function syncRsvpPlayBtn() {
+    const btn = $('rsvpPlayBtn');
+    if (!btn) return;
+    btn.textContent = rsvpState.playing ? t('rsvpPauseBtn') : t('rsvpPlayBtn');
+    $('rsvpPausedBadge').classList.toggle('hidden', rsvpState.playing);
+    $('rsvpPausedBadge').textContent = t('rsvpPausedBadge');
+  }
+
+  function renderRsvpToken() {
+    const token = rsvpState.tokens[rsvpState.index];
+    if (!token) return;
+    const wordEl = $('rsvpWord');
+    if (token.kind === 'placeholder') {
+      wordEl.classList.add('placeholder');
+      $('rsvpLeft').textContent = '';
+      $('rsvpOrp').textContent = token.text;
+      $('rsvpRight').textContent = '';
+      wordEl.style.fontSize = '';
+    } else {
+      wordEl.classList.remove('placeholder');
+      const orp = Math.min(token.orp, token.text.length - 1);
+      $('rsvpLeft').textContent = token.text.slice(0, orp);
+      $('rsvpOrp').textContent = token.text[orp] || '';
+      $('rsvpRight').textContent = token.text.slice(orp + 1);
+      wordEl.style.fontSize = token.text.length > 14 ? '30px' : '';
+    }
+    $('rsvpCount').textContent = `${rsvpState.index + 1} / ${rsvpState.tokens.length}`;
+    $('rsvpProgressFill').style.width = `${((rsvpState.index + 1) / rsvpState.tokens.length) * 100}%`;
+  }
+
+  function rsvpScheduleNext() {
+    clearTimeout(rsvpState.timer);
+    if (!rsvpState.playing || !isRsvpOpen()) return;
+    const token = rsvpState.tokens[rsvpState.index];
+    if (!token) {
+      finishRsvp();
+      return;
+    }
+    renderRsvpToken();
+    const delay = (60000 / settings.rsvpWpm) * token.pause;
+    rsvpState.timer = setTimeout(() => {
+      rsvpState.index += 1;
+      if (rsvpState.index >= rsvpState.tokens.length) {
+        finishRsvp();
+        return;
+      }
+      rsvpScheduleNext();
+    }, delay);
+  }
+
+  // 播完本块：关闭浮层回到原卡片，currentIndex 与阅读进度不变
+  function finishRsvp() {
+    closeRsvp();
+    showToast(t('rsvpDone'));
+  }
+
+  function toggleRsvpPlay() {
+    if (rsvpState.index >= rsvpState.tokens.length) rsvpState.index = 0;
+    rsvpState.playing = !rsvpState.playing;
+    syncRsvpPlayBtn();
+    if (rsvpState.playing) rsvpScheduleNext();
+    else clearTimeout(rsvpState.timer);
+  }
+
+  function restartRsvp() {
+    rsvpState.index = 0;
+    rsvpState.playing = true;
+    syncRsvpPlayBtn();
+    rsvpScheduleNext();
+  }
+
+  function rsvpSeek(delta) {
+    if (!rsvpState.tokens.length) return;
+    rsvpState.index = Math.max(0, Math.min(rsvpState.tokens.length - 1, rsvpState.index + delta));
+    renderRsvpToken();
+    if (rsvpState.playing) rsvpScheduleNext();
+  }
+
+  function openRsvp() {
+    if (isRsvpOpen()) return;
+    const tokens = rsvpCollectTokens();
+    if (!tokens.length) {
+      showToast(t('rsvpEmpty'));
+      return;
+    }
+    if (ttsState.isSpeaking) stopSpeaking(true);
+    shadow.activeElement?.blur?.();
+    rsvpState.tokens = tokens;
+    rsvpState.index = 0;
+    rsvpState.playing = true;
+    $('rsvpWpmRange').value = settings.rsvpWpm;
+    $('rsvpWpmVal').textContent = t('rsvpWpmUnit', { n: settings.rsvpWpm });
+    rsvpEl.classList.add('open');
+    syncRsvpPlayBtn();
+    rsvpScheduleNext();
+  }
+
+  function closeRsvp() {
+    clearTimeout(rsvpState.timer);
+    rsvpState.playing = false;
+    rsvpEl.classList.remove('open');
+  }
+
+  $('rsvpBtn').addEventListener('click', openRsvp);
+  $('rsvpCloseBtn').addEventListener('click', closeRsvp);
+  $('rsvpPlayBtn').addEventListener('click', toggleRsvpPlay);
+  $('rsvpRestartBtn').addEventListener('click', restartRsvp);
+  $('rsvpWpmRange').addEventListener('input', (e) => {
+    settings.rsvpWpm = Math.max(150, Math.min(650, parseInt(e.target.value, 10) || 300));
+    $('rsvpWpmVal').textContent = t('rsvpWpmUnit', { n: settings.rsvpWpm });
+    saveState();
+    if (rsvpState.playing) rsvpScheduleNext();
+  });
+  rsvpEl.addEventListener('click', (e) => {
+    if (e.target === rsvpEl) closeRsvp();
+  });
+
+  // ==================== 7.9 自适应阅读速度与剩余时长 ====================
+  // 冷启动默认速度：中文 350 字/分、英文 220 词/分
+  function coldStartWpm(isCjk) {
+    return isCjk ? 350 : 220;
+  }
+
+  // 有效阅读速度样本：停留不足 5 秒或字数为 0 不产生样本；限速 [60, 1500] 剔除异常
+  function sampleEwpm(units, activeMs) {
+    if (!(units > 0) || !(activeMs >= 5000)) return 0;
+    const wpm = units / (activeMs / 60000);
+    return Math.max(60, Math.min(1500, wpm));
+  }
+
+  // 平滑移动平均（EWMA）：新样本默认权重 0.25
+  function smoothWpm(prevWpm, sampleWpm, alpha = 0.25) {
+    if (!(sampleWpm > 0)) return prevWpm;
+    if (!(prevWpm > 0)) return sampleWpm;
+    return prevWpm * (1 - alpha) + sampleWpm * alpha;
+  }
+
+  // 当前生效速度：TTS 朗读中直接按冷启动基准 × 语速倍率换算
+  function effectiveWpm(calibrated, isCjk, ttsRate) {
+    if (ttsRate > 0) return coldStartWpm(isCjk) * ttsRate;
+    return calibrated > 0 ? calibrated : coldStartWpm(isCjk);
+  }
+
+  function remainingMinutes(units, wpm) {
+    if (!(units > 0) || !(wpm > 0)) return 0;
+    return units / wpm;
+  }
+
+  // 展示取整：< 1 分钟返回 0（显示「< 1 分钟」），否则四舍五入且至少 1
+  function etaDisplayMinutes(minutes) {
+    if (minutes < 1) return 0;
+    return Math.max(1, Math.round(minutes));
+  }
+
+  const readingSample = { chunkIdx: -1, activeMs: 0 };
+  let lastUserActivityAt = Date.now();
+  let etaTickCount = 0;
+
+  function chunkReadingStats(idx) {
+    let units = 0;
+    let cjk = 0;
+    (chunks[idx] || []).forEach(node => {
+      const text = node.textContent || '';
+      units += countReadingUnits(text);
+      cjk += (text.match(/[一-鿿㐀-䶿]/g) || []).length;
+    });
+    return { units, cjk };
+  }
+
+  // 结算当前块的有效阅读时长为速度样本，EWMA 校准后持久化
+  function flushReadingSample() {
+    const idx = readingSample.chunkIdx;
+    const activeMs = readingSample.activeMs;
+    readingSample.activeMs = 0;
+    if (idx < 0 || idx >= chunks.length) return;
+    const stats = chunkReadingStats(idx);
+    const sample = sampleEwpm(stats.units, activeMs);
+    if (!sample) return;
+    focusPending.words += stats.units;
+    const isCjk = stats.cjk > stats.units / 2;
+    const base = settings.calibratedWpm > 0 ? settings.calibratedWpm : coldStartWpm(isCjk);
+    settings.calibratedWpm = Math.round(smoothWpm(base, sample));
+    saveState();
+  }
+
+  function updateEtaUI() {
+    const etaEl = $('etaText');
+    if (!etaEl) return;
+    let units = 0;
+    let cjk = 0;
+    for (let i = currentIndex; i < chunks.length; i++) {
+      const stats = chunkReadingStats(i);
+      units += stats.units;
+      cjk += stats.cjk;
+    }
+    if (!units) {
+      etaEl.textContent = '';
+      return;
+    }
+    const isCjk = cjk > units / 2;
+    const ttsRate = ttsState.isSpeaking && !ttsState.isPaused ? settings.ttsRate : 0;
+    const mins = etaDisplayMinutes(remainingMinutes(units, effectiveWpm(settings.calibratedWpm, isCjk, ttsRate)));
+    etaEl.textContent = mins === 0 ? t('etaLessMinute') : t('etaMinutes', { n: mins });
+  }
+
+  // ==================== 7.10 每日专注阅读统计（纯本地 cr_stats_daily） ====================
+  function statsDateKey(ts) {
+    const d = new Date(ts);
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function emptyDailyStats() {
+    return { totals: { words: 0, minutes: 0, finished: 0 }, days: {}, done: [] };
+  }
+
+  // 按日期累加字/词数与专注分钟，同时累加全量 totals
+  function addDailyDelta(stats, dateKey, words, minutes) {
+    const day = stats.days[dateKey] || (stats.days[dateKey] = { words: 0, minutes: 0, finished: 0 });
+    day.words += words;
+    day.minutes += minutes;
+    stats.totals.words += words;
+    stats.totals.minutes += minutes;
+    return stats;
+  }
+
+  // 完读一次性计数：同一篇文章（pageKey）只计一次，done 列表最多保留 500 条
+  function markArticleFinished(stats, dateKey, pageId) {
+    if (stats.done.includes(pageId)) return false;
+    stats.done.push(pageId);
+    if (stats.done.length > 500) stats.done.splice(0, stats.done.length - 500);
+    const day = stats.days[dateKey] || (stats.days[dateKey] = { words: 0, minutes: 0, finished: 0 });
+    day.finished += 1;
+    stats.totals.finished += 1;
+    return true;
+  }
+
+  // 每日明细只保留最近 keepDays 天（含今天），totals 永久累计
+  function pruneDailyStats(stats, todayKey, keepDays = 14) {
+    const cutoff = new Date(todayKey + 'T00:00:00');
+    cutoff.setDate(cutoff.getDate() - (keepDays - 1));
+    const cutoffKey = statsDateKey(cutoff.getTime());
+    Object.keys(stats.days).forEach(k => {
+      if (k < cutoffKey) delete stats.days[k];
+    });
+    return stats;
+  }
+
+  const focusPending = { words: 0, ms: 0 };
+  let finishedRecorded = false;
+
+  function persistDailyStats(mutator) {
+    if (!chrome.runtime?.id) return;
+    chrome.storage.local.get('cr_stats_daily', (res) => {
+      const stats = res.cr_stats_daily && res.cr_stats_daily.days ? res.cr_stats_daily : emptyDailyStats();
+      const today = statsDateKey(Date.now());
+      mutator(stats, today);
+      pruneDailyStats(stats, today, 14);
+      chrome.storage.local.set({ cr_stats_daily: stats });
+    });
+  }
+
+  function takeFocusPending() {
+    const words = Math.round(focusPending.words);
+    const minutes = Math.round((focusPending.ms / 60000) * 100) / 100;
+    focusPending.words = 0;
+    focusPending.ms = 0;
+    return { words, minutes };
+  }
+
+  function flushFocusStats() {
+    const { words, minutes } = takeFocusPending();
+    if (words <= 0 && minutes <= 0) return;
+    persistDailyStats((stats, today) => addDailyDelta(stats, today, words, minutes));
+  }
+
+  function recordArticleFinished() {
+    const { words, minutes } = takeFocusPending();
+    persistDailyStats((stats, today) => {
+      if (words > 0 || minutes > 0) addDailyDelta(stats, today, words, minutes);
+      markArticleFinished(stats, today, pageKey);
+    });
+  }
 
   // ==================== 8. 顶部可拖动进度条 ====================
   const scrubberWrap = $('scrubberWrap');
@@ -3744,7 +4450,12 @@
       const cards = stageScrollEl.querySelectorAll('.scroll-card');
       cards.forEach((c, idx) => c.classList.toggle('active', idx === currentIndex));
       if (scrollToActive && cards[currentIndex]) {
-        cards[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // 恢复定位期间直接对滚动容器瞬时赋值 scrollTop，避免 CSS smooth 平滑滚动途经中间块
+        if (isRestoringPosition) {
+          restoreScrollTo(stageScrollEl, cards[currentIndex]);
+        } else {
+          cards[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       }
       updateProgressUI();
       saveState();
@@ -3754,6 +4465,13 @@
 
   function goToChunk(nextIdx, direction = 'none', scrollToActive = true, autoContinueSpeech = false) {
     if (nextIdx < 0 || nextIdx >= chunks.length) return;
+
+    if (nextIdx !== currentIndex) {
+      flushReadingSample();
+      readingSample.chunkIdx = nextIdx;
+      readingSample.activeMs = 0;
+      if (focusPending.words > 0) flushFocusStats();
+    }
 
     const session = ttsState.session;
     if (session && !autoContinueSpeech) {
@@ -3803,12 +4521,17 @@
   });
 
   let scrollTicking = false;
-  pagedCardEl.addEventListener('scroll', () => { lastScrollAt = Date.now(); }, { passive: true });
-  stageScrollEl.addEventListener('scroll', () => {
+  function onPagedCardScroll() { lastScrollAt = Date.now(); }
+  function onStageScroll() {
     lastScrollAt = Date.now();
     if (scrollTicking || settings.mode !== 'card' || settings.cardLayout !== 'scroll') return;
     scrollTicking = true;
     requestAnimationFrame(() => {
+      // 销毁/恢复定位期间禁止滚动采样切换 currentIndex / 覆写存储进度
+      if (isTearingDown || isRestoringPosition) {
+        scrollTicking = false;
+        return;
+      }
       // Scroll-to-bottom fallback: if near bottom, snap to last chunk
       const nearBottom = stageScrollEl.scrollTop + stageScrollEl.clientHeight >= stageScrollEl.scrollHeight - 24;
       if (nearBottom && currentIndex !== chunks.length - 1) {
@@ -3846,7 +4569,21 @@
       }
       scrollTicking = false;
     });
-  });
+  }
+  pagedCardEl.addEventListener('scroll', onPagedCardScroll, { passive: true });
+  stageScrollEl.addEventListener('scroll', onStageScroll, { passive: true });
+
+  // 恢复校准窗口内识别用户手动滚动（滚轮/触摸/滚动按键），提前终止图片加载重校准
+  function onRestoreUserScroll(event) {
+    if (restoreCalibrateDeadline <= Date.now()) return;
+    if (event?.type === 'keydown' && !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) return;
+    userScrolledSinceRestore = true;
+  }
+  stageScrollEl.addEventListener('wheel', onRestoreUserScroll, { passive: true });
+  stageScrollEl.addEventListener('touchstart', onRestoreUserScroll, { passive: true });
+  pagedCardEl.addEventListener('wheel', onRestoreUserScroll, { passive: true });
+  pagedCardEl.addEventListener('touchstart', onRestoreUserScroll, { passive: true });
+  document.addEventListener('keydown', onRestoreUserScroll, true);
 
   $('prevBtn').addEventListener('click', () => goToChunk(currentIndex - 1, 'prev', true));
   $('nextBtn').addEventListener('click', () => goToChunk(currentIndex + 1, 'next', true));
@@ -4005,6 +4742,7 @@
     shadow.querySelectorAll('.speed-capsule').forEach(c => {
       c.classList.toggle('active', Math.abs(parseFloat(c.dataset.rate) - rate) < 0.01);
     });
+    updateEtaUI();
   }
 
   popRateRange.addEventListener('input', () => {
@@ -4263,11 +5001,27 @@
         createdAt: Date.now()
       });
       savedNotes.sort((a, b) => a.chunkIndex - b.chunkIndex);
-      const paragraphs = anchorParagraphs(activeReaderCard());
+      const card = activeReaderCard();
+      const paragraphs = anchorParagraphs(card);
       paragraphs.forEach((_, idx) => markParagraphAnchored(currentIndex, idx));
-      // 摘录时主锚点取最靠近视口 45% 高度线的可见段落
-      const primaryIdx = pickPrimaryAnchorIndex(paragraphs.map(p => p.getBoundingClientRect()), window.innerHeight);
-      if (primaryIdx >= 0) setPrimaryAnchor(currentIndex, primaryIdx);
+      // 划词摘录：优先锁定选中句（及其所在段落）为句子级主锚点
+      const selection = window.getSelection();
+      const anchorNode = selection && !selection.isCollapsed ? selection.anchorNode : null;
+      const anchorEl = anchorNode ? (anchorNode.nodeType === 1 ? anchorNode : anchorNode.parentElement) : null;
+      const selSentence = anchorEl?.closest('.cr-sentence, .cr-sentence-block');
+      if (selSentence && card?.contains(selSentence)) {
+        const paragraph = selSentence.closest('h1, h2, h3, h4, p, li, blockquote, pre, figure, img, table');
+        const paraIdx = paragraphs.indexOf(paragraph);
+        if (paraIdx >= 0) setSentenceAnchor(currentIndex, paraIdx, sentenceFullText(card, selSentence), Number(selSentence.dataset.sentenceIndex));
+      } else {
+        // 无划词：主锚点取最靠近视口 45% 高度线的可见段落，句指纹回退最后朗读句
+        const primaryIdx = pickPrimaryAnchorIndex(paragraphs.map(p => p.getBoundingClientRect()), window.innerHeight);
+        if (primaryIdx >= 0) setPrimaryAnchor(currentIndex, primaryIdx);
+        if (lastFocusSentence?.chunkIndex === currentIndex && lastFocusSentence.text) {
+          sentenceAnchorByChunk.set(currentIndex, sentenceTextSnippet(lastFocusSentence.text));
+          sentenceAnchorIndexByChunk.set(currentIndex, lastFocusSentence.index ?? -1);
+        }
+      }
       showToast(t('toastBookmarkAdd'));
     }
     updateProgressUI();
@@ -4310,11 +5064,35 @@
   });
 
   function onKeyDown(e) {
+    lastUserActivityAt = Date.now();
     // 灯箱打开时，ESC 仅关闭灯箱
     if (isLightboxOpen()) {
       if (e.key === 'Escape') {
         e.stopImmediatePropagation();
         closeLightbox();
+      }
+      return;
+    }
+
+    // 闪读浮层打开时，按键被闪读控制独占
+    if (isRsvpOpen()) {
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation();
+        closeRsvp();
+        return;
+      }
+      const rsvpActive = shadow.activeElement;
+      if (rsvpActive?.tagName === 'INPUT') return;
+      if (e.code === 'Space' || e.key === ' ') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        toggleRsvpPlay();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        rsvpSeek(-5);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        rsvpSeek(5);
       }
       return;
     }
@@ -4344,6 +5122,9 @@
       } else {
         goToChunk(currentIndex + 1, 'next', true);
       }
+    } else if (e.shiftKey && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      openRsvp();
     } else if (e.key.toLowerCase() === 'b') {
       toggleBookmark();
     } else if (e.key.toLowerCase() === 'r') {
@@ -4376,13 +5157,14 @@
   let wheelCooldown = 0;
 
   function onWheel(e) {
+    lastUserActivityAt = Date.now();
     // Only active in card + paged mode
     if (settings.mode !== 'card' || settings.cardLayout !== 'paged') return;
 
     // Don't interfere with settings popover or lightbox
     const path = e.composedPath();
     if (e.currentTarget === document && path.includes(host)) return;
-    if (path.some(el => el === popoverEl || el === lightboxEl)) return;
+    if (path.some(el => el === popoverEl || el === lightboxEl || el === rsvpEl)) return;
 
     // Minimum scroll threshold
     if (Math.abs(e.deltaY) < 25) return;
@@ -4434,6 +5216,12 @@
   document.addEventListener('wheel', onWheel, { passive: false });
 
   window.__chunkReaderCleanup = () => {
+    // 第一步：立即置销毁锁并摘除滚动监听，杜绝卸载节点/容器高度归零瞬间 saveState 覆写历史进度
+    isTearingDown = true;
+    stageScrollEl.removeEventListener('scroll', onStageScroll);
+    pagedCardEl.removeEventListener('scroll', onPagedCardScroll);
+    window.removeEventListener('pagehide', onPageUnload);
+    window.removeEventListener('beforeunload', onPageUnload);
     try {
       stopSpeaking(true);
       if (subscribedToKokoro) void sendTts('KOKORO_UNSUBSCRIBE');
@@ -4446,8 +5234,14 @@
       document.removeEventListener('click', closeSettingsOnOutsideClick);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       clearInterval(anchorDwellTimer);
+      flushReadingSample();
+      flushFocusStats();
+      clearTimeout(rsvpState.timer);
       clearTimeout(anchorLocateTimer);
       clearTimeout(anchorPulseTimer);
+      clearTimeout(restoreCalibrateTimer);
+      restoreResizeObserver?.disconnect();
+      document.removeEventListener('keydown', onRestoreUserScroll, true);
       clearTimeout(driftBannerTimer);
       clearTimeout(driftFadeTimer);
       clearTimeout(driftPulseTimer);
@@ -4463,6 +5257,10 @@
     }
   };
   $('closeBtn').addEventListener('click', window.__chunkReaderCleanup);
+  // 页面卸载/隐藏（beforeunload / pagehide）同样走销毁锁流程，防止退出瞬间进度被覆写
+  function onPageUnload() { window.__chunkReaderCleanup?.(); }
+  window.addEventListener('pagehide', onPageUnload);
+  window.addEventListener('beforeunload', onPageUnload);
 
   // ==================== 12. 初始化 ====================
   chrome.storage.local.get(['cr_settings', pageKey], (res) => {
@@ -4474,6 +5272,7 @@
       }
       if (!['native', 'edge', 'kokoro', 'openai'].includes(settings.ttsEngine)) settings.ttsEngine = 'native';
       if (!chrome.runtime.getManifest().permissions.includes('offscreen')) settings.ttsEngine = 'native';
+      settings.rsvpWpm = Math.max(150, Math.min(650, Number(settings.rsvpWpm) || 300));
     }
 
     // 解析语言设置
@@ -4485,6 +5284,8 @@
     popFontVal.textContent = t('fontSizeUnit', { n: settings.fontSize });
     popRateRange.value = settings.ttsRate;
     popRateVal.textContent = t('rateUnit', { n: settings.ttsRate.toFixed(1) });
+    $('rsvpWpmRange').value = settings.rsvpWpm;
+    $('rsvpWpmVal').textContent = t('rsvpWpmUnit', { n: settings.rsvpWpm });
     shadow.querySelectorAll('.speed-capsule').forEach(c => {
       c.classList.toggle('active', Math.abs(parseFloat(c.dataset.rate) - settings.ttsRate) < 0.01);
     });
@@ -4500,6 +5301,8 @@
 
     let restoredAnchorIndex = -1;
     let restoredAnchorSnippet = '';
+    let restoredSentenceSnippet = '';
+    let restoredSentenceIndex = -1;
     if (res[pageKey]) {
       // 优先使用 progressRatio 恢复进度（兼容分块策略变化）
       if (typeof res[pageKey].progressRatio === 'number') {
@@ -4519,6 +5322,12 @@
       }
       if (typeof res[pageKey].anchoredTextSnippet === 'string') {
         restoredAnchorSnippet = res[pageKey].anchoredTextSnippet;
+      }
+      if (typeof res[pageKey].anchoredSentenceSnippet === 'string') {
+        restoredSentenceSnippet = res[pageKey].anchoredSentenceSnippet;
+      }
+      if (typeof res[pageKey].anchoredSentenceIndex === 'number') {
+        restoredSentenceIndex = res[pageKey].anchoredSentenceIndex;
       }
     }
 
@@ -4542,40 +5351,116 @@
       buildScrollStage();
     }
     // 恢复主锚点：跳过卡片级滚动，避免与段落定位竞争
-    const willRestoreAnchor = settings.mode === 'card' && (restoredAnchorIndex >= 0 || !!restoredAnchorSnippet);
+    const willRestoreAnchor = settings.mode === 'card' && (restoredAnchorIndex >= 0 || !!restoredAnchorSnippet || !!restoredSentenceSnippet);
+    // 整个恢复流程加锁：期间 scroll 采样与 saveState 一律不得覆写历史进度
+    if (res[pageKey] && settings.mode === 'card') {
+      isRestoringPosition = true;
+      userScrolledSinceRestore = false;
+    }
     goToChunk(currentIndex, 'none', !willRestoreAnchor);
+    if (!isRestoringPosition) return;
+
+    // 解锁恢复：恢复滚动采样并持久化最终位置（销毁期间不得解锁覆写）
+    const finishRestore = () => {
+      if (!isRestoringPosition || isTearingDown) return;
+      isRestoringPosition = false;
+      primaryIdleSuppressedUntil = Date.now() + 4000;
+      saveState();
+    };
+    const restoreContainer = () => (settings.cardLayout === 'paged' ? pagedCardEl : stageScrollEl);
 
     if (willRestoreAnchor) {
       primaryAnchorByChunk.set(currentIndex, { index: restoredAnchorIndex, snippet: restoredAnchorSnippet });
+      if (restoredSentenceSnippet) {
+        sentenceAnchorByChunk.set(currentIndex, restoredSentenceSnippet);
+        sentenceAnchorIndexByChunk.set(currentIndex, restoredSentenceIndex);
+      }
       for (let i = 0; i <= restoredAnchorIndex; i++) markParagraphAnchored(currentIndex, i);
+    } else {
+      // 无锚点：瞬时定位已直达目标块，布局稳定后解锁
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        clearTimeout(anchorLocateTimer);
+        anchorLocateTimer = setTimeout(() => {
+          console.log('[ChunkReader Restore]', { chunk: (currentIndex + 1) + '/' + chunks.length, hit: '(no anchor)', scrollTop: restoreContainer().scrollTop });
+          finishRestore();
+        }, 180);
+      }));
+      return;
+    }
 
-      // 等卡片切换与布局稳定后（双 rAF + 180ms）再居中定位目标段落
-      const locatePrimaryAnchor = () => {
-        if (!host || !host.isConnected) return;
-        const paragraphs = anchorParagraphs(activeReaderCard());
-        if (!paragraphs.length) return;
-        const targetIdx = findAnchorParagraphIndex(paragraphs.map(p => p.textContent), restoredAnchorSnippet, restoredAnchorIndex);
-        const target = paragraphs[targetIdx];
-        if (!target) return;
-        setPrimaryAnchor(currentIndex, targetIdx);
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        target.classList.add('cr-anchor-pulse');
-        clearTimeout(anchorPulseTimer);
-        anchorPulseTimer = setTimeout(() => target.classList.remove('cr-anchor-pulse'), 1500);
-        // 恢复定位后的短暂窗口内不允许滚动静止逻辑抢占主锚点
-        primaryIdleSuppressedUntil = Date.now() + 4000;
-      };
-      const scheduleAnchorLocate = () => {
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          clearTimeout(anchorLocateTimer);
-          anchorLocateTimer = setTimeout(locatePrimaryAnchor, 180);
-        }));
-      };
-      scheduleAnchorLocate();
-      // 块内图片加载撑高后重新校准一次位置
-      activeReaderCard()?.querySelectorAll('img').forEach(img => {
-        if (!img.complete) img.addEventListener('load', scheduleAnchorLocate, { once: true });
+    // 三重定位：sentenceIndex+句指纹精准命中 > 块内句指纹搜索 > 段指纹 > 旧索引（严格限定目标块容器内）
+    const resolveRestoreTarget = () => {
+      const card = activeReaderCard();
+      const paragraphs = anchorParagraphs(card);
+      const entries = buildSentenceEntries(card, paragraphs);
+      const info = resolveAnchorTarget(paragraphs.map(p => p.textContent), entries, restoredSentenceSnippet, restoredAnchorSnippet, restoredAnchorIndex, restoredSentenceIndex);
+      return { card, paragraphs, info, target: paragraphs[info.paraIdx] || null };
+    };
+
+    // 等卡片切换与布局稳定后（双 rAF + 180ms）再对真实滚动容器精准居中定位目标句/段落
+    const locatePrimaryAnchor = () => {
+      if (isTearingDown || !host || !host.isConnected) return;
+      const { card, info, target } = resolveRestoreTarget();
+      const container = restoreContainer();
+      if (!target) {
+        const scrollTop = restoreScrollTo(container, card);
+        console.log('[ChunkReader Restore]', { chunk: (currentIndex + 1) + '/' + chunks.length, hit: '(card fallback)', scrollTop });
+        finishRestore();
+        return;
+      }
+      setPrimaryAnchor(currentIndex, info.paraIdx);
+      if (restoredSentenceSnippet) {
+        sentenceAnchorByChunk.set(currentIndex, restoredSentenceSnippet);
+        sentenceAnchorIndexByChunk.set(currentIndex, info.sentenceIndex >= 0 ? info.sentenceIndex : restoredSentenceIndex);
+      }
+      const hitEl = info.sentenceEl || target;
+      const scrollTop = restoreScrollTo(container, hitEl);
+      const hitText = anchorTextSnippet(info.sentenceEl ? sentenceFullText(card, info.sentenceEl) : target.textContent, 60);
+      // 解锁前打印诊断日志：目标块 / 命中元素文本 / 最终 scrollTop
+      console.log('[ChunkReader Restore]', { chunk: (currentIndex + 1) + '/' + chunks.length, sentenceIndex: info.sentenceIndex, hitText, scrollTop });
+      // 解锁并触发脉冲高亮
+      finishRestore();
+      target.classList.add('cr-anchor-pulse');
+      clearTimeout(anchorPulseTimer);
+      anchorPulseTimer = setTimeout(() => target.classList.remove('cr-anchor-pulse'), 1500);
+      // 恢复完成后 1.5 秒窗口：目标块及前置块图片加载撑高时自动重校准（用户手动滚动则终止）
+      restoreCalibrateDeadline = Date.now() + 1500;
+      clearTimeout(anchorLocateTimer);
+      anchorLocateTimer = setTimeout(() => {
+        restoreCalibrateDeadline = 0;
+        restoreResizeObserver?.disconnect();
+        restoreResizeObserver = null;
+      }, 1600);
+    };
+    const scheduleAnchorLocate = () => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        clearTimeout(anchorLocateTimer);
+        anchorLocateTimer = setTimeout(locatePrimaryAnchor, 180);
+      }));
+    };
+    scheduleAnchorLocate();
+
+    // 恢复完成后窗口内的图片 load / 尺寸变化重校准（一次定位校正，不改主锚点）
+    const recalibrateRestore = () => {
+      if (isTearingDown || !host || !host.isConnected) return;
+      if (userScrolledSinceRestore || Date.now() > restoreCalibrateDeadline) return;
+      const { info, target } = resolveRestoreTarget();
+      if (target) restoreScrollTo(restoreContainer(), info.sentenceEl || target);
+    };
+    const restoreCards = settings.cardLayout === 'scroll'
+      ? Array.from(stageScrollEl.querySelectorAll('.scroll-card')).slice(0, currentIndex + 1)
+      : [pagedCardEl];
+    restoreCards.forEach(card => {
+      card?.querySelectorAll('img').forEach(img => {
+        if (!img.complete) img.addEventListener('load', recalibrateRestore, { once: true });
       });
+    });
+    if (typeof ResizeObserver === 'function') {
+      restoreResizeObserver = new ResizeObserver(() => {
+        clearTimeout(restoreCalibrateTimer);
+        restoreCalibrateTimer = setTimeout(recalibrateRestore, 120);
+      });
+      restoreCards.forEach(card => { if (card) restoreResizeObserver.observe(card); });
     }
   });
 

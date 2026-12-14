@@ -134,22 +134,22 @@ test('history.js sends OPEN_AND_READ message on continue button click', () => {
 });
 
 // 测试 9: 版本号更新
-test('version is updated to 1.9.0', () => {
+test('version is updated to 2.0.0', () => {
   const manifest = JSON.parse(readFileSync('manifest.json', 'utf8'));
-  assert.equal(manifest.version, '1.9.0', 'manifest.json version should be 1.9.0');
+  assert.equal(manifest.version, '2.0.0', 'manifest.json version should be 2.0.0');
   
   const popupHtml = readFileSync('popup.html', 'utf8');
-  assert.ok(popupHtml.includes('v1.9.0'), 'popup.html should show v1.9.0');
+  assert.ok(popupHtml.includes('v2.0.0'), 'popup.html should show v2.0.0');
 });
 
-// 测试 10: CHANGELOG.md 包含 1.9.0 条目
-test('CHANGELOG.md includes 1.9.0 entry', () => {
+// 测试 10: CHANGELOG.md 包含 2.0.0 条目
+test('CHANGELOG.md includes 2.0.0 entry', () => {
   const changelog = readFileSync('CHANGELOG.md', 'utf8');
   
-  assert.ok(changelog.includes('## [1.9.0]'), 'Should have 1.9.0 section');
-  assert.ok(changelog.includes('2026-12-14'), 'Should have correct date');
-  assert.ok(changelog.includes('句级同步高亮'), 'Should mention sentence-level highlight');
-  assert.ok(changelog.includes('Drift Guard'), 'Should mention drift guard');
-  assert.ok(changelog.includes('anchoredParagraphIndex'), 'Should mention anchor persistence');
-  assert.ok(changelog.includes('Bionic Bold'), 'Should mention bionic bold');
+  assert.ok(changelog.includes('## [2.0.0]'), 'Should have 2.0.0 section');
+  assert.ok(changelog.includes('2026-12-15'), 'Should have correct date');
+  assert.ok(changelog.includes('ORP'), 'Should mention ORP speed read');
+  assert.ok(changelog.includes('剩余时间'), 'Should mention remaining time estimate');
+  assert.ok(changelog.includes('专注统计'), 'Should mention focus stats dashboard');
+  assert.ok(changelog.includes('cr_stats_daily'), 'Should mention daily stats storage key');
 });

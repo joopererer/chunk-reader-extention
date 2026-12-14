@@ -23,6 +23,8 @@ const DEFAULT_SETTINGS = {
   bionicBold: false,
   keySpace: false,
   keyEnter: false,
+  rsvpWpm: 300,
+  calibratedWpm: 0,
   lang: 'auto'
 };
 
@@ -48,7 +50,12 @@ const POP_I18N = {
     noHistory: '暂无阅读记录',
     historyChunk: '第 {cur}/{total} 块',
     historyNotes: '{n}条笔记',
-    historySep: ' · '
+    historySep: ' · ',
+    todayStats: '今日已专注 <strong>{m}</strong> 分钟 · <strong>{w}</strong> 字 →',
+    startBtnTitle: '在当前页面开启或切换阅读模式',
+    openPdfBtnTitle: '导入本地 PDF 文件阅读',
+    viewAllBtnTitle: '打开阅读管理中心',
+    todayStatsTitle: '点击查看专注统计仪表盘'
   },
   en: {
     startBtn: 'Start / Switch Reading',
@@ -70,7 +77,12 @@ const POP_I18N = {
     noHistory: 'No reading history',
     historyChunk: 'Chunk {cur}/{total}',
     historyNotes: '{n} notes',
-    historySep: ' · '
+    historySep: ' · ',
+    todayStats: 'Focused <strong>{m}</strong> min today · <strong>{w}</strong> words →',
+    startBtnTitle: 'Start or switch reading mode on this page',
+    openPdfBtnTitle: 'Import a local PDF file',
+    viewAllBtnTitle: 'Open reading history manager',
+    todayStatsTitle: 'View focus stats dashboard'
   },
   fr: {
     startBtn: 'Démarrer / Mode Lecture',
@@ -92,7 +104,12 @@ const POP_I18N = {
     noHistory: 'Aucun historique',
     historyChunk: 'Bloc {cur}/{total}',
     historyNotes: '{n} notes',
-    historySep: ' · '
+    historySep: ' · ',
+    todayStats: 'Aujourd\'hui : <strong>{m}</strong> min de focus · <strong>{w}</strong> mots →',
+    startBtnTitle: 'Démarrer ou changer le mode de lecture',
+    openPdfBtnTitle: 'Importer un fichier PDF local',
+    viewAllBtnTitle: 'Ouvrir le gestionnaire de lecture',
+    todayStatsTitle: 'Voir le tableau de bord de concentration'
   }
 };
 
@@ -117,6 +134,12 @@ function applyI18n() {
   const el = (id) => document.getElementById(id);
   el('startBtn').textContent = t('startBtn');
   el('openPdfBtn').textContent = t('openPdfBtn');
+  el('startBtn').title = t('startBtnTitle');
+  el('openPdfBtn').title = t('openPdfBtnTitle');
+  const viewAllEl = el('viewAllHistoryBtn');
+  if (viewAllEl) viewAllEl.title = t('viewAllBtnTitle');
+  const todayEl = el('todayStats');
+  if (todayEl) todayEl.title = t('todayStatsTitle');
   el('modeLabelText').textContent = t('modeLabel');
   el('chunkSizeText').textContent = t('chunkSizeLabel');
   el('fontSizeText').textContent = t('fontSizeLabel');
@@ -277,6 +300,21 @@ async function handlePdfFileSelect(file) {
   window.close();
 }
 
+// 今日专注统计小角标：读取 cr_stats_daily 当天数据，点击直达历史仪表盘
+async function loadTodayStats() {
+  const el = document.getElementById('todayStats');
+  if (!el) return;
+  const { cr_stats_daily: stats } = await chrome.storage.local.get('cr_stats_daily');
+  const d = new Date();
+  const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const day = stats?.days?.[key] || { words: 0, minutes: 0 };
+  el.innerHTML = t('todayStats', {
+    m: Math.round(day.minutes || 0),
+    w: Number(day.words || 0).toLocaleString('en-US')
+  });
+  el.hidden = false;
+}
+
 async function initUI() {
   const settings = await getSettings();
 
@@ -334,6 +372,7 @@ async function initUI() {
     currentLang = resolveLang(langSelect.value);
     applyI18n();
     loadHistory();
+    loadTodayStats();
   });
 
   document.getElementById('startBtn').addEventListener('click', async () => {
@@ -383,8 +422,16 @@ async function initUI() {
     });
   }
 
+  const todayStatsEl = document.getElementById('todayStats');
+  if (todayStatsEl) {
+    todayStatsEl.addEventListener('click', () => {
+      chrome.tabs.create({ url: chrome.runtime.getURL('history.html') });
+    });
+  }
+
   applyI18n();
   loadHistory();
+  loadTodayStats();
 }
 
 async function loadHistory() {

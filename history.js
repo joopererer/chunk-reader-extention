@@ -9,7 +9,11 @@ const I18N = {
   zh_CN: {
     pageTitle: '阅读管理中心',
     statTotal: '总阅读文章', statDone: '已完成', statNotes: '累计摘录笔记',
-    searchPlaceholder: '搜索文章标题或 URL...',
+    focusWords: '累计专注阅读字数', focusMinutes: '累计阅读时长（分钟）', focusFinished: '已读完文章数',
+    trendTitle: '最近 7 天每日阅读量', trendWordsUnit: '{n} 字',
+    themeObsidian: '暗夜黑', themeSepia: '暖纸黄', themePaper: '极简白', themeForest: '墨绿夜',
+    domainAll: '全部来源',
+    searchPlaceholder: '搜索标题、URL 或摘录笔记...',
     filterAll: '全部', filterReading: '阅读中', filterDone: '已读完', filterNotes: '含笔记',
     exportAllBtn: '导出全部笔记 (.md)', clearDoneBtn: '清空已完成', clearAllBtn: '清空全部',
     emptyState: '暂无阅读记录',
@@ -23,7 +27,6 @@ const I18N = {
     timeAgoMin: '{n} 分钟前', timeAgoHour: '{n} 小时前',
     timeAgoDay: '{n} 天前', timeAgoJustNow: '刚刚',
     exportFilename: 'ChunkReader_全部笔记',
-    exportTocTitle: '目录',
     toastCopied: '笔记已复制到剪贴板',
     toastNoNotes: '该文章暂无笔记',
     toastExportDone: '已导出 {n} 篇文章笔记',
@@ -33,7 +36,11 @@ const I18N = {
   en: {
     pageTitle: 'Reading History Manager',
     statTotal: 'Total Articles', statDone: 'Completed', statNotes: 'Total Notes',
-    searchPlaceholder: 'Search title or URL...',
+    focusWords: 'Focused Words Read', focusMinutes: 'Reading Time (min)', focusFinished: 'Articles Finished',
+    trendTitle: 'Daily reading · last 7 days', trendWordsUnit: '{n} words',
+    themeObsidian: 'Obsidian', themeSepia: 'Sepia', themePaper: 'Paper', themeForest: 'Forest',
+    domainAll: 'All sources',
+    searchPlaceholder: 'Search title, URL or notes...',
     filterAll: 'All', filterReading: 'Reading', filterDone: 'Done', filterNotes: 'With Notes',
     exportAllBtn: 'Export All Notes (.md)', clearDoneBtn: 'Clear Completed', clearAllBtn: 'Clear All',
     emptyState: 'No reading history yet',
@@ -47,7 +54,6 @@ const I18N = {
     timeAgoMin: '{n}m ago', timeAgoHour: '{n}h ago',
     timeAgoDay: '{n}d ago', timeAgoJustNow: 'just now',
     exportFilename: 'ChunkReader_AllNotes',
-    exportTocTitle: 'Table of Contents',
     toastCopied: 'Notes copied to clipboard',
     toastNoNotes: 'No notes for this article',
     toastExportDone: 'Exported notes from {n} articles',
@@ -57,7 +63,11 @@ const I18N = {
   fr: {
     pageTitle: 'Gestionnaire de Lecture',
     statTotal: 'Total Articles', statDone: 'Terminés', statNotes: 'Notes Totales',
-    searchPlaceholder: 'Rechercher titre ou URL...',
+    focusWords: 'Mots lus (concentré)', focusMinutes: 'Temps de lecture (min)', focusFinished: 'Articles terminés',
+    trendTitle: 'Lecture quotidienne · 7 derniers jours', trendWordsUnit: '{n} mots',
+    themeObsidian: 'Obsidienne', themeSepia: 'Sépia', themePaper: 'Papier', themeForest: 'Forêt',
+    domainAll: 'Toutes les sources',
+    searchPlaceholder: 'Rechercher titre, URL ou notes...',
     filterAll: 'Tout', filterReading: 'En cours', filterDone: 'Terminés', filterNotes: 'Avec notes',
     exportAllBtn: 'Exporter toutes les notes (.md)', clearDoneBtn: 'Effacer terminés', clearAllBtn: 'Tout effacer',
     emptyState: 'Aucun historique de lecture',
@@ -71,7 +81,6 @@ const I18N = {
     timeAgoMin: 'il y a {n}min', timeAgoHour: 'il y a {n}h',
     timeAgoDay: 'il y a {n}j', timeAgoJustNow: "à l'instant",
     exportFilename: 'ChunkReader_ToutesNotes',
-    exportTocTitle: 'Table des matières',
     toastCopied: 'Notes copiées',
     toastNoNotes: 'Aucune note pour cet article',
     toastExportDone: '{n} articles exportés',
@@ -84,6 +93,8 @@ let currentLang = 'en';
 let allEntries = [];
 let currentFilter = 'all';
 let currentSearch = '';
+let currentDomain = '';
+let dailyStats = null;
 
 function resolveLang(langSetting) {
   if (langSetting && langSetting !== 'auto') return langSetting;
@@ -116,6 +127,16 @@ function getDomain(url) {
   try { return new URL(url).hostname; } catch { return url; }
 }
 
+function dateKey(d) {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+
+function formatNumber(n) {
+  return Number(n || 0).toLocaleString('en-US');
+}
+
 /* ── Settings ── */
 async function getSettings() {
   const res = await chrome.storage.local.get('cr_settings');
@@ -142,6 +163,10 @@ function applyI18n() {
   document.getElementById('statTotalLabel').textContent = t('statTotal');
   document.getElementById('statDoneLabel').textContent = t('statDone');
   document.getElementById('statNotesLabel').textContent = t('statNotes');
+  document.getElementById('focusWordsLabel').textContent = t('focusWords');
+  document.getElementById('focusMinutesLabel').textContent = t('focusMinutes');
+  document.getElementById('focusFinishedLabel').textContent = t('focusFinished');
+  document.getElementById('trendTitle').textContent = t('trendTitle');
   document.getElementById('searchBox').placeholder = t('searchPlaceholder');
   document.getElementById('exportAllBtn').textContent = t('exportAllBtn');
   document.getElementById('clearDoneBtn').textContent = t('clearDoneBtn');
@@ -153,6 +178,11 @@ function applyI18n() {
   const capsules = document.querySelectorAll('#filterCapsules .filter-capsule');
   const filterKeys = ['filterAll', 'filterReading', 'filterDone', 'filterNotes'];
   capsules.forEach((c, i) => { if (filterKeys[i]) c.textContent = t(filterKeys[i]); });
+
+  const themeKeys = { obsidian: 'themeObsidian', sepia: 'themeSepia', paper: 'themePaper', forest: 'themeForest' };
+  document.querySelectorAll('.theme-pill').forEach(p => {
+    if (themeKeys[p.dataset.val]) p.title = t(themeKeys[p.dataset.val]);
+  });
 }
 
 /* ── Load entries ── */
@@ -162,8 +192,53 @@ async function loadEntries() {
     .filter(([key]) => key.startsWith('progress_'))
     .map(([key, val]) => ({ storageKey: key, url: key.replace('progress_', ''), ...val }))
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  dailyStats = data.cr_stats_daily || null;
   updateStats();
+  updateFocusStats();
+  renderTrend();
+  populateDomainFilter();
   renderCards();
+}
+
+/* ── Focus dashboard ── */
+function updateFocusStats() {
+  const totals = (dailyStats && dailyStats.totals) || { words: 0, minutes: 0, finished: 0 };
+  document.getElementById('focusWords').textContent = formatNumber(totals.words);
+  document.getElementById('focusMinutes').textContent = formatNumber(Math.round(totals.minutes || 0));
+  document.getElementById('focusFinished').textContent = formatNumber(totals.finished);
+}
+
+function renderTrend() {
+  const chart = document.getElementById('trendChart');
+  const days = (dailyStats && dailyStats.days) || {};
+  const cols = [];
+  let max = 0;
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const words = (days[dateKey(d)] && days[dateKey(d)].words) || 0;
+    if (words > max) max = words;
+    cols.push({ words, label: (d.getMonth() + 1) + '/' + d.getDate() });
+  }
+  chart.innerHTML = cols.map(c => {
+    const h = max > 0 && c.words > 0 ? Math.max(4, Math.round((c.words / max) * 64)) : 2;
+    const empty = c.words > 0 ? '' : ' empty';
+    const value = c.words > 0 ? formatNumber(c.words) : '0';
+    return `<div class="trend-col" title="${t('trendWordsUnit', { n: formatNumber(c.words) })}">
+      <span class="trend-value">${value}</span>
+      <div class="trend-bar${empty}" style="height:${h}px"></div>
+      <span class="trend-day">${c.label}</span>
+    </div>`;
+  }).join('');
+}
+
+function populateDomainFilter() {
+  const sel = document.getElementById('domainFilter');
+  const domains = Array.from(new Set(allEntries.map(e => getDomain(e.url)))).sort();
+  sel.innerHTML = `<option value="">${t('domainAll')}</option>` +
+    domains.map(d => `<option value="${d}">${d}</option>`).join('');
+  if (!domains.includes(currentDomain)) currentDomain = '';
+  sel.value = currentDomain;
 }
 
 /* ── Stats ── */
@@ -186,10 +261,14 @@ function getFilteredEntries() {
   } else if (currentFilter === 'notes') {
     list = list.filter(e => (e.notes || []).length > 0);
   }
+  if (currentDomain) {
+    list = list.filter(e => getDomain(e.url) === currentDomain);
+  }
   if (currentSearch.trim()) {
     const q = currentSearch.toLowerCase();
     list = list.filter(e =>
-      (e.title || '').toLowerCase().includes(q) || e.url.toLowerCase().includes(q)
+      (e.title || '').toLowerCase().includes(q) || e.url.toLowerCase().includes(q) ||
+      (e.notes || []).some(n => (n.markdown || n.content || n.text || '').toLowerCase().includes(q))
     );
   }
   return list;
@@ -247,16 +326,37 @@ function escapeHtml(str) {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function buildNotesMarkdown(item) {
+function buildNotesMarkdown(item, level = 2) {
   const notes = item.notes || [];
   if (!notes.length) return '';
-  let md = `## ${item.title || item.url}\n\n`;
+  const h = '#'.repeat(level);
+  let md = `${h} ${item.title || item.url}\n\n`;
   md += `> ${item.url}\n\n`;
   notes.forEach((note, i) => {
-    md += `### ${t('chunkInfo', { cur: (note.chunkIndex ?? i) + 1, total: item.totalChunks, pct: '' }).replace(' ()', '')}\n\n`;
-    md += (note.content || note.text || '') + '\n\n';
+    md += `${h}# ${t('chunkInfo', { cur: (note.chunkIndex ?? i) + 1, total: item.totalChunks, pct: '' }).replace(' ()', '')}\n\n`;
+    md += (note.markdown || note.content || note.text || '') + '\n\n';
   });
   return md.trim();
+}
+
+/* 全量笔记聚合：按日期（倒序）与标题分组汇总为一份 Markdown */
+function buildAllNotesMarkdown(entries, nowTs) {
+  const withNotes = entries.filter(e => (e.notes || []).length > 0);
+  if (!withNotes.length) return '';
+  const groups = {};
+  withNotes.forEach(item => {
+    const key = dateKey(new Date(item.updatedAt || nowTs));
+    (groups[key] || (groups[key] = [])).push(item);
+  });
+  let md = `# ChunkReader - ${t('pageTitle')}\n\n`;
+  md += `> ${new Date(nowTs).toLocaleString()}\n\n`;
+  Object.keys(groups).sort().reverse().forEach(date => {
+    md += `## ${date}\n\n`;
+    groups[date].forEach(item => {
+      md += buildNotesMarkdown(item, 3) + '\n\n---\n\n';
+    });
+  });
+  return md.trim() + '\n';
 }
 
 function bindCardEvents() {
@@ -299,25 +399,8 @@ function bindCardEvents() {
 
 /* ── Export all notes ── */
 function exportAllNotes() {
-  const withNotes = allEntries.filter(e => (e.notes || []).length > 0);
-  if (withNotes.length === 0) return;
-
-  let md = `# ChunkReader - ${t('pageTitle')}\n\n`;
-  md += `> ${new Date().toLocaleString()}\n\n`;
-
-  md += `## ${t('exportTocTitle')}\n\n`;
-  withNotes.forEach((item, i) => {
-    const anchor = `article-${i + 1}`;
-    md += `${i + 1}. [${item.title || item.url}](#${anchor})\n`;
-  });
-  md += '\n---\n\n';
-
-  withNotes.forEach((item, i) => {
-    const anchor = `article-${i + 1}`;
-    md += `<a id="${anchor}"></a>\n\n`;
-    md += buildNotesMarkdown(item) + '\n\n---\n\n';
-  });
-
+  const md = buildAllNotesMarkdown(allEntries, Date.now());
+  if (!md) return;
   const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -366,12 +449,20 @@ async function init() {
     await saveSettings({ lang: langSelect.value });
     currentLang = resolveLang(langSelect.value);
     applyI18n();
+    populateDomainFilter();
+    renderTrend();
     renderCards();
   });
 
   /* Search */
   document.getElementById('searchBox').addEventListener('input', (e) => {
     currentSearch = e.target.value;
+    renderCards();
+  });
+
+  /* Domain filter */
+  document.getElementById('domainFilter').addEventListener('change', (e) => {
+    currentDomain = e.target.value;
     renderCards();
   });
 
@@ -425,6 +516,11 @@ async function init() {
     /* Reload entries if any progress_* key changed */
     const hasProgress = Object.keys(changes).some(k => k.startsWith('progress_'));
     if (hasProgress) loadEntries();
+    if (changes.cr_stats_daily) {
+      dailyStats = changes.cr_stats_daily.newValue || null;
+      updateFocusStats();
+      renderTrend();
+    }
   });
 }
 

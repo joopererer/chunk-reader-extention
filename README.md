@@ -13,7 +13,31 @@
 
 A zero-build, Manifest V3 browser extension for chunking long articles and reading with focus.
 
-Intelligently splits lengthy web pages into digestible chunks, supporting dual reading modes (Immersive Card & In-Place Focus), draggable progress scrubbing with preview, TTS read-aloud, and Markdown note export.
+Intelligently splits lengthy web pages into digestible chunks, supporting dual reading modes (Immersive Card & In-Place Focus), draggable progress scrubbing with preview, TTS read-aloud, ORP speed reading, adaptive time-left estimates, a local focus-stats dashboard, and Markdown note export.
+
+## What's New in v2.0.0: Efficiency & Reading Quantification
+
+### RSVP Speed Read Overlay (ORP)
+
+- New **"⚡ Speed Read"** button in the card toolbar (shortcut **Shift+S**) opens a clean, centered RSVP modal that adapts to all four themes. The original card DOM is untouched — closing or finishing the chunk returns you seamlessly to your exact reading position.
+- English words are aligned on the **Optimal Recognition Point** (~30% into the word: 1 letter → 1st, 2–5 → 2nd, 6–9 → 3rd, 10–13 → 4th, 14+ → 5th), with the ORP letter highlighted in coral on the central crosshair.
+- Chinese/CJK text is split into semantic 2–3 character groups (breaking at punctuation) with the center character on the crosshair; code blocks and media become compact placeholders like `[Code block skipped]`.
+- **150–650 WPM** slider (default 300, persisted). Natural rhythm pauses: commas/semicolons 1.4x, sentence ends/paragraph breaks 2.0x, long words (≥10 letters) 1.25x.
+- **Space** pause/resume, **←/→** jump ±5 words, **Esc** exit; a per-chunk progress bar runs along the bottom.
+
+### Adaptive Time-Left Estimate
+
+- The reader samples your real effective reading speed (EWPM) from focused dwell time per chunk — tab-away and >60s idle time are excluded — smoothed with a moving average (cold start: 350 CJK chars/min, 220 latin words/min).
+- While TTS is speaking, the estimate follows the current speech rate. Your calibrated base speed (`calibratedWpm`) persists locally.
+- Next to the top progress indicator (Chunk 3/7 · 43%) a live estimate appears: **· ~4 min left** or **· < 1 min left**, updating as you navigate.
+
+### Local Focus Stats Dashboard & Full Notes Export
+
+- Focused reading accumulates lightweight daily stats (words read, focused minutes, articles finished at 100%) into local-only storage, keeping the last 14 days of daily detail.
+- The history page is now a **Reading History & Focus Dashboard**: lifetime overview cards plus a 7-day reading trend chart (pure CSS, zero chart libraries).
+- Search covers titles, URLs and note content; filter by source domain (e.g. huggingface.co, arxiv.org) and status (All / Reading / Done / With Notes).
+- **Export All Notes (.md)** bundles every annotated article into one Markdown file grouped by date and title.
+- The popup shows a one-line today badge (e.g. *Focused 12 min today · 4,200 words*) that opens the dashboard.
 
 ## What's New in v1.9.0: Eye-Ear Sync & Anti-Drift Guardrails
 
@@ -152,6 +176,8 @@ The engines share sentence highlighting, speed controls, pause and resume, and o
 | `P` | Pause / resume read-aloud |
 | `[` / `]` | Decrease / increase TTS speed by 0.1x |
 | `B` | Bookmark current chunk to notes |
+| `Shift+S` | Speed-read current chunk (RSVP overlay) |
+| `Space` / `←` `→` / `Esc` (in RSVP) | Pause & resume / jump ±5 words / exit overlay |
 | `ESC` | Exit reading mode |
 
 ## Project Structure
@@ -179,7 +205,7 @@ article-chunk-reader/
 
 ## Roadmap
 
-- [ ] **v2.0.0 – Realistic Page-Curl Animation**: Lightweight Canvas curve-mesh implementation for paper-curl page-turning animation without glare or lag.
+- [ ] **v2.1.0 – Realistic Page-Curl Animation**: Lightweight Canvas curve-mesh implementation for paper-curl page-turning animation without glare or lag.
 
 ## Release Notes
 

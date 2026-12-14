@@ -78,6 +78,28 @@
     .stat-value { font-size: 26px; font-weight: 700; color: var(--accent); }
     .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
+    /* Focus dashboard: overview cards + 7-day trend (pure CSS bars) */
+    .focus-section { margin-bottom: 20px; }
+    .focus-bar { margin-bottom: 12px; }
+    .trend-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 18px;
+    }
+    .trend-title { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .trend-chart { display: flex; align-items: flex-end; gap: 8px; height: 104px; }
+    .trend-col {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-end; height: 100%; gap: 4px; min-width: 0;
+    }
+    .trend-value { font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .trend-bar {
+      width: 100%; max-width: 42px; background: var(--accent);
+      border-radius: 4px 4px 0 0; min-height: 2px; opacity: 0.85;
+    }
+    .trend-bar.empty { background: var(--progress-track); }
+    .trend-day { font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .domain-select { max-width: 180px; }
+
     /* Toolbar */
     .toolbar {
       display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;
@@ -211,6 +233,27 @@
       </div>
     </div>
 
+    <div class="focus-section" id="focusSection">
+      <div class="stats-bar focus-bar">
+        <div class="stat-card">
+          <div class="stat-value" id="focusWords">0</div>
+          <div class="stat-label" id="focusWordsLabel">累计专注阅读字数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="focusMinutes">0</div>
+          <div class="stat-label" id="focusMinutesLabel">累计阅读时长（分钟）</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="focusFinished">0</div>
+          <div class="stat-label" id="focusFinishedLabel">已读完文章数</div>
+        </div>
+      </div>
+      <div class="trend-card">
+        <div class="trend-title" id="trendTitle">最近 7 天每日阅读量</div>
+        <div class="trend-chart" id="trendChart"></div>
+      </div>
+    </div>
+
     <div class="stats-bar" id="statsBar">
       <div class="stat-card">
         <div class="stat-value" id="statTotal">0</div>
@@ -227,7 +270,10 @@
     </div>
 
     <div class="toolbar">
-      <input type="text" id="searchBox" class="search-box" placeholder="搜索文章标题或 URL..." />
+      <input type="text" id="searchBox" class="search-box" placeholder="搜索标题、URL 或摘录笔记..." />
+      <select id="domainFilter" class="lang-select domain-select">
+        <option value="">全部来源</option>
+      </select>
       <div class="filter-capsules" id="filterCapsules">
         <button class="filter-capsule active" data-filter="all">全部</button>
         <button class="filter-capsule" data-filter="reading">阅读中</button>

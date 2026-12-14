@@ -1,6 +1,6 @@
 {
   "extName": { "message": "ChunkReader - Article Chunker & Focus Reader" },
-  "extDesc": { "message": "Chunk articles: Card & Focus modes, progress memory, sentence-synced TTS, click-to-read, drift guard, anchors, Markdown export." },
+  "extDesc": { "message": "Chunk articles: Card & Focus modes, progress memory, sentence-synced TTS, ORP speed read, adaptive time-left estimates, local focus stats dashboard, full Markdown notes export." },
   "contextMenuStart": { "message": "Read with ChunkReader" },
   "shortcutToggleDesc": { "message": "Toggle ChunkReader on the current page" }
 }

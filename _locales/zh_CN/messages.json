@@ -1,6 +1,6 @@
 {
   "extName": { "message": "ChunkReader - 长文分块与专注进度阅读器" },
-  "extDesc": { "message": "长文智能分块阅读：卡片/聚焦双模式、进度记忆与真实阅读锚点、句级同步高亮朗读、点击任意句朗读、走神召回提示、易读字体与 Markdown 笔记导出。" },
+  "extDesc": { "message": "长文智能分块阅读：卡片/聚焦双模式、进度记忆与真实阅读锚点、句级同步高亮朗读、RSVP 视觉中心闪读（ORP）、动态剩余时间预估、本地专注统计仪表盘与全量 Markdown 笔记导出。" },
   "contextMenuStart": { "message": "使用 ChunkReader 阅读" },
   "shortcutToggleDesc": { "message": "在当前页面开启 / 关闭 ChunkReader" }
 }
