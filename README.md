@@ -15,6 +15,30 @@ A zero-build, Manifest V3 browser extension for chunking long articles and readi
 
 Intelligently splits lengthy web pages into digestible chunks, supporting dual reading modes (Immersive Card & In-Place Focus), draggable progress scrubbing with preview, TTS read-aloud, and Markdown note export.
 
+## What's New in v1.9.0: Eye-Ear Sync & Anti-Drift Guardrails
+
+### Sentence-Synced TTS Highlight & Click-to-Read
+
+- The sentence being read is highlighted with a soft, theme-aware tint and smoothly scrolled into a comfortable viewing area; highlights clear on pause or stop.
+- Hovering a sentence shows a subtle underline hint; **click any sentence (or Alt+Click) to start continuous reading from it**, with next-sentence prefetch. Text selection is never intercepted.
+- Works with all four engines (browser native, Microsoft Edge v2, Kokoro-82M, custom API).
+
+### Drift Guard
+
+- Return to the tab after being away for more than **45 seconds** and a gentle banner slides in: "Welcome back · Chunk X/Y: 'first 36 chars of your last sentence…'".
+- One-click "Jump to sentence" scrolls smoothly with a brief pulse highlight; the banner auto-fades after 12 seconds or can be dismissed, never blocking navigation.
+
+### Anchor Marker
+
+- Paragraphs dwell in the viewport for over 2.5 seconds, get read aloud, or get excerpted earn a subtle amber anchor line — distinguishing real reading from skimming.
+- The deepest anchored paragraph index persists with your progress; restoring progress or refreshing restores the anchors and scrolls near that paragraph.
+
+### Legible Fonts & Bionic Bold
+
+- New font presets: **Atkinson Hyperlegible** and **Lexend** (local installs first, high-legibility sans-serif fallback).
+- A new, off-by-default **Bionic Bold** toggle at the bottom of the appearance panel bolds the first ~40% of English words (length ≥3) in the view layer only; CJK characters, code blocks, formulas and links are skipped.
+- Markdown export, text excerpts and TTS input always stay pristine — never any bold tags.
+
 ## Key Features (v1.0.0)
 
 ### Dual Reading Modes

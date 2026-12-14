@@ -20,6 +20,7 @@ const DEFAULT_SETTINGS = {
   ttsModel: 'tts-1',
   ttsApiVoice: 'nova',
   ttsAutoNext: true,
+  bionicBold: false,
   keySpace: false,
   keyEnter: false,
   lang: 'auto'

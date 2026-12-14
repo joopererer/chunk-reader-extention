@@ -34,7 +34,9 @@
   const FONTS = {
     sans: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif',
     serif: '"Songti SC", "Noto Serif CJK SC", Georgia, "Times New Roman", serif',
-    mono: '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace'
+    mono: '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace',
+    atkinson: '"Atkinson Hyperlegible", "Atkinson Hyperlegible Next", Verdana, "Segoe UI", "PingFang SC", sans-serif',
+    lexend: '"Lexend", "Century Gothic", "Segoe UI", "PingFang SC", sans-serif'
   };
 
   // ==================== 2b. 三语本地化词典 ====================
@@ -50,6 +52,11 @@
       themeObsidian: '暗夜黑', themeSepia: '暖纸黄', themePaper: '极简白', themeForest: '墨绿夜',
       bodyFont: '正文字体',
       fontSans: '现代无衬线', fontSerif: '书卷衬线', fontMono: '等宽字体',
+      fontAtkinson: 'Atkinson', fontLexend: 'Lexend',
+      fontAtkinsonHint: 'Atkinson Hyperlegible：高辨识度易读字体（优先本地已安装字体，未安装时回退无衬线）',
+      fontLexendHint: 'Lexend：舒缓阅读节奏的易读字体（优先本地已安装字体，未安装时回退无衬线）',
+      bionicLabel: '英文仿生锚点（Bionic Bold）',
+      bionicHint: '加粗英文单词前段字母辅助视线锚定；导出笔记、摘录与朗读文本保持纯净原文',
       fontSizeLabel: '正文字号大小', fontSizeUnit: '{n} px',
       chunkSizeLabel: '单块字数粒度', chunkSizeUnit: '{n} 字/词',
       chunkStrategyLabel: '分块策略',
@@ -116,7 +123,10 @@
       pdfBadge: '[PDF]',
       pdfLoading: '正在解析 PDF… 第 {page} / {total} 页',
       pdfParseError: 'PDF 解析失败，请检查文件是否损坏',
-      toastProgressRestored: '已恢复至上次阅读进度'
+      toastProgressRestored: '已恢复至上次阅读进度',
+      driftWelcome: '欢迎回来 · 上次读到第 {x}/{y} 块：「{snippet}」',
+      driftLocate: '定位到该句',
+      driftClose: '关闭'
     },
     en: {
       modeCard: 'Immersive Card', modeFocus: 'In-Place Focus',
@@ -129,6 +139,11 @@
       themeObsidian: 'Obsidian', themeSepia: 'Sepia', themePaper: 'Paper', themeForest: 'Forest',
       bodyFont: 'Body Font',
       fontSans: 'Sans-Serif', fontSerif: 'Serif', fontMono: 'Monospace',
+      fontAtkinson: 'Atkinson', fontLexend: 'Lexend',
+      fontAtkinsonHint: 'Atkinson Hyperlegible: highly legible font (uses local install first, falls back to sans-serif)',
+      fontLexendHint: 'Lexend: a font designed for reading comfort (uses local install first, falls back to sans-serif)',
+      bionicLabel: 'Bionic Bold (English)',
+      bionicHint: 'Bolds the first letters of English words to anchor your eyes; exports, excerpts and TTS text stay untouched',
       fontSizeLabel: 'Font Size', fontSizeUnit: '{n} px',
       chunkSizeLabel: 'Chunk Size', chunkSizeUnit: '{n} words',
       chunkStrategyLabel: 'Chunking Strategy',
@@ -195,7 +210,10 @@
       pdfBadge: '[PDF]',
       pdfLoading: 'Parsing PDF… Page {page} / {total}',
       pdfParseError: 'Failed to parse PDF. The file may be corrupted.',
-      toastProgressRestored: 'Reading progress restored'
+      toastProgressRestored: 'Reading progress restored',
+      driftWelcome: 'Welcome back · Chunk {x}/{y}: “{snippet}”',
+      driftLocate: 'Jump to sentence',
+      driftClose: 'Dismiss'
     },
     fr: {
       modeCard: 'Carte Immersive', modeFocus: 'Focus sur place',
@@ -208,6 +226,11 @@
       themeObsidian: 'Obsidienne', themeSepia: 'Sépia', themePaper: 'Papier', themeForest: 'Forêt',
       bodyFont: 'Police du corps',
       fontSans: 'Sans-serif', fontSerif: 'Sérif', fontMono: 'Monospace',
+      fontAtkinson: 'Atkinson', fontLexend: 'Lexend',
+      fontAtkinsonHint: 'Atkinson Hyperlegible : police haute lisibilité (installation locale prioritaire, sinon sans-serif)',
+      fontLexendHint: 'Lexend : police conçue pour le confort de lecture (installation locale prioritaire, sinon sans-serif)',
+      bionicLabel: 'Ancrage bionique (anglais)',
+      bionicHint: 'Met en gras le début des mots anglais pour guider le regard ; exports, extraits et texte TTS restent intacts',
       fontSizeLabel: 'Taille de police', fontSizeUnit: '{n} px',
       chunkSizeLabel: 'Taille des blocs', chunkSizeUnit: '{n} mots',
       chunkStrategyLabel: 'Stratégie de découpage',
@@ -274,7 +297,10 @@
       pdfBadge: '[PDF]',
       pdfLoading: 'Analyse du PDF… Page {page} / {total}',
       pdfParseError: 'Échec de l\'analyse du PDF. Le fichier est peut-être corrompu.',
-      toastProgressRestored: 'Progression de lecture restaurée'
+      toastProgressRestored: 'Progression de lecture restaurée',
+      driftWelcome: 'Bon retour · Bloc {x}/{y} : « {snippet} »',
+      driftLocate: 'Aller à la phrase',
+      driftClose: 'Fermer'
     }
   };
 
@@ -330,10 +356,12 @@
       el.textContent = t(themeNames[el.dataset.theme]);
     });
     // Row 2: font label
-    if (popRows[2]) popRows[2].querySelector('.pop-label span').textContent = t('bodyFont');
-    shadow.querySelectorAll('#fontSwitch .pill-btn').forEach(btn => {
-      const map = { sans: 'fontSans', serif: 'fontSerif', mono: 'fontMono' };
-      btn.textContent = t(map[btn.dataset.font]);
+    if (popRows[2]) popRows[2].querySelector('.pop-label label').textContent = t('bodyFont');
+    const fontOptionKeys = { sans: 'fontSans', serif: 'fontSerif', mono: 'fontMono', atkinson: 'fontAtkinson', lexend: 'fontLexend' };
+    shadow.querySelectorAll('#fontSelect option').forEach(opt => {
+      opt.textContent = t(fontOptionKeys[opt.value]);
+      if (opt.value === 'atkinson') opt.title = t('fontAtkinsonHint');
+      if (opt.value === 'lexend') opt.title = t('fontLexendHint');
     });
     // Row 3: font size
     if (popRows[3]) {
@@ -371,6 +399,11 @@
       const labels = popRows[10].querySelectorAll('label > span:first-child');
       if (labels[0]) labels[0].textContent = t('keySpaceLabel');
       if (labels[1]) labels[1].textContent = t('keyEnterLabel');
+    }
+    // Row 11: bionic bold
+    if (popRows[11]) {
+      $('bionicLabel').textContent = t('bionicLabel');
+      $('bionicHint').textContent = t('bionicHint');
     }
 
     // Bottom bar
@@ -1330,6 +1363,7 @@
     ttsModel: 'tts-1',
     ttsApiVoice: 'nova',
     ttsAutoNext: true,
+    bionicBold: false,
     keySpace: false,
     keyEnter: false,
     lang: 'auto'
@@ -1339,6 +1373,17 @@
   let currentIndex = 0;
   let savedNotes = [];
   let fadeTimer = null;
+
+  // 真实阅读锚点：每块已标记段落集合与最深段落索引
+  const anchoredMarks = new Map();
+  const anchoredByChunk = new Map();
+  const anchorDwell = new Map();
+  // 主锚点（Primary Anchor）：仅在朗读/点击/摘录/滚动静止时更新，索引 + 文本指纹双保险
+  const primaryAnchorByChunk = new Map();
+  let lastScrollAt = 0;
+  let primaryIdleSuppressedUntil = 0;
+  let anchorLocateTimer = null;
+  let anchorPulseTimer = null;
 
   window.__crActiveUtterance = null;
 
@@ -1421,6 +1466,7 @@
         --quote-bg: #202024;
         --speak-tint: rgba(225, 29, 72, 0.22);
         --font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+        --letter-spacing: normal;
         --font-size: 18px;
         --topbar-h: 56px;
       }
@@ -1657,16 +1703,7 @@
         margin-left: 8px;
         text-align: right;
       }
-      #fontSwitch .pill-btn {
-        flex: 1 1 0;
-        min-width: 0;
-        padding: 6px 4px;
-        font-size: 12px;
-        text-align: center;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
+      #fontSelect { width: 100%; }
       .theme-dots {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -1762,6 +1799,7 @@
         font-family: var(--font-family);
         font-size: var(--font-size);
         line-height: 1.85;
+        letter-spacing: var(--letter-spacing, normal);
         color: var(--text);
         transition: opacity 0.16s ease, transform 0.16s ease;
       }
@@ -1794,6 +1832,7 @@
         font-family: var(--font-family);
         font-size: var(--font-size);
         line-height: 1.85;
+        letter-spacing: var(--letter-spacing, normal);
         color: var(--text);
         opacity: 0.45;
         transform: scale(0.99);
@@ -1814,16 +1853,101 @@
         justify-content: space-between;
       }
 
-      /* 语音朗读逐句高亮 */
-      .cr-sent {
+      /* 语音朗读逐句高亮（渲染期句级映射） */
+      .cr-sentence {
         border-radius: 4px;
-        padding: 1px 2px;
         transition: background-color 0.2s ease;
       }
-      .cr-sent:hover { background-color: rgba(255, 255, 255, 0.06); }
-      .cr-sent.speaking-now {
+      .cr-sentence:hover {
+        text-decoration-line: underline;
+        text-decoration-style: dotted;
+        text-decoration-color: var(--muted);
+        text-underline-offset: 3px;
+      }
+      .cr-sentence-block:hover {
+        outline: 1px dashed var(--muted);
+        outline-offset: 2px;
+      }
+      .cr-sentence-active {
         background-color: var(--speak-tint);
+        border-radius: 4px;
         box-shadow: 0 2px 0 0 var(--accent);
+      }
+      .cr-bionic { font-weight: 700; }
+      .cr-sentence-pulse {
+        border-radius: 4px;
+        animation: cr-sentence-pulse 1.6s ease;
+      }
+      @keyframes cr-sentence-pulse {
+        0%, 100% { background-color: transparent; }
+        25%, 60% { background-color: var(--speak-tint); }
+      }
+
+      /* 真实阅读锚点（琥珀色竖线） */
+      .cr-paragraph-anchored {
+        border-left: 3px solid rgba(217, 119, 6, 0.85);
+        padding-left: 10px;
+        border-radius: 2px;
+      }
+      /* 主锚点：更醒目的琥珀竖线 + 恢复定位时的背景脉冲 */
+      .cr-paragraph-primary-anchor {
+        border-left: 3px solid rgba(217, 119, 6, 1);
+        padding-left: 10px;
+        border-radius: 2px;
+        box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.28);
+      }
+      .cr-anchor-pulse {
+        border-radius: 4px;
+        animation: cr-anchor-pulse 1.5s ease;
+      }
+      @keyframes cr-anchor-pulse {
+        0%, 100% { background-color: transparent; }
+        20%, 55% { background-color: rgba(217, 119, 6, 0.16); }
+      }
+
+      /* Drift Guard 走神召回横幅 */
+      .drift-banner {
+        position: fixed;
+        top: calc(var(--topbar-h) + 10px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(720px, calc(100vw - 40px));
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        z-index: 2147483647;
+        animation: drift-slide-in 0.35s ease;
+        transition: opacity 0.5s ease;
+      }
+      .drift-banner.hidden { display: none; }
+      .drift-banner.fading { opacity: 0; }
+      .drift-banner .drift-text { flex: 1; min-width: 0; line-height: 1.55; }
+      .drift-banner button {
+        flex: none;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .drift-banner button.drift-locate {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-text);
+        font-weight: 600;
+      }
+      @keyframes drift-slide-in {
+        from { opacity: 0; transform: translate(-50%, -12px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
       }
 
       /* 正文与图文排版 */
@@ -2174,6 +2298,12 @@
       </div>
     </div>
 
+    <div class="drift-banner hidden" id="driftBanner">
+      <span class="drift-text" id="driftText"></span>
+      <button class="drift-locate" id="driftLocateBtn">定位到该句</button>
+      <button id="driftCloseBtn">关闭</button>
+    </div>
+
     <div class="settings-popover" id="settingsPopover">
       <div class="pop-row">
         <div class="pop-label"><span>界面语言 / Language</span></div>
@@ -2198,12 +2328,14 @@
       </div>
 
       <div class="pop-row">
-        <div class="pop-label"><span>正文字体</span></div>
-        <div class="pill-switch" style="width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;" id="fontSwitch">
-          <button class="pill-btn" data-font="sans">现代无衬线</button>
-          <button class="pill-btn" data-font="serif">书卷衬线</button>
-          <button class="pill-btn" data-font="mono">等宽字体</button>
-        </div>
+        <div class="pop-label"><label id="fontLabel" for="fontSelect">正文字体</label></div>
+        <select id="fontSelect" class="voice-select">
+          <option value="sans">现代无衬线</option>
+          <option value="serif">书卷衬线</option>
+          <option value="mono">等宽字体</option>
+          <option value="atkinson">Atkinson</option>
+          <option value="lexend">Lexend</option>
+        </select>
       </div>
 
       <div class="pop-row">
@@ -2342,6 +2474,16 @@
           </label>
         </div>
       </div>
+
+      <div class="pop-divider"></div>
+
+      <div class="pop-row">
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text);cursor:pointer;">
+          <span id="bionicLabel">英文仿生锚点（Bionic Bold）</span>
+          <input type="checkbox" id="bionicCheck" style="accent-color:var(--accent);cursor:pointer;" />
+        </label>
+        <div id="bionicHint" style="font-size:11px;color:var(--muted);margin-top:6px;">加粗英文单词前段字母辅助视线锚定；导出笔记、摘录与朗读文本保持纯净原文</div>
+      </div>
     </div>
 
     <div class="card-backdrop" id="cardBackdrop">
@@ -2410,6 +2552,8 @@
     host.style.setProperty('--quote-bg', t.quoteBg);
     host.style.setProperty('--speak-tint', t.speakTint);
     host.style.setProperty('--font-family', FONTS[settings.fontFamily] || FONTS.sans);
+    const readableFont = settings.fontFamily === 'atkinson' || settings.fontFamily === 'lexend';
+    host.style.setProperty('--letter-spacing', readableFont ? '0.012em' : 'normal');
     host.style.setProperty('--font-size', `${settings.fontSize}px`);
 
     document.documentElement.style.setProperty('--cr-focus-accent', t.accent);
@@ -2418,9 +2562,7 @@
     shadow.querySelectorAll('#themeDots .t-dot').forEach(el => {
       el.classList.toggle('active', el.dataset.theme === settings.theme);
     });
-    shadow.querySelectorAll('#fontSwitch .pill-btn').forEach(el => {
-      el.classList.toggle('active', el.dataset.font === settings.fontFamily);
-    });
+    $('fontSelect').value = settings.fontFamily;
   }
 
   function saveState() {
@@ -2440,6 +2582,8 @@
           currentIndex,
           totalChunks: chunks.length,
           progressRatio,
+          anchoredParagraphIndex: primaryAnchorByChunk.get(currentIndex)?.index ?? -1,
+          anchoredTextSnippet: primaryAnchorByChunk.get(currentIndex)?.snippet ?? '',
           notes: savedNotes,
           updatedAt: Date.now()
         }
@@ -2829,7 +2973,7 @@
   }
 
   function clearSpeechHighlights() {
-    shadow.querySelectorAll('.cr-sent.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+    shadow.querySelectorAll('.cr-sentence-active').forEach(el => el.classList.remove('cr-sentence-active'));
     document.querySelectorAll('.cr-tts-active-block').forEach(el => el.classList.remove('cr-tts-active-block'));
   }
 
@@ -2875,50 +3019,139 @@
     return block.innerText ?? block.textContent;
   }
 
-  function prepareSpeakableSentencesForContainer(root) {
-    if (!root) return [];
+  // 与 splitTtsText 完全一致的句边界规则，返回带字符偏移的句区间（供渲染期 DOM 映射与测试复用）
+  function sentenceRangesFromText(source, startIndex = 0) {
+    const ranges = [];
+    const pattern = /[^.!?。！？；;\n]+[.!?。！？；;]*|[.!?。！？；;]+/g;
+    let match;
+    let index = startIndex;
+    while ((match = pattern.exec(source)) !== null) {
+      const raw = match[0];
+      const text = raw.trim();
+      if (!/[^.!?。！？；;\s]/.test(text)) continue;
+      const start = match.index + (raw.length - raw.trimStart().length);
+      ranges.push({ index: index++, start, end: start + text.length, text });
+    }
+    return ranges;
+  }
+
+  // 将段落内每个自然句包裹为 <span class="cr-sentence" data-sentence-index>，跳过 pre/code 文本，保持原排版流
+  function wrapBlockSentenceSpans(block, startIndex = 0) {
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        return node.parentElement?.closest('pre, code') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const parts = [];
+    let source = '';
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      parts.push({ node, start: source.length });
+      source += node.nodeValue;
+    }
+    const ranges = sentenceRangesFromText(source, startIndex);
+    // 逆序包裹，保证先处理的切分不影响更早区间的偏移
+    for (let r = ranges.length - 1; r >= 0; r--) {
+      const range = ranges[r];
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const part = parts[i];
+        const from = Math.max(range.start, part.start);
+        const to = Math.min(range.end, part.start + part.node.nodeValue.length);
+        if (from >= to) continue;
+        const domRange = document.createRange();
+        domRange.setStart(part.node, from - part.start);
+        domRange.setEnd(part.node, to - part.start);
+        const span = document.createElement('span');
+        span.className = 'cr-sentence';
+        span.dataset.sentenceIndex = range.index;
+        domRange.surroundContents(span);
+      }
+    }
+    return startIndex + ranges.length;
+  }
+
+  // 渲染期对卡片内所有可读块建立全局句索引（与 TTS 播放索引一一对应），幂等
+  function wrapCardSentences(root) {
+    if (!root || root.querySelector('[data-sentence-index]')) return;
     const selector = 'h1, h2, h3, h4, p, li, blockquote, pre, figure, img, table';
     const blocks = Array.from(root.querySelectorAll(selector)).filter(block => {
       const parentBlock = block.parentElement.closest(selector);
       return !parentBlock || !root.contains(parentBlock);
     });
-    const items = (blocks.length ? blocks : [root]).flatMap(block => {
-      const existing = Array.from(block.querySelectorAll(':scope > .cr-sent'));
-      if (existing.length) return existing.map(el => ({ text: el.textContent.trim(), el }));
-      const canWrap = !block.children.length && !block.matches('pre, figure, img, table');
-      const source = canWrap ? block.textContent : speakableText(block, false);
-      const sentences = splitTtsText(source);
-      if (canWrap && sentences.length > 1) {
-        const content = document.createDocumentFragment();
-        let offset = 0;
-        const wrapped = sentences.map(text => {
-          const start = source.indexOf(text, offset);
-          const el = document.createElement('span');
-          el.className = 'cr-sent';
-          el.textContent = text;
-          content.append(source.slice(offset, start), el);
-          offset = start + text.length;
-          return { text, el };
-        });
-        content.append(source.slice(offset));
-        block.replaceChildren(content);
-        return wrapped;
+    let index = 0;
+    (blocks.length ? blocks : [root]).forEach(block => {
+      if (block.matches('pre, figure, img, table')) {
+        block.classList.add('cr-sentence-block');
+        block.setAttribute('data-sentence-index', index++);
+        return;
       }
-      block.classList.add('cr-sent');
-      return sentences.map(text => ({ text, el: block }));
+      index = wrapBlockSentenceSpans(block, index);
     });
-    const bound = new Set();
-    items.forEach((item, index) => {
-      if (bound.has(item.el)) return;
-      bound.add(item.el);
-      item.el.onclick = event => {
-        if (ttsState.isSpeaking && !event.target.closest('a, button')) {
-          event.stopPropagation();
-          speakFromSentence(index, ttsState.fallback);
-        }
-      };
+  }
+
+  // 英文仿生锚点：仅对长度 ≥3 的纯拉丁字母单词加粗前约 40% 字母（纯函数，便于单测）
+  function bionicWordHtml(word) {
+    if (!/^[A-Za-z]{3,}$/.test(word)) return word;
+    const count = Math.max(1, Math.ceil(word.length * 0.4));
+    return '<b class="cr-bionic">' + word.slice(0, count) + '</b>' + word.slice(count);
+  }
+
+  // 视图层应用 Bionic Bold：跳过 pre/code/链接/公式与 CJK 邻接词，仅改 DOM 展示，
+  // textContent 保持不变，导出/摘录/TTS 文本天然纯净
+  function applyBionicToRoot(root) {
+    if (!root || !settings.bionicBold) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (node.parentElement?.closest('pre, code, a, kbd, samp, math, annotation, .cr-bionic')) return NodeFilter.FILTER_REJECT;
+        return /[A-Za-z]{3,}/.test(node.textContent) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
     });
-    return items;
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const text = node.textContent;
+      const fragment = document.createDocumentFragment();
+      const pattern = /[A-Za-z]+/g;
+      let last = 0;
+      let match;
+      while ((match = pattern.exec(text)) !== null) {
+        const word = match[0];
+        if (word.length < 3) continue;
+        const before = text[match.index - 1] || '';
+        const after = text[match.index + word.length] || '';
+        if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(before + after)) continue;
+        if (match.index > last) fragment.appendChild(document.createTextNode(text.slice(last, match.index)));
+        const count = Math.max(1, Math.ceil(word.length * 0.4));
+        const bold = document.createElement('b');
+        bold.className = 'cr-bionic';
+        bold.textContent = word.slice(0, count);
+        fragment.appendChild(bold);
+        fragment.appendChild(document.createTextNode(word.slice(count)));
+        last = match.index + word.length;
+      }
+      if (last === 0) return;
+      if (last < text.length) fragment.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(fragment, node);
+    });
+  }
+
+  function prepareSpeakableSentencesForContainer(root) {
+    if (!root) return [];
+    wrapCardSentences(root);
+    const byIndex = new Map();
+    root.querySelectorAll('[data-sentence-index]').forEach(el => {
+      const idx = Number(el.dataset.sentenceIndex);
+      if (!byIndex.has(idx)) byIndex.set(idx, []);
+      byIndex.get(idx).push(el);
+    });
+    return Array.from(byIndex.keys()).sort((a, b) => a - b).map(idx => {
+      const els = byIndex.get(idx);
+      const el = els[0];
+      const text = el.classList.contains('cr-sentence-block')
+        ? speakableText(el, false).trim()
+        : els.map(part => part.textContent).join('').trim();
+      return { text, el, els };
+    }).filter(item => item.text);
   }
 
   function prepareSpeakableSentencesForInPlace(nodes) {
@@ -2971,9 +3204,17 @@
       }
 
       ttsState.sentenceIndex = index;
-      const { text, el, isInPlace } = sentences[index];
+      const { text, el, els, isInPlace } = sentences[index];
+      lastFocusSentence = { chunkIndex: currentIndex, index: isInPlace ? null : index, text };
       clearSpeechHighlights();
-      el.classList.add(isInPlace ? 'cr-tts-active-block' : 'speaking-now');
+      if (isInPlace) {
+        el.classList.add('cr-tts-active-block');
+      } else {
+        (els || [el]).forEach(part => part.classList.add('cr-sentence-active'));
+        const paragraph = el.closest('h1, h2, h3, h4, p, li, blockquote, pre, figure, img, table');
+        const paraIdx = anchorParagraphs(activeReaderCard()).indexOf(paragraph);
+        if (paraIdx >= 0) setPrimaryAnchor(currentIndex, paraIdx);
+      }
       el.scrollIntoView({ behavior: 'smooth', block: isInPlace ? 'center' : 'nearest' });
       const done = () => playNext(index + 1);
       const locale = languageFor(text);
@@ -3046,6 +3287,242 @@
     if (ttsState.isSpeaking) toggleSpeechPause();
     else speakFromSentence();
   });
+
+  // 点击任意句「从本句朗读」：捕获阶段拦截，避免触发滚动卡片翻块；不影响划词选中与链接/图片点击
+  function onSentenceClick(event) {
+    if (settings.mode !== 'card') return;
+    const el = event.target.closest('.cr-sentence, .cr-sentence-block');
+    if (!el || event.target.closest('a, button, img, input, select, textarea')) return;
+    const selection = window.getSelection();
+    if (!event.altKey && selection && !selection.isCollapsed) return;
+    event.stopPropagation();
+    event.preventDefault();
+    // 点击即更新主锚点到该句所在段落
+    const paragraph = el.closest('h1, h2, h3, h4, p, li, blockquote, pre, figure, img, table');
+    const card = el.closest('.scroll-card');
+    const chunkIdx = card ? Number(card.dataset.idx) : currentIndex;
+    const paraIdx = anchorParagraphs(card || pagedCardEl).indexOf(paragraph);
+    if (paraIdx >= 0) setPrimaryAnchor(chunkIdx, paraIdx);
+    speakFromSentence(Number(el.dataset.sentenceIndex), ttsState.fallback);
+  }
+  pagedCardEl.addEventListener('click', onSentenceClick, true);
+  stageScrollEl.addEventListener('click', onSentenceClick, true);
+
+  // ==================== 7.5 Drift Guard 走神召回守卫 ====================
+  let driftHiddenAt = 0;
+  let driftSnapshot = null;
+  let lastFocusSentence = null;
+  let driftBannerTimer = null;
+  let driftFadeTimer = null;
+  let driftPulseTimer = null;
+
+  function shouldShowDriftGuard(hiddenAt, now, threshold = 45000) {
+    return hiddenAt > 0 && now - hiddenAt > threshold;
+  }
+
+  function driftSnippet(text, limit = 36) {
+    const trimmed = (text || '').trim();
+    return trimmed.length > limit ? trimmed.slice(0, limit) + '…' : trimmed;
+  }
+
+  function onSentenceHover(event) {
+    const el = event.target.closest('.cr-sentence, .cr-sentence-block');
+    if (!el) return;
+    const card = el.closest('.scroll-card');
+    lastFocusSentence = {
+      chunkIndex: card ? Number(card.dataset.idx) : currentIndex,
+      index: Number(el.dataset.sentenceIndex),
+      text: el.textContent
+    };
+  }
+  pagedCardEl.addEventListener('mouseover', onSentenceHover);
+  stageScrollEl.addEventListener('mouseover', onSentenceHover);
+
+  function captureDriftSnapshot() {
+    if (lastFocusSentence) return lastFocusSentence;
+    const card = settings.mode === 'card'
+      ? (settings.cardLayout === 'paged' ? pagedCardEl : stageScrollEl.querySelectorAll('.scroll-card')[currentIndex])
+      : null;
+    const first = card?.querySelector('[data-sentence-index]');
+    const source = first ? first.textContent : (chunks[currentIndex]?.[0]?.textContent || '');
+    return {
+      chunkIndex: currentIndex,
+      index: first ? Number(first.dataset.sentenceIndex) : null,
+      text: splitTtsText(source)[0] || source
+    };
+  }
+
+  function hideDriftGuardBanner() {
+    clearTimeout(driftBannerTimer);
+    clearTimeout(driftFadeTimer);
+    $('driftBanner').classList.add('hidden');
+    $('driftBanner').classList.remove('fading');
+  }
+
+  function locateDriftSentence(snapshot) {
+    if (snapshot.chunkIndex !== currentIndex) goToChunk(snapshot.chunkIndex, 'none', true);
+    const jump = () => {
+      if (settings.mode !== 'card') {
+        chunks[currentIndex]?.[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const card = settings.cardLayout === 'paged' ? pagedCardEl : stageScrollEl.querySelectorAll('.scroll-card')[currentIndex];
+      if (!card) return;
+      const parts = snapshot.index != null ? card.querySelectorAll(`[data-sentence-index="${snapshot.index}"]`) : [];
+      (parts[0] || card).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (parts.length) {
+        parts.forEach(part => part.classList.add('cr-sentence-pulse'));
+        clearTimeout(driftPulseTimer);
+        driftPulseTimer = setTimeout(() => parts.forEach(part => part.classList.remove('cr-sentence-pulse')), 1700);
+      }
+    };
+    setTimeout(jump, 200);
+  }
+
+  function showDriftGuardBanner(snapshot) {
+    $('driftText').textContent = t('driftWelcome', {
+      x: snapshot.chunkIndex + 1, y: chunks.length, snippet: driftSnippet(snapshot.text)
+    });
+    $('driftLocateBtn').textContent = t('driftLocate');
+    $('driftCloseBtn').textContent = t('driftClose');
+    const banner = $('driftBanner');
+    banner.classList.remove('hidden', 'fading');
+    clearTimeout(driftBannerTimer);
+    clearTimeout(driftFadeTimer);
+    driftBannerTimer = setTimeout(() => {
+      banner.classList.add('fading');
+      driftFadeTimer = setTimeout(() => banner.classList.add('hidden'), 500);
+    }, 12000);
+    $('driftLocateBtn').onclick = () => {
+      hideDriftGuardBanner();
+      locateDriftSentence(snapshot);
+    };
+    $('driftCloseBtn').onclick = hideDriftGuardBanner;
+  }
+
+  function onVisibilityChange() {
+    if (document.visibilityState === 'hidden') {
+      driftHiddenAt = Date.now();
+      driftSnapshot = captureDriftSnapshot();
+    } else if (shouldShowDriftGuard(driftHiddenAt, Date.now())) {
+      showDriftGuardBanner(driftSnapshot || captureDriftSnapshot());
+    }
+  }
+  document.addEventListener('visibilitychange', onVisibilityChange);
+
+  // ==================== 7.6 真实阅读锚点（Anchor Marker） ====================
+  function anchorTextSnippet(text, limit = 40) {
+    return (text || '').replace(/\s+/g, ' ').trim().slice(0, limit);
+  }
+
+  // 滚动静止时只取最靠近视口 45% 高度线的一个可见段落，避免整屏段落抢占主锚点
+  function pickPrimaryAnchorIndex(rects, viewportHeight) {
+    const focusLine = viewportHeight * 0.45;
+    let bestIdx = -1;
+    let bestDist = Infinity;
+    rects.forEach((rect, idx) => {
+      if (!rect || rect.height <= 0 || rect.bottom <= 0 || rect.top >= viewportHeight) return;
+      const dist = Math.abs(rect.top + rect.height / 2 - focusLine);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = idx;
+      }
+    });
+    return bestIdx;
+  }
+
+  // 恢复进度时优先用文本指纹命中同一段（字号/分块变化后索引可能漂移），回退旧索引
+  function findAnchorParagraphIndex(texts, snippet, fallbackIndex = -1) {
+    if (snippet) {
+      const idx = texts.findIndex(text => anchorTextSnippet(text) === snippet);
+      if (idx >= 0) return idx;
+    }
+    return fallbackIndex >= 0 && fallbackIndex < texts.length ? fallbackIndex : -1;
+  }
+
+  function activeReaderCard() {
+    if (settings.mode !== 'card') return null;
+    return settings.cardLayout === 'paged' ? pagedCardEl : stageScrollEl.querySelectorAll('.scroll-card')[currentIndex];
+  }
+
+  function anchorParagraphs(card) {
+    if (!card) return [];
+    const selector = 'h1, h2, h3, h4, p, li, blockquote, pre, figure, img, table';
+    return Array.from(card.querySelectorAll(selector)).filter(block => {
+      const parentBlock = block.parentElement.closest(selector);
+      return !parentBlock || !card.contains(parentBlock);
+    });
+  }
+
+  function applyAnchorMarks(card, chunkIdx) {
+    if (!card) return;
+    const paragraphs = anchorParagraphs(card);
+    const marks = anchoredMarks.get(chunkIdx);
+    if (marks) marks.forEach(idx => paragraphs[idx]?.classList.add('cr-paragraph-anchored'));
+    const primary = primaryAnchorByChunk.get(chunkIdx);
+    if (primary) paragraphs[primary.index]?.classList.add('cr-paragraph-primary-anchor');
+  }
+
+  // 主锚点仅在明确行为（朗读到该句/点击该句/摘录/滚动静止）时更新
+  function setPrimaryAnchor(chunkIdx, paraIdx) {
+    if (paraIdx < 0) return;
+    const card = settings.cardLayout === 'scroll'
+      ? stageScrollEl.querySelectorAll('.scroll-card')[chunkIdx]
+      : (chunkIdx === currentIndex ? pagedCardEl : null);
+    const paragraphs = anchorParagraphs(card);
+    const paragraph = paragraphs[paraIdx];
+    const prev = primaryAnchorByChunk.get(chunkIdx);
+    const snippet = paragraph ? anchorTextSnippet(paragraph.textContent)
+      : (prev?.index === paraIdx ? prev.snippet : '');
+    primaryAnchorByChunk.set(chunkIdx, { index: paraIdx, snippet });
+    if (card) {
+      paragraphs.forEach(p => p.classList.remove('cr-paragraph-primary-anchor'));
+      paragraph?.classList.add('cr-paragraph-primary-anchor');
+    }
+    markParagraphAnchored(chunkIdx, paraIdx);
+    saveState();
+  }
+
+  function markParagraphAnchored(chunkIdx, paraIdx) {
+    if (paraIdx < 0) return;
+    let marks = anchoredMarks.get(chunkIdx);
+    if (!marks) {
+      marks = new Set();
+      anchoredMarks.set(chunkIdx, marks);
+    }
+    if (marks.has(paraIdx)) return;
+    marks.add(paraIdx);
+    if (paraIdx > (anchoredByChunk.get(chunkIdx) ?? -1)) anchoredByChunk.set(chunkIdx, paraIdx);
+    if (chunkIdx === currentIndex) {
+      anchorParagraphs(activeReaderCard())[paraIdx]?.classList.add('cr-paragraph-anchored');
+    }
+    saveState();
+  }
+
+  // 视口停留累计超过 2.5 秒的段落视为「真实读过」
+  const anchorDwellTimer = setInterval(() => {
+    if (document.visibilityState === 'hidden' || settings.mode !== 'card') return;
+    const card = activeReaderCard();
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const top = Math.max(rect.top, 0);
+    const bottom = Math.min(rect.bottom, window.innerHeight);
+    anchorParagraphs(card).forEach((paragraph, idx) => {
+      if (anchoredMarks.get(currentIndex)?.has(idx)) return;
+      const r = paragraph.getBoundingClientRect();
+      if (r.height <= 0 || r.bottom <= top || r.top >= bottom) return;
+      const key = currentIndex + ':' + idx;
+      const dwell = (anchorDwell.get(key) || 0) + 500;
+      anchorDwell.set(key, dwell);
+      if (dwell >= 2500) markParagraphAnchored(currentIndex, idx);
+    });
+    // 滚动静止超过 2.5 秒：只取最靠近视口 45% 高度线的那一个可见段落作为主锚点
+    if (lastScrollAt > 0 && !ttsState.isSpeaking && Date.now() > primaryIdleSuppressedUntil && Date.now() - lastScrollAt > 2500) {
+      const paragraphs = anchorParagraphs(card);
+      const idx = pickPrimaryAnchorIndex(paragraphs.map(p => p.getBoundingClientRect()), window.innerHeight);
+      if (idx >= 0 && idx !== primaryAnchorByChunk.get(currentIndex)?.index) setPrimaryAnchor(currentIndex, idx);
+    }
+  }, 500);
 
   // ==================== 8. 顶部可拖动进度条 ====================
   const scrubberWrap = $('scrubberWrap');
@@ -3203,6 +3680,9 @@
     `).join('');
 
     stageScrollEl.querySelectorAll('.scroll-card').forEach(card => {
+      wrapCardSentences(card);
+      applyBionicToRoot(card);
+      applyAnchorMarks(card, Number(card.dataset.idx));
       card.addEventListener('click', () => {
         const idx = Number(card.dataset.idx);
         goToChunk(idx, 'none', true);
@@ -3229,6 +3709,9 @@
       if (direction === 'none') {
         pagedCardEl.innerHTML = nextHtml;
         pagedCardEl.scrollTop = 0;
+        wrapCardSentences(pagedCardEl);
+        applyBionicToRoot(pagedCardEl);
+        applyAnchorMarks(pagedCardEl, currentIndex);
         bindCardImageClicks(pagedCardEl);
         updateProgressUI();
         saveState();
@@ -3242,6 +3725,9 @@
       fadeTimer = setTimeout(() => {
         pagedCardEl.innerHTML = nextHtml;
         pagedCardEl.scrollTop = 0;
+        wrapCardSentences(pagedCardEl);
+        applyBionicToRoot(pagedCardEl);
+        applyAnchorMarks(pagedCardEl, currentIndex);
         bindCardImageClicks(pagedCardEl);
         pagedCardEl.classList.remove('fade-out');
         saveState();
@@ -3317,7 +3803,9 @@
   });
 
   let scrollTicking = false;
+  pagedCardEl.addEventListener('scroll', () => { lastScrollAt = Date.now(); }, { passive: true });
   stageScrollEl.addEventListener('scroll', () => {
+    lastScrollAt = Date.now();
     if (scrollTicking || settings.mode !== 'card' || settings.cardLayout !== 'scroll') return;
     scrollTicking = true;
     requestAnimationFrame(() => {
@@ -3383,12 +3871,10 @@
     });
   });
 
-  shadow.querySelectorAll('#fontSwitch .pill-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      settings.fontFamily = btn.dataset.font;
-      applyThemeAndFont();
-      saveState();
-    });
+  $('fontSelect').addEventListener('change', (e) => {
+    settings.fontFamily = e.target.value;
+    applyThemeAndFont();
+    saveState();
   });
 
   const popFontRange = $('popFontRange');
@@ -3609,6 +4095,22 @@
     saveState();
   });
 
+  $('bionicCheck').addEventListener('change', (e) => {
+    settings.bionicBold = e.target.checked;
+    saveState();
+    if (settings.mode !== 'card') return;
+    if (settings.cardLayout === 'scroll') {
+      const scrollTop = stageScrollEl.scrollTop;
+      buildScrollStage();
+      renderCardMode('none', false);
+      stageScrollEl.scrollTop = scrollTop;
+    } else {
+      const scrollTop = pagedCardEl.scrollTop;
+      renderCardMode('none', false);
+      pagedCardEl.scrollTop = scrollTop;
+    }
+  });
+
   // ==================== 自定义翻页快捷键 ====================
   function updateNavHint() {
     const parts = ['← / → 或 ↑ / ↓'];
@@ -3761,6 +4263,11 @@
         createdAt: Date.now()
       });
       savedNotes.sort((a, b) => a.chunkIndex - b.chunkIndex);
+      const paragraphs = anchorParagraphs(activeReaderCard());
+      paragraphs.forEach((_, idx) => markParagraphAnchored(currentIndex, idx));
+      // 摘录时主锚点取最靠近视口 45% 高度线的可见段落
+      const primaryIdx = pickPrimaryAnchorIndex(paragraphs.map(p => p.getBoundingClientRect()), window.innerHeight);
+      if (primaryIdx >= 0) setPrimaryAnchor(currentIndex, primaryIdx);
       showToast(t('toastBookmarkAdd'));
     }
     updateProgressUI();
@@ -3937,6 +4444,13 @@
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('wheel', onWheel);
       document.removeEventListener('click', closeSettingsOnOutsideClick);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      clearInterval(anchorDwellTimer);
+      clearTimeout(anchorLocateTimer);
+      clearTimeout(anchorPulseTimer);
+      clearTimeout(driftBannerTimer);
+      clearTimeout(driftFadeTimer);
+      clearTimeout(driftPulseTimer);
       clearInPlaceMarks();
     } catch (err) {
       console.warn('[ChunkReader] cleanup warning:', err);
@@ -3975,6 +4489,7 @@
       c.classList.toggle('active', Math.abs(parseFloat(c.dataset.rate) - settings.ttsRate) < 0.01);
     });
     $('autoNextCheck').checked = settings.ttsAutoNext;
+    $('bionicCheck').checked = settings.bionicBold;
     $('keySpaceCheck').checked = settings.keySpace;
     $('keyEnterCheck').checked = settings.keyEnter;
     syncTtsSettings();
@@ -3983,6 +4498,8 @@
     chunks = buildChunks(rawBlocks, settings.chunkSize);
     renderProgressNodes();
 
+    let restoredAnchorIndex = -1;
+    let restoredAnchorSnippet = '';
     if (res[pageKey]) {
       // 优先使用 progressRatio 恢复进度（兼容分块策略变化）
       if (typeof res[pageKey].progressRatio === 'number') {
@@ -3996,6 +4513,12 @@
       }
       if (Array.isArray(res[pageKey].notes)) {
         savedNotes = res[pageKey].notes;
+      }
+      if (typeof res[pageKey].anchoredParagraphIndex === 'number') {
+        restoredAnchorIndex = res[pageKey].anchoredParagraphIndex;
+      }
+      if (typeof res[pageKey].anchoredTextSnippet === 'string') {
+        restoredAnchorSnippet = res[pageKey].anchoredTextSnippet;
       }
     }
 
@@ -4018,7 +4541,42 @@
     if (settings.mode === 'card' && settings.cardLayout === 'scroll') {
       buildScrollStage();
     }
-    goToChunk(currentIndex, 'none', true);
+    // 恢复主锚点：跳过卡片级滚动，避免与段落定位竞争
+    const willRestoreAnchor = settings.mode === 'card' && (restoredAnchorIndex >= 0 || !!restoredAnchorSnippet);
+    goToChunk(currentIndex, 'none', !willRestoreAnchor);
+
+    if (willRestoreAnchor) {
+      primaryAnchorByChunk.set(currentIndex, { index: restoredAnchorIndex, snippet: restoredAnchorSnippet });
+      for (let i = 0; i <= restoredAnchorIndex; i++) markParagraphAnchored(currentIndex, i);
+
+      // 等卡片切换与布局稳定后（双 rAF + 180ms）再居中定位目标段落
+      const locatePrimaryAnchor = () => {
+        if (!host || !host.isConnected) return;
+        const paragraphs = anchorParagraphs(activeReaderCard());
+        if (!paragraphs.length) return;
+        const targetIdx = findAnchorParagraphIndex(paragraphs.map(p => p.textContent), restoredAnchorSnippet, restoredAnchorIndex);
+        const target = paragraphs[targetIdx];
+        if (!target) return;
+        setPrimaryAnchor(currentIndex, targetIdx);
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('cr-anchor-pulse');
+        clearTimeout(anchorPulseTimer);
+        anchorPulseTimer = setTimeout(() => target.classList.remove('cr-anchor-pulse'), 1500);
+        // 恢复定位后的短暂窗口内不允许滚动静止逻辑抢占主锚点
+        primaryIdleSuppressedUntil = Date.now() + 4000;
+      };
+      const scheduleAnchorLocate = () => {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          clearTimeout(anchorLocateTimer);
+          anchorLocateTimer = setTimeout(locatePrimaryAnchor, 180);
+        }));
+      };
+      scheduleAnchorLocate();
+      // 块内图片加载撑高后重新校准一次位置
+      activeReaderCard()?.querySelectorAll('img').forEach(img => {
+        if (!img.complete) img.addEventListener('load', scheduleAnchorLocate, { once: true });
+      });
+    }
   });
 
   // ==================== 语言切换 ====================

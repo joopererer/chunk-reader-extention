@@ -134,22 +134,22 @@ test('history.js sends OPEN_AND_READ message on continue button click', () => {
 });
 
 // 测试 9: 版本号更新
-test('version is updated to 1.8.1', () => {
+test('version is updated to 1.9.0', () => {
   const manifest = JSON.parse(readFileSync('manifest.json', 'utf8'));
-  assert.equal(manifest.version, '1.8.1', 'manifest.json version should be 1.8.1');
+  assert.equal(manifest.version, '1.9.0', 'manifest.json version should be 1.9.0');
   
   const popupHtml = readFileSync('popup.html', 'utf8');
-  assert.ok(popupHtml.includes('v1.8.1'), 'popup.html should show v1.8.1');
+  assert.ok(popupHtml.includes('v1.9.0'), 'popup.html should show v1.9.0');
 });
 
-// 测试 10: CHANGELOG.md 包含 1.8.1 条目
-test('CHANGELOG.md includes 1.8.1 entry', () => {
+// 测试 10: CHANGELOG.md 包含 1.9.0 条目
+test('CHANGELOG.md includes 1.9.0 entry', () => {
   const changelog = readFileSync('CHANGELOG.md', 'utf8');
   
-  assert.ok(changelog.includes('## [1.8.1]'), 'Should have 1.8.1 section');
+  assert.ok(changelog.includes('## [1.9.0]'), 'Should have 1.9.0 section');
   assert.ok(changelog.includes('2026-12-14'), 'Should have correct date');
-  assert.ok(changelog.includes('点击阅读进度自动进入阅读模式'), 'Should mention auto-read feature');
-  assert.ok(changelog.includes('一次性标签页标记机制'), 'Should mention pending tabs mechanism');
-  assert.ok(changelog.includes('兼容新设定下的进度恢复'), 'Should mention progress ratio compatibility');
-  assert.ok(changelog.includes('progressRatio'), 'Should mention progressRatio');
+  assert.ok(changelog.includes('句级同步高亮'), 'Should mention sentence-level highlight');
+  assert.ok(changelog.includes('Drift Guard'), 'Should mention drift guard');
+  assert.ok(changelog.includes('anchoredParagraphIndex'), 'Should mention anchor persistence');
+  assert.ok(changelog.includes('Bionic Bold'), 'Should mention bionic bold');
 });
