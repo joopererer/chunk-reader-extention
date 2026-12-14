@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { readFileSync, readdirSync } = require('node:fs');
 const { test } = require('node:test');
 
 // 测试 1: 进度百分比恢复逻辑
@@ -152,4 +152,20 @@ test('CHANGELOG.md includes 2.0.0 entry', () => {
   assert.ok(changelog.includes('剩余时间'), 'Should mention remaining time estimate');
   assert.ok(changelog.includes('专注统计'), 'Should mention focus stats dashboard');
   assert.ok(changelog.includes('cr_stats_daily'), 'Should mention daily stats storage key');
+});
+
+// 测试 11: Chrome Web Store 要求 manifest.description 不超过 132 字符（遍历所有语言）
+test('manifest description message is <= 132 chars in every locale', () => {
+  const manifest = JSON.parse(readFileSync('manifest.json', 'utf8'));
+  const ref = manifest.description.match(/^__MSG_(\w+)__$/);
+  assert.ok(ref, 'manifest.description should reference a locale message');
+  const key = ref[1];
+  const locales = readdirSync('_locales');
+  assert.ok(locales.length >= 3, 'Should cover all three locales');
+  for (const locale of locales) {
+    const messages = JSON.parse(readFileSync('_locales/' + locale + '/messages.json', 'utf8'));
+    assert.ok(messages[key], locale + ' should define ' + key);
+    const len = messages[key].message.length;
+    assert.ok(len <= 132, locale + ' description too long: ' + len + ' > 132');
+  }
 });
