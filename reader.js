@@ -135,6 +135,21 @@
       rsvpHint: '空格 暂停 · ←/→ ±5 词 · Esc 退出',
       rsvpPlayBtn: '▶ 播放', rsvpPauseBtn: '⏸ 暂停', rsvpRestartBtn: '↺ 重播', rsvpRestartTitle: '从头重播',
       rsvpCloseTitle: '关闭 (Esc)', rsvpDone: '本块闪读完成', rsvpEmpty: '当前块没有可闪读的文本', rsvpPausedBadge: '已暂停',
+      tocBtnTitle: '目录大纲 (O)', tocTitle: '目录大纲', tocCloseTitle: '收起目录',
+      tocEmpty: '本文未检测到 H1–H4 标题，无法生成目录。',
+      fullscreenTitle: '进入全屏 (F)', fullscreenExitTitle: '退出全屏 (F / Esc)',
+      toastFullscreenUnsupported: '当前浏览器不支持全屏模式',
+      backToTopTitle: '回到顶部',
+      widthLabel: '版心宽度', widthUnit: '{n} px',
+      ambienceLabel: '环境白噪音', ambienceVolLabel: '白噪音音量',
+      ambienceOff: '关闭', ambienceRain: '细雨声', ambienceFireplace: '壁炉暖噪', ambienceWhite: '柔和白噪',
+      ambienceHint: '浏览器实时合成，零音频文件；朗读时自动压低音量',
+      toastAmbienceUnsupported: '当前浏览器不支持 Web Audio，无法播放环境白噪音',
+      ambientQuickOff: '🌧 白噪:关', ambientQuickRain: '🌧 细雨', ambientQuickFireplace: '🔥 壁炉', ambientQuickWhite: '〰 柔白',
+      ambientQuickOffTitle: '环境白噪音：关闭 · 点击切换为细雨声',
+      ambientQuickRainTitle: '环境白噪音：细雨声 · 点击切换为壁炉暖噪',
+      ambientQuickFireplaceTitle: '环境白噪音：壁炉暖噪 · 点击切换为柔和白噪',
+      ambientQuickWhiteTitle: '环境白噪音：柔和白噪 · 点击关闭',
       etaMinutes: '· 约剩 {n} 分钟', etaLessMinute: '· < 1 分钟'
     },
     en: {
@@ -231,6 +246,21 @@
       rsvpHint: 'Space pause · ←/→ ±5 words · Esc exit',
       rsvpPlayBtn: '▶ Play', rsvpPauseBtn: '⏸ Pause', rsvpRestartBtn: '↺ Replay', rsvpRestartTitle: 'Replay from start',
       rsvpCloseTitle: 'Close (Esc)', rsvpDone: 'Chunk speed-read complete', rsvpEmpty: 'No readable text in this chunk', rsvpPausedBadge: 'Paused',
+      tocBtnTitle: 'Table of contents (O)', tocTitle: 'Contents', tocCloseTitle: 'Collapse contents',
+      tocEmpty: 'No H1–H4 headings found in this article, so no outline is available.',
+      fullscreenTitle: 'Enter fullscreen (F)', fullscreenExitTitle: 'Exit fullscreen (F / Esc)',
+      toastFullscreenUnsupported: 'Fullscreen is not supported in this browser',
+      backToTopTitle: 'Back to top',
+      widthLabel: 'Content Width', widthUnit: '{n} px',
+      ambienceLabel: 'Ambient Noise', ambienceVolLabel: 'Ambient Volume',
+      ambienceOff: 'Off', ambienceRain: 'Rain', ambienceFireplace: 'Fireplace', ambienceWhite: 'Soft White',
+      ambienceHint: 'Synthesized live in the browser, zero audio files; auto-ducked while reading aloud',
+      toastAmbienceUnsupported: 'Web Audio is not supported in this browser',
+      ambientQuickOff: '🌧 Off', ambientQuickRain: '🌧 Rain', ambientQuickFireplace: '🔥 Fireplace', ambientQuickWhite: '〰 White',
+      ambientQuickOffTitle: 'Ambient noise: Off · Click for Rain',
+      ambientQuickRainTitle: 'Ambient noise: Rain · Click for Fireplace',
+      ambientQuickFireplaceTitle: 'Ambient noise: Fireplace · Click for White Noise',
+      ambientQuickWhiteTitle: 'Ambient noise: White Noise · Click to turn off',
       etaMinutes: '· ~{n} min left', etaLessMinute: '· < 1 min left'
     },
     fr: {
@@ -327,6 +357,21 @@
       rsvpHint: 'Espace pause · ←/→ ±5 mots · Échap quitter',
       rsvpPlayBtn: '▶ Lire', rsvpPauseBtn: '⏸ Pause', rsvpRestartBtn: '↺ Rejouer', rsvpRestartTitle: 'Rejouer depuis le début',
       rsvpCloseTitle: 'Fermer (Échap)', rsvpDone: 'Lecture éclair du bloc terminée', rsvpEmpty: 'Aucun texte lisible dans ce bloc', rsvpPausedBadge: 'En pause',
+      tocBtnTitle: 'Sommaire (O)', tocTitle: 'Sommaire', tocCloseTitle: 'Réduire le sommaire',
+      tocEmpty: 'Aucun titre H1–H4 détecté dans cet article : sommaire indisponible.',
+      fullscreenTitle: 'Passer en plein écran (F)', fullscreenExitTitle: 'Quitter le plein écran (F / Échap)',
+      toastFullscreenUnsupported: 'Le plein écran n’est pas pris en charge par ce navigateur',
+      backToTopTitle: 'Retour en haut',
+      widthLabel: 'Largeur du texte', widthUnit: '{n} px',
+      ambienceLabel: 'Bruit ambiant', ambienceVolLabel: 'Volume ambiant',
+      ambienceOff: 'Désactivé', ambienceRain: 'Pluie fine', ambienceFireplace: 'Cheminée', ambienceWhite: 'Bruit blanc doux',
+      ambienceHint: 'Synthétisé en direct par le navigateur, aucun fichier audio ; volume réduit pendant la lecture',
+      toastAmbienceUnsupported: 'Web Audio n’est pas pris en charge par ce navigateur',
+      ambientQuickOff: '🌧 Off', ambientQuickRain: '🌧 Pluie', ambientQuickFireplace: '🔥 Cheminée', ambientQuickWhite: '〰 Blanc',
+      ambientQuickOffTitle: 'Bruit ambiant : désactivé · Cliquer pour la pluie fine',
+      ambientQuickRainTitle: 'Bruit ambiant : pluie fine · Cliquer pour la cheminée',
+      ambientQuickFireplaceTitle: 'Bruit ambiant : cheminée · Cliquer pour le bruit blanc doux',
+      ambientQuickWhiteTitle: 'Bruit ambiant : bruit blanc doux · Cliquer pour désactiver',
       etaMinutes: '· ~{n} min restantes', etaLessMinute: '· < 1 min restante'
     }
   };
@@ -357,6 +402,8 @@
     btn.textContent = t(key);
     btn.title = t(key + 'Title');
     btn.classList.toggle('speaking', ttsState.isSpeaking);
+    // TTS 智能避让：发声时压低环境白噪音，暂停/停止后平滑恢复
+    applyAmbienceGain();
   }
 
   function syncBookmarkBtnUI() {
@@ -384,6 +431,7 @@
     // Right controls
     syncSpeakBtnUI();
     syncBookmarkBtnUI();
+    syncAmbientQuickBtn();
     $('exportBtn').textContent = t('exportBtn', { n: savedNotes.length });
     $('settingsBtn').textContent = t('settingsBtn');
     $('closeBtn').textContent = t('closeBtn');
@@ -397,67 +445,74 @@
     $('rsvpCloseBtn').title = t('rsvpCloseTitle');
     syncRsvpPlayBtn();
 
-    // Settings popover labels
-    const popRows = popoverEl.querySelectorAll('.pop-row');
-    // Row 0: language label
-    if (popRows[0]) popRows[0].querySelector('.pop-label span').textContent = t('langLabel');
-    // Row 1: color scheme label
-    if (popRows[1]) popRows[1].querySelector('.pop-label span').textContent = t('colorScheme');
-    // Theme dots
+    // Settings popover labels：按控件 id 反查所属 .pop-row，面板分组重排不再依赖位置索引
+    const rowOf = id => $(id)?.closest('.pop-row') || null;
+    const setRowLabel = (id, key, selector = '.pop-label span') => {
+      const el = rowOf(id)?.querySelector(selector);
+      if (el) el.textContent = t(key);
+    };
+
+    // 视觉与版面组：语言 / 配色 / 字体 / 字号 / 版心宽度
+    setRowLabel('popLangSelect', 'langLabel');
+    setRowLabel('themeDots', 'colorScheme');
     const themeNames = { obsidian: 'themeObsidian', sepia: 'themeSepia', paper: 'themePaper', forest: 'themeForest' };
     shadow.querySelectorAll('#themeDots .t-dot').forEach(el => {
       el.textContent = t(themeNames[el.dataset.theme]);
     });
-    // Row 2: font label
-    if (popRows[2]) popRows[2].querySelector('.pop-label label').textContent = t('bodyFont');
+    $('fontLabel').textContent = t('bodyFont');
     const fontOptionKeys = { sans: 'fontSans', serif: 'fontSerif', mono: 'fontMono', atkinson: 'fontAtkinson', lexend: 'fontLexend' };
     shadow.querySelectorAll('#fontSelect option').forEach(opt => {
       opt.textContent = t(fontOptionKeys[opt.value]);
       if (opt.value === 'atkinson') opt.title = t('fontAtkinsonHint');
       if (opt.value === 'lexend') opt.title = t('fontLexendHint');
     });
-    // Row 3: font size
-    if (popRows[3]) {
-      const labelSpan = popRows[3].querySelector('.pop-label > span:first-child');
-      if (labelSpan) labelSpan.textContent = t('fontSizeLabel');
-    }
+    setRowLabel('popFontRange', 'fontSizeLabel', '.pop-label > span:first-child');
     $('popFontSizeVal').textContent = t('fontSizeUnit', { n: settings.fontSize });
-    // Row 4: chunk strategy label
-    if (popRows[4]) popRows[4].querySelector('.pop-label span').textContent = t('chunkStrategyLabel');
-    // Strategy switch pill buttons
+    $('widthLabel').textContent = t('widthLabel');
+    $('popWidthVal').textContent = t('widthUnit', { n: clampContentWidth(settings.contentWidth) });
+
+    // 分块与阅读辅助组：策略 / 策略控件（由 updateStrategyControl 动态填充）/ 粒度 / Bionic
+    setRowLabel('strategySwitch', 'chunkStrategyLabel');
     const stratBtns = shadow.querySelectorAll('#strategySwitch .pill-btn');
     const stratKeys = ['strategyUnits', 'strategyViewport', 'strategySemantic', 'strategyCognitive'];
     stratBtns.forEach((btn, i) => { if (stratKeys[i]) btn.textContent = t(stratKeys[i]); });
-    // Row 5: strategy control (dynamic, updated by updateStrategyControl)
-    // Row 6: chunk size (moved below strategy control)
-    if (popRows[6]) {
-      const labelSpan = popRows[6].querySelector('.pop-label > span:first-child');
-      if (labelSpan) labelSpan.textContent = t('chunkSizeLabel');
-    }
+    setRowLabel('popChunkRange', 'chunkSizeLabel', '.pop-label > span:first-child');
     $('popChunkSizeVal').textContent = t('chunkSizeUnit', { n: settings.chunkSize });
+    $('bionicLabel').textContent = t('bionicLabel');
+    $('bionicHint').textContent = t('bionicHint');
+
+    // 语音与环境音组：TTS 引擎及子设置 / 语速 / 自动翻页 / 白噪音 / 白噪音音量
     syncTtsSettings();
-    // Row 8: rate
-    if (popRows[8]) {
-      const labelSpan = popRows[8].querySelector('.pop-label > span:first-child');
-      if (labelSpan) labelSpan.textContent = t('rateLabel');
-    }
+    setRowLabel('popRateRange', 'rateLabel', '.pop-label > span:first-child');
     $('popRateVal').textContent = t('rateUnit', { n: settings.ttsRate.toFixed(1) });
-    // Row 9: auto next
-    if (popRows[9]) popRows[9].querySelector('span:first-child').textContent = t('autoNextLabel');
-    // Row 10: key shortcuts
-    if (popRows[10]) {
-      popRows[10].querySelector('.pop-label span').textContent = t('keyShortcutTitle');
-      const hintDiv = popRows[10].querySelector('div[style]');
+    setRowLabel('autoNextCheck', 'autoNextLabel', 'span:first-child');
+    $('ambienceLabel').textContent = t('ambienceLabel');
+    $('ambienceHint').textContent = t('ambienceHint');
+    const ambienceKeys = { off: 'ambienceOff', rain: 'ambienceRain', fireplace: 'ambienceFireplace', white: 'ambienceWhite' };
+    shadow.querySelectorAll('#popAmbienceSelect option').forEach(opt => {
+      opt.textContent = t(ambienceKeys[opt.value]);
+    });
+    $('ambienceVolLabel').textContent = t('ambienceVolLabel');
+    $('popAmbienceVolVal').textContent = `${Math.round(settings.ambienceVolume * 100)}%`;
+
+    // 交互快捷键组（面板最底部）
+    const keyRow = rowOf('keySpaceCheck');
+    if (keyRow) {
+      keyRow.querySelector('.pop-label span').textContent = t('keyShortcutTitle');
+      const hintDiv = keyRow.querySelector('div[style]');
       if (hintDiv) hintDiv.textContent = t('keyShortcutHint');
-      const labels = popRows[10].querySelectorAll('label > span:first-child');
+      const labels = keyRow.querySelectorAll('label > span:first-child');
       if (labels[0]) labels[0].textContent = t('keySpaceLabel');
       if (labels[1]) labels[1].textContent = t('keyEnterLabel');
     }
-    // Row 11: bionic bold
-    if (popRows[11]) {
-      $('bionicLabel').textContent = t('bionicLabel');
-      $('bionicHint').textContent = t('bionicHint');
-    }
+
+    // v2.1 目录抽屉 / 全屏 / 回到顶部
+    $('tocBtn').title = t('tocBtnTitle');
+    $('tocTitle').textContent = t('tocTitle');
+    $('tocCloseBtn').title = t('tocCloseTitle');
+    $('backToTopBtn').title = t('backToTopTitle');
+    syncFullscreenBtn();
+    if (tocSource === chunks) renderToc();
 
     // Bottom bar
     $('prevBtn').textContent = t('prevBtn');
@@ -791,7 +846,7 @@
       left: -9999px;
       top: 0;
       visibility: hidden;
-      width: 720px;
+      width: ${clampContentWidth(settings.contentWidth)}px;
       padding: 36px 44px;
       font-family: ${FONTS[settings.fontFamily] || FONTS.sans};
       font-size: ${settings.fontSize}px;
@@ -1236,6 +1291,77 @@
     return chunks;
   }
 
+  // ==================== 2.5 v2.1 纯逻辑：版心 / 白噪音 / 目录 / 整体进度 ====================
+
+  // 版心宽度边界钳制：600–960px，非法值回落默认 740px
+  function clampContentWidth(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return 740;
+    return Math.round(Math.max(600, Math.min(960, num)));
+  }
+
+  // 白噪音目标增益：TTS 发声时压低到设定音量的 30%（Ducking）
+  function computeAmbienceGain(baseVolume, ttsActive) {
+    const num = Number(baseVolume);
+    const base = Number.isFinite(num) ? Math.max(0, Math.min(1, num)) : 0;
+    return ttsActive ? Math.round(base * 0.3 * 1000) / 1000 : base;
+  }
+
+  // 白噪音快捷按钮循环顺序：Off → Rain → Fireplace → White → Off（未知值回落 Off）
+  function nextAmbienceKind(kind) {
+    const cycle = ['off', 'rain', 'fireplace', 'white'];
+    return cycle[(cycle.indexOf(kind) + 1) % cycle.length];
+  }
+
+  // 跨块目录提取：扫描所有分块的 H1–H4，记录 chunkIndex / nodeIndex / 层级 / 文本 / 节点引用
+  function extractTocEntries(chunkList) {
+    const entries = [];
+    if (!Array.isArray(chunkList)) return entries;
+    chunkList.forEach((nodes, chunkIndex) => {
+      if (!Array.isArray(nodes)) return;
+      nodes.forEach((node, nodeIndex) => {
+        const tag = node && node.tagName ? String(node.tagName).toUpperCase() : '';
+        const matched = /^H([1-4])$/.exec(tag);
+        if (!matched) return;
+        const raw = String(node.innerText || node.textContent || '').trim().replace(/\s+/g, ' ');
+        if (!raw) return;
+        entries.push({
+          chunkIndex,
+          nodeIndex,
+          level: Number(matched[1]),
+          text: raw.length > 60 ? raw.slice(0, 60) + '…' : raw,
+          node
+        });
+      });
+    });
+    return entries;
+  }
+
+  // 目录当前章节：最后一个「不晚于当前阅读位置」的标题
+  function findActiveTocIndex(entries, chunkIndex, nodeIndex) {
+    if (!Array.isArray(entries) || entries.length === 0) return -1;
+    let active = -1;
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      if (entry.chunkIndex < chunkIndex || (entry.chunkIndex === chunkIndex && entry.nodeIndex <= nodeIndex)) {
+        active = i;
+      } else {
+        break;
+      }
+    }
+    return active;
+  }
+
+  // 顶部整体进度百分比：已完成块 + 当前块内滚动比例
+  function computeOverallProgress(currentIndex, total, withinRatio) {
+    const count = Number(total);
+    if (!Number.isFinite(count) || count <= 0) return 0;
+    const idx = Math.max(0, Math.min(count - 1, Math.floor(Number(currentIndex)) || 0));
+    const num = Number(withinRatio);
+    const ratio = Number.isFinite(num) ? Math.max(0, Math.min(1, num)) : 0;
+    return Math.max(0, Math.min(100, Math.round(((idx + ratio) / count) * 100)));
+  }
+
   function getChunkPreviewTitle(nodes) {
     if (!nodes || nodes.length === 0) return '';
     const heading = nodes.find(n => /^H[1-4]$/.test(n.tagName));
@@ -1421,6 +1547,9 @@
     keyEnter: false,
     rsvpWpm: 300,
     calibratedWpm: 0,
+    contentWidth: 740,
+    ambience: 'off', // 'off' | 'rain' | 'fireplace' | 'white'
+    ambienceVolume: 0.35,
     lang: 'auto'
   };
 
@@ -1467,6 +1596,142 @@
     localSentence: false,
     startWatchdog: null
   };
+
+  // ==================== 3.5 环境白噪音（纯 Web Audio 程序化合成，零音频文件） ====================
+  const ambience = { ctx: null, source: null, filters: [], gain: null, kind: 'off' };
+
+  const AMBIENCE_RECIPES = {
+    rain: [{ type: 'highpass', freq: 420 }, { type: 'lowpass', freq: 5200 }],
+    fireplace: [{ type: 'lowpass', freq: 480 }],
+    white: [{ type: 'highpass', freq: 120 }, { type: 'lowpass', freq: 8200 }]
+  };
+
+  // 生成 4 秒可无缝循环的噪声缓冲：rain=平滑白噪 / fireplace=棕噪 / white=粉噪
+  function buildNoiseBuffer(ctx, kind) {
+    const rate = ctx.sampleRate;
+    const length = Math.floor(rate * 4);
+    const fade = Math.floor(rate * 0.05);
+    const raw = new Float32Array(length + fade);
+    if (kind === 'fireplace') {
+      let last = 0;
+      for (let i = 0; i < raw.length; i++) {
+        last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+        raw[i] = last * 3.2;
+      }
+    } else if (kind === 'white') {
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < raw.length; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + w * 0.0555179;
+        b1 = 0.99332 * b1 + w * 0.0750759;
+        b2 = 0.96900 * b2 + w * 0.1538520;
+        b3 = 0.86650 * b3 + w * 0.3104856;
+        b4 = 0.55000 * b4 + w * 0.5329522;
+        b5 = -0.7616 * b5 - w * 0.0168980;
+        raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+        b6 = w * 0.115926;
+      }
+    } else {
+      let last = 0;
+      for (let i = 0; i < raw.length; i++) {
+        last = last * 0.42 + (Math.random() * 2 - 1) * 0.58;
+        raw[i] = last * 0.9;
+      }
+    }
+    const buffer = ctx.createBuffer(1, length, rate);
+    const data = buffer.getChannelData(0);
+    data.set(raw.subarray(0, length));
+    // 尾段交叉淡化回首段，loop 接缝无爆音
+    for (let i = 0; i < fade; i++) {
+      const k = i / fade;
+      data[i] = raw[i] * k + raw[length + i] * (1 - k);
+    }
+    return buffer;
+  }
+
+  function applyAmbienceGain() {
+    if (!ambience.ctx || !ambience.gain) return;
+    const target = computeAmbienceGain(settings.ambienceVolume, ttsState.isSpeaking && !ttsState.isPaused);
+    const now = ambience.ctx.currentTime;
+    const param = ambience.gain.gain;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(param.value, now);
+    param.linearRampToValueAtTime(target, now + 0.6);
+  }
+
+  function stopAmbience() {
+    if (ambience.source) {
+      try { ambience.source.stop(); } catch (_) {}
+      ambience.source.disconnect();
+      ambience.source = null;
+    }
+    ambience.filters.forEach(f => f.disconnect());
+    ambience.filters = [];
+    if (ambience.gain) {
+      ambience.gain.disconnect();
+      ambience.gain = null;
+    }
+    ambience.kind = 'off';
+  }
+
+  // 仅在用户主动开启（点击/键盘手势）时创建或恢复 AudioContext
+  function startAmbience(kind) {
+    stopAmbience();
+    const recipe = AMBIENCE_RECIPES[kind];
+    if (!recipe) return;
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) {
+      showToast(t('toastAmbienceUnsupported'));
+      return;
+    }
+    if (!ambience.ctx) ambience.ctx = new Ctor();
+    if (ambience.ctx.state === 'suspended') void ambience.ctx.resume().catch(() => {});
+    const ctx = ambience.ctx;
+    const source = ctx.createBufferSource();
+    source.buffer = buildNoiseBuffer(ctx, kind);
+    source.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    let node = source;
+    ambience.filters = recipe.map(spec => {
+      const filter = ctx.createBiquadFilter();
+      filter.type = spec.type;
+      filter.frequency.value = spec.freq;
+      filter.Q.value = 0.7;
+      node.connect(filter);
+      node = filter;
+      return filter;
+    });
+    node.connect(gain);
+    gain.connect(ctx.destination);
+    source.start(0);
+    ambience.source = source;
+    ambience.gain = gain;
+    ambience.kind = kind;
+    applyAmbienceGain();
+  }
+
+  function syncAmbience() {
+    const kind = settings.ambience || 'off';
+    if (kind === 'off') {
+      stopAmbience();
+      return;
+    }
+    if (ambience.kind === kind && ambience.source) {
+      applyAmbienceGain();
+      return;
+    }
+    startAmbience(kind);
+  }
+
+  function closeAmbience() {
+    stopAmbience();
+    const ctx = ambience.ctx;
+    ambience.ctx = null;
+    if (ctx) {
+      try { void ctx.close(); } catch (_) {}
+    }
+  }
 
   // ==================== 4. 原位聚焦模式样式 ====================
   const focusStyleEl = document.createElement('style');
@@ -1536,6 +1801,7 @@
         --letter-spacing: normal;
         --font-size: 18px;
         --topbar-h: 56px;
+        --content-width: 740px;
       }
       * { box-sizing: border-box; }
 
@@ -1722,6 +1988,137 @@
         color: var(--accent);
         font-weight: 600;
       }
+      .icon-btn.icon-only { padding: 6px 9px; font-size: 14px; line-height: 1; }
+      .icon-btn.toggled {
+        background: rgba(225, 29, 72, 0.15);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* ==================== v2.1 顶部极细整体进度条 ==================== */
+      .overall-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        z-index: 2147483647;
+        pointer-events: none;
+      }
+      .overall-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        transition: width 0.18s linear;
+      }
+
+      /* ==================== v2.1 可折叠目录抽屉 ==================== */
+      .toc-drawer {
+        position: fixed;
+        top: var(--topbar-h);
+        left: 0;
+        bottom: 0;
+        width: 286px;
+        max-width: 82vw;
+        background: var(--topbar);
+        border-right: 1px solid var(--border);
+        color: var(--text);
+        /* 必须高于 .card-backdrop(2147483646)，否则抽屉被不透明阅读舞台完全遮挡 */
+        z-index: 2147483647;
+        display: flex;
+        flex-direction: column;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+        box-shadow: 6px 0 24px rgba(0,0,0,0.18);
+      }
+      .toc-drawer.open { transform: translateX(0); }
+      .toc-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .toc-close {
+        background: none;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 13px;
+        padding: 2px 4px;
+        border-radius: 5px;
+      }
+      .toc-close:hover { color: var(--accent); }
+      .toc-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 0 24px;
+      }
+      .toc-item {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: none;
+        border: none;
+        border-left: 2px solid transparent;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 12.5px;
+        line-height: 1.5;
+        padding: 6px 12px;
+        cursor: pointer;
+        transition: color 0.15s, background 0.15s, border-color 0.15s;
+      }
+      .toc-item[data-level="1"] { color: var(--text); font-weight: 600; padding-left: 12px; }
+      .toc-item[data-level="2"] { padding-left: 24px; }
+      .toc-item[data-level="3"] { padding-left: 36px; font-size: 12px; }
+      .toc-item[data-level="4"] { padding-left: 48px; font-size: 11.5px; }
+      .toc-item:hover { color: var(--text); background: rgba(127,127,127,0.10); }
+      .toc-item.active {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        background: rgba(127,127,127,0.12);
+      }
+      .toc-empty { padding: 14px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+      /* ==================== v2.1 回到顶部 ==================== */
+      .back-to-top {
+        position: fixed;
+        right: 24px;
+        bottom: 80px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 17px;
+        line-height: 1;
+        cursor: pointer;
+        z-index: 2147483646;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease, border-color 0.15s;
+        box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+      }
+      .back-to-top.show { opacity: 1; visibility: visible; }
+      .back-to-top:hover { border-color: var(--accent); color: var(--accent); }
+
+      .cr-toc-flash { animation: crTocFlash 1.5s ease; }
+      @keyframes crTocFlash {
+        0%, 55% { background-color: var(--speak-tint); }
+        100% { background-color: transparent; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .overall-progress-fill, .toc-drawer, .back-to-top { transition: none; }
+        .cr-toc-flash { animation: none; }
+      }
 
       .settings-popover {
         position: fixed;
@@ -1747,6 +2144,7 @@
         height: 1px;
         background: var(--border);
         margin: 12px 0;
+        border: none;
       }
       .pop-label {
         display: flex;
@@ -1855,7 +2253,7 @@
 
       .card {
         width: 100%;
-        max-width: 720px;
+        max-width: var(--content-width, 740px);
         max-height: calc(100vh - var(--topbar-h) - 96px);
         overflow-y: auto;
         background-color: var(--surface);
@@ -1891,7 +2289,7 @@
 
       .scroll-card {
         width: 100%;
-        max-width: 720px;
+        max-width: var(--content-width, 740px);
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 14px;
@@ -2456,6 +2854,15 @@
       }
     </style>
 
+    <!-- 抽屉放在 topbar 之前：两者 z-index 相同，靠 DOM 顺序保证工具栏不被抽屉压住 -->
+    <aside class="toc-drawer" id="tocDrawer">
+      <div class="toc-head">
+        <span id="tocTitle">目录</span>
+        <button class="toc-close" id="tocCloseBtn" title="收起目录">✕</button>
+      </div>
+      <div class="toc-list" id="tocList"></div>
+    </aside>
+
     <div class="topbar">
       <div class="left-controls">
         <div class="pill-switch" id="modeSwitch">
@@ -2466,6 +2873,7 @@
           <button class="pill-btn" data-layout="paged">单块卡片</button>
           <button class="pill-btn" data-layout="scroll">上下流式</button>
         </div>
+        <button class="icon-btn icon-only" id="tocBtn" title="目录 (O)">☰</button>
       </div>
 
       <div class="progress-center">
@@ -2489,11 +2897,17 @@
       <div class="right-controls">
         <button class="icon-btn" id="rsvpBtn">⚡ 闪读本块</button>
         <button class="icon-btn" id="speakBtn">▶ 朗读</button>
+        <button class="icon-btn" id="ambientQuickBtn" title="环境白噪音：关闭">🌧 白噪:关</button>
         <button class="icon-btn" id="bookmarkBtn">☆ 摘录本块</button>
         <button class="icon-btn" id="exportBtn">导出笔记 (0)</button>
+        <button class="icon-btn icon-only" id="fullscreenBtn" title="全屏 (F)">⛶</button>
         <button class="icon-btn" id="settingsBtn">外观与朗读</button>
         <button class="icon-btn" id="closeBtn">退出 (ESC)</button>
       </div>
+    </div>
+
+    <div class="overall-progress" id="overallProgress">
+      <div class="overall-progress-fill" id="overallProgressFill"></div>
     </div>
 
     <div class="drift-banner hidden" id="driftBanner">
@@ -2513,7 +2927,7 @@
         </select>
       </div>
 
-      <div class="pop-divider"></div>
+      <hr class="pop-divider" />
 
       <div class="pop-row">
         <div class="pop-label"><span>配色方案</span></div>
@@ -2544,7 +2958,15 @@
         <input type="range" id="popFontRange" min="14" max="24" step="1" value="18" style="width:100%;accent-color:var(--accent);" />
       </div>
 
-      <div class="pop-divider"></div>
+      <div class="pop-row">
+        <div class="pop-label">
+          <span id="widthLabel">版心宽度</span>
+          <span id="popWidthVal">740px</span>
+        </div>
+        <input type="range" id="popWidthRange" min="600" max="960" step="20" value="740" style="width:100%;accent-color:var(--accent);cursor:pointer;" />
+      </div>
+
+      <hr class="pop-divider" />
 
       <div class="pop-row" id="strategyRow">
         <div class="pop-label"><span>分块策略</span></div>
@@ -2568,7 +2990,17 @@
         <input type="range" id="popChunkRange" min="150" max="1500" step="50" value="500" style="width:100%;accent-color:var(--accent);" />
       </div>
 
-      <div class="pop-divider"></div>
+      <hr class="pop-divider" />
+
+      <div class="pop-row">
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text);cursor:pointer;">
+          <span id="bionicLabel">英文仿生锚点（Bionic Bold）</span>
+          <input type="checkbox" id="bionicCheck" style="accent-color:var(--accent);cursor:pointer;" />
+        </label>
+        <div id="bionicHint" style="font-size:11px;color:var(--muted);margin-top:6px;">加粗英文单词前段字母辅助视线锚定；导出笔记、摘录与朗读文本保持纯净原文</div>
+      </div>
+
+      <hr class="pop-divider" />
 
       <div class="pop-row">
         <div class="pop-label"><label id="ttsEngineLabel" for="ttsEngineSelect"></label></div>
@@ -2656,7 +3088,28 @@
         <input type="checkbox" id="autoNextCheck" checked style="accent-color:var(--accent);cursor:pointer;" />
       </div>
 
-      <div class="pop-divider"></div>
+      <hr class="pop-divider" />
+
+      <div class="pop-row">
+        <div class="pop-label"><span id="ambienceLabel">环境白噪音</span></div>
+        <select id="popAmbienceSelect" class="voice-select" style="width:100%;">
+          <option value="off">关闭</option>
+          <option value="rain">细雨声</option>
+          <option value="fireplace">壁炉暖噪</option>
+          <option value="white">柔和白噪</option>
+        </select>
+        <div id="ambienceHint" style="font-size:11px;color:var(--muted);margin-top:6px;">浏览器实时合成，零音频文件；朗读时自动压低音量</div>
+      </div>
+
+      <div class="pop-row">
+        <div class="pop-label">
+          <span id="ambienceVolLabel">白噪音音量</span>
+          <span id="popAmbienceVolVal">35%</span>
+        </div>
+        <input type="range" id="popAmbienceVolRange" min="0" max="100" step="5" value="35" style="width:100%;accent-color:var(--accent);cursor:pointer;" />
+      </div>
+
+      <hr class="pop-divider" />
 
       <div class="pop-row">
         <div class="pop-label"><span>自定义翻页按键</span></div>
@@ -2672,16 +3125,6 @@
           </label>
         </div>
       </div>
-
-      <div class="pop-divider"></div>
-
-      <div class="pop-row">
-        <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text);cursor:pointer;">
-          <span id="bionicLabel">英文仿生锚点（Bionic Bold）</span>
-          <input type="checkbox" id="bionicCheck" style="accent-color:var(--accent);cursor:pointer;" />
-        </label>
-        <div id="bionicHint" style="font-size:11px;color:var(--muted);margin-top:6px;">加粗英文单词前段字母辅助视线锚定；导出笔记、摘录与朗读文本保持纯净原文</div>
-      </div>
     </div>
 
     <div class="card-backdrop" id="cardBackdrop">
@@ -2696,6 +3139,8 @@
       <span style="font-size:12px;color:var(--muted);" id="navHint">快捷键 ← / → 或 ↑ / ↓ 切换 · R 朗读</span>
       <button class="nav-btn primary" id="nextBtn">下一块 →</button>
     </div>
+
+    <button class="back-to-top" id="backToTopBtn" title="回到顶部">↑</button>
 
     <div class="toast" id="toast"></div>
 
@@ -2778,6 +3223,7 @@
     const readableFont = settings.fontFamily === 'atkinson' || settings.fontFamily === 'lexend';
     host.style.setProperty('--letter-spacing', readableFont ? '0.012em' : 'normal');
     host.style.setProperty('--font-size', `${settings.fontSize}px`);
+    host.style.setProperty('--content-width', `${clampContentWidth(settings.contentWidth)}px`);
 
     document.documentElement.style.setProperty('--cr-focus-accent', t.accent);
     document.documentElement.style.setProperty('--cr-focus-tint', t.focusTint);
@@ -2855,6 +3301,10 @@
     syncBookmarkBtnUI();
     $('exportBtn').textContent = t('exportBtn', { n: savedNotes.length });
     updateEtaUI();
+    if (tocSource !== chunks) renderToc();
+    updateOverallProgress();
+    updateBackToTop();
+    syncTocActive();
     if (currentIndex === total - 1 && !finishedRecorded) {
       finishedRecorded = true;
       recordArticleFinished();
@@ -4521,9 +4971,13 @@
   });
 
   let scrollTicking = false;
-  function onPagedCardScroll() { lastScrollAt = Date.now(); }
+  function onPagedCardScroll() {
+    lastScrollAt = Date.now();
+    scheduleScrollSync();
+  }
   function onStageScroll() {
     lastScrollAt = Date.now();
+    scheduleScrollSync();
     if (scrollTicking || settings.mode !== 'card' || settings.cardLayout !== 'scroll') return;
     scrollTicking = true;
     requestAnimationFrame(() => {
@@ -4869,6 +5323,256 @@
     updateNavHint();
   });
 
+  // ==================== 11c. 版心宽度与环境白噪音控件 ====================
+  const popWidthRange = $('popWidthRange');
+  const popWidthVal = $('popWidthVal');
+  popWidthRange.addEventListener('input', () => {
+    settings.contentWidth = clampContentWidth(popWidthRange.value);
+    popWidthVal.textContent = t('widthUnit', { n: settings.contentWidth });
+    applyThemeAndFont();
+  });
+  popWidthRange.addEventListener('change', () => saveState());
+
+  // 快捷按钮 UI：文案 / 三语 title / 非 Off 高亮激活态
+  function syncAmbientQuickBtn() {
+    const btn = $('ambientQuickBtn');
+    if (!btn) return;
+    const kind = settings.ambience || 'off';
+    const suffix = kind.charAt(0).toUpperCase() + kind.slice(1);
+    btn.textContent = t('ambientQuick' + suffix);
+    btn.title = t('ambientQuick' + suffix + 'Title');
+    btn.classList.toggle('toggled', kind !== 'off');
+  }
+
+  // 快捷按钮与设置面板下拉框的唯一写入入口：双向同步 + 即时持久化
+  function setAmbience(kind) {
+    settings.ambience = (kind === 'off' || AMBIENCE_RECIPES[kind]) ? kind : 'off';
+    const select = $('popAmbienceSelect');
+    if (select) select.value = settings.ambience;
+    syncAmbience();
+    syncAmbientQuickBtn();
+    saveState();
+  }
+
+  const popAmbienceSelect = $('popAmbienceSelect');
+  popAmbienceSelect.addEventListener('change', () => setAmbience(popAmbienceSelect.value));
+  $('ambientQuickBtn').addEventListener('click', () => setAmbience(nextAmbienceKind(settings.ambience)));
+
+  const popAmbienceVolRange = $('popAmbienceVolRange');
+  const popAmbienceVolVal = $('popAmbienceVolVal');
+  popAmbienceVolRange.addEventListener('input', () => {
+    settings.ambienceVolume = Math.max(0, Math.min(1, Number(popAmbienceVolRange.value) / 100));
+    popAmbienceVolVal.textContent = `${Math.round(settings.ambienceVolume * 100)}%`;
+    applyAmbienceGain();
+  });
+  popAmbienceVolRange.addEventListener('change', () => saveState());
+
+  // ==================== 11d. 目录大纲 / 整体进度 / 回到顶部 / 全屏 ====================
+  const tocDrawerEl = $('tocDrawer');
+  const tocListEl = $('tocList');
+  const backToTopEl = $('backToTopBtn');
+  const overallFillEl = $('overallProgressFill');
+  let tocEntries = [];
+  let tocSource = null;
+  let tocFlashEl = null;
+  let tocFlashTimer = null;
+
+  // 当前真实滚动容器（原位聚焦模式退回文档滚动元素）
+  function activeScrollContainer() {
+    if (settings.mode !== 'card') return document.scrollingElement || document.documentElement;
+    return settings.cardLayout === 'paged' ? pagedCardEl : stageScrollEl;
+  }
+
+  // 卡片内与分块节点一一对应的一级元素（流式卡片需跳过块标签）
+  function cardBlockElements(card) {
+    if (!card) return [];
+    return Array.from(card.children).filter(el => !el.classList.contains('scroll-card-tag'));
+  }
+
+  function tocEntryElement(entry) {
+    if (settings.mode !== 'card') return entry.node?.isConnected ? entry.node : null;
+    const card = settings.cardLayout === 'paged'
+      ? (entry.chunkIndex === currentIndex ? pagedCardEl : null)
+      : stageScrollEl.querySelectorAll('.scroll-card')[entry.chunkIndex];
+    return cardBlockElements(card)[entry.nodeIndex] || null;
+  }
+
+  function renderToc() {
+    tocSource = chunks;
+    tocEntries = extractTocEntries(chunks);
+    tocListEl.replaceChildren();
+    if (!tocEntries.length) {
+      const empty = document.createElement('div');
+      empty.className = 'toc-empty';
+      empty.textContent = t('tocEmpty');
+      tocListEl.append(empty);
+      return;
+    }
+    tocEntries.forEach((entry, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'toc-item';
+      btn.dataset.i = String(i);
+      btn.dataset.level = String(entry.level);
+      btn.textContent = entry.text;
+      btn.title = entry.text;
+      btn.addEventListener('click', () => jumpToTocEntry(i));
+      tocListEl.append(btn);
+    });
+    syncTocActive();
+  }
+
+  // 当前阅读位置（容器可视高度约 1/3 处）对应的块内节点序号
+  function currentBlockIndex() {
+    const inPlace = settings.mode !== 'card';
+    const blocks = inPlace ? (chunks[currentIndex] || []) : cardBlockElements(activeReaderCard());
+    if (!blocks.length) return 0;
+    const line = inPlace || settings.cardLayout === 'scroll'
+      ? window.innerHeight * 0.35
+      : (topbarEl?.offsetHeight || 64) + pagedCardEl.clientHeight * 0.3;
+    let idx = 0;
+    for (let i = 0; i < blocks.length; i++) {
+      if (blocks[i].getBoundingClientRect().top > line) break;
+      idx = i;
+    }
+    return idx;
+  }
+
+  function syncTocActive() {
+    if (!tocEntries.length) return;
+    const active = findActiveTocIndex(tocEntries, currentIndex, currentBlockIndex());
+    let activeEl = null;
+    tocListEl.querySelectorAll('.toc-item').forEach(el => {
+      const on = Number(el.dataset.i) === active;
+      el.classList.toggle('active', on);
+      if (on) activeEl = el;
+    });
+    // 抽屉展开时把当前章节保持在可见范围内
+    if (activeEl && tocDrawerEl.classList.contains('open')) {
+      const listRect = tocListEl.getBoundingClientRect();
+      const itemRect = activeEl.getBoundingClientRect();
+      if (itemRect.top < listRect.top + 4) tocListEl.scrollTop -= listRect.top + 4 - itemRect.top;
+      else if (itemRect.bottom > listRect.bottom - 4) tocListEl.scrollTop += itemRect.bottom - listRect.bottom + 4;
+    }
+  }
+
+  // 工具栏按钮与快捷键 O 的唯一入口：展开前主动重建目录，无标题文章也展示空状态
+  function toggleTocDrawer(force) {
+    const open = typeof force === 'boolean' ? force : !tocDrawerEl.classList.contains('open');
+    if (open) renderToc();
+    tocDrawerEl.classList.toggle('open', open);
+    $('tocBtn').classList.toggle('toggled', open);
+    if (open) syncTocActive();
+  }
+
+  function flashTocTarget(el) {
+    if (!el) return;
+    clearTimeout(tocFlashTimer);
+    tocFlashEl?.classList.remove('cr-toc-flash');
+    el.classList.remove('cr-toc-flash');
+    void el.offsetWidth;
+    el.classList.add('cr-toc-flash');
+    tocFlashEl = el;
+    tocFlashTimer = setTimeout(() => {
+      el.classList.remove('cr-toc-flash');
+      if (tocFlashEl === el) tocFlashEl = null;
+    }, 1600);
+  }
+
+  // 平滑滚动到目标标题（避开固定工具栏，目标落在容器 25% 处）
+  function smoothScrollTo(container, target) {
+    if (!container || !target) return;
+    const topbarH = topbarEl?.offsetHeight || 64;
+    const visibleTop = Math.max(container.getBoundingClientRect().top, topbarH);
+    const offset = target.getBoundingClientRect().top - visibleTop + container.scrollTop;
+    container.scrollTo({ top: Math.max(0, Math.round(offset - container.clientHeight * 0.25)), behavior: 'smooth' });
+  }
+
+  function jumpToTocEntry(index) {
+    const entry = tocEntries[index];
+    if (!entry) return;
+    if (entry.chunkIndex !== currentIndex) goToChunk(entry.chunkIndex, 'none', false);
+    const target = tocEntryElement(entry);
+    if (!target) return;
+    if (settings.mode === 'card') smoothScrollTo(activeScrollContainer(), target);
+    else target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    flashTocTarget(target);
+    syncTocActive();
+  }
+
+  function updateOverallProgress() {
+    const container = activeScrollContainer();
+    const max = container ? container.scrollHeight - container.clientHeight : 0;
+    const ratio = max > 4 ? Math.max(0, Math.min(1, container.scrollTop / max)) : 1;
+    // 流式/原位模式容器本身就承载全文，直接取整体滚动比例；单块模式按「已完成块 + 块内比例」
+    const wholeScroll = settings.mode !== 'card' || settings.cardLayout === 'scroll';
+    const percent = wholeScroll ? Math.round(ratio * 100) : computeOverallProgress(currentIndex, chunks.length, ratio);
+    overallFillEl.style.width = `${percent}%`;
+  }
+
+  function updateBackToTop() {
+    const container = activeScrollContainer();
+    backToTopEl.classList.toggle('show', (container?.scrollTop || 0) > 400);
+  }
+
+  function scrollReaderToTop() {
+    const container = activeScrollContainer();
+    if (!container) return;
+    if (settings.mode === 'card' && settings.cardLayout === 'paged') {
+      // 单块模式：块内已下滚则先回本块顶部，已在块顶则回到第 1 块
+      if (container.scrollTop > 8) {
+        container.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (currentIndex > 0) goToChunk(0, 'prev', true);
+      return;
+    }
+    container.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function syncFullscreenBtn() {
+    const on = document.fullscreenElement === host;
+    const btn = $('fullscreenBtn');
+    btn.classList.toggle('toggled', on);
+    btn.title = t(on ? 'fullscreenExitTitle' : 'fullscreenTitle');
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen?.().catch(() => {});
+      return;
+    }
+    if (!host.requestFullscreen) {
+      showToast(t('toastFullscreenUnsupported'));
+      return;
+    }
+    void host.requestFullscreen().catch(() => showToast(t('toastFullscreenUnsupported')));
+  }
+
+  let scrollSyncTicking = false;
+  function scheduleScrollSync() {
+    if (scrollSyncTicking) return;
+    scrollSyncTicking = true;
+    requestAnimationFrame(() => {
+      scrollSyncTicking = false;
+      if (isTearingDown) return;
+      updateOverallProgress();
+      updateBackToTop();
+      syncTocActive();
+    });
+  }
+
+  function onDocumentScrollSync() {
+    if (settings.mode === 'card') return;
+    scheduleScrollSync();
+  }
+
+  $('tocBtn').addEventListener('click', () => toggleTocDrawer());
+  $('tocCloseBtn').addEventListener('click', () => toggleTocDrawer(false));
+  backToTopEl.addEventListener('click', scrollReaderToTop);
+  $('fullscreenBtn').addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', syncFullscreenBtn);
+  window.addEventListener('scroll', onDocumentScrollSync, { passive: true });
+
   // ==================== 灯箱 Lightbox ====================
   const lightboxEl = $('crLightbox');
   const lbImgWrap = $('lbImgWrap');
@@ -5102,6 +5806,12 @@
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(active?.tagName) || active?.isContentEditable) return;
     if (active?.tagName === 'BUTTON' && [' ', 'Enter'].includes(e.key)) return;
 
+    // 全屏状态下 ESC 仅退出全屏（浏览器原生行为），不关闭阅读器
+    if (e.key === 'Escape' && document.fullscreenElement) {
+      e.stopImmediatePropagation();
+      return;
+    }
+
     if (e.key === 'Escape') {
       window.__chunkReaderCleanup();
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
@@ -5135,6 +5845,12 @@
         toggleSpeechPause();
         showToast(t(ttsState.isPaused ? 'pauseBtn' : 'resumeBtn'));
       }
+    } else if (e.key.toLowerCase() === 'o') {
+      e.preventDefault();
+      toggleTocDrawer();
+    } else if (e.key.toLowerCase() === 'f') {
+      e.preventDefault();
+      toggleFullscreen();
     } else if (e.key === '[') {
       e.preventDefault();
       settings.ttsRate = Math.max(0.5, Math.round((settings.ttsRate - 0.1) * 10) / 10);
@@ -5246,6 +5962,12 @@
       clearTimeout(driftFadeTimer);
       clearTimeout(driftPulseTimer);
       clearInPlaceMarks();
+      // v2.1：关闭白噪音音频节点 / 目录高亮定时器 / 全屏与滚动监听
+      closeAmbience();
+      clearTimeout(tocFlashTimer);
+      document.removeEventListener('fullscreenchange', syncFullscreenBtn);
+      window.removeEventListener('scroll', onDocumentScrollSync);
+      if (document.fullscreenElement === host) void document.exitFullscreen?.().catch(() => {});
     } catch (err) {
       console.warn('[ChunkReader] cleanup warning:', err);
     } finally {
@@ -5273,6 +5995,10 @@
       if (!['native', 'edge', 'kokoro', 'openai'].includes(settings.ttsEngine)) settings.ttsEngine = 'native';
       if (!chrome.runtime.getManifest().permissions.includes('offscreen')) settings.ttsEngine = 'native';
       settings.rsvpWpm = Math.max(150, Math.min(650, Number(settings.rsvpWpm) || 300));
+      // v2.1 净化：版心宽度 / 白噪音类型 / 白噪音音量
+      settings.contentWidth = clampContentWidth(settings.contentWidth);
+      if (!['off', 'rain', 'fireplace', 'white'].includes(settings.ambience)) settings.ambience = 'off';
+      settings.ambienceVolume = Math.max(0, Math.min(1, Number(settings.ambienceVolume) || 0));
     }
 
     // 解析语言设置
@@ -5293,6 +6019,12 @@
     $('bionicCheck').checked = settings.bionicBold;
     $('keySpaceCheck').checked = settings.keySpace;
     $('keyEnterCheck').checked = settings.keyEnter;
+    // v2.1 控件初值（白噪音不自动播放，须用户手势开启，遵守自动播放策略）
+    popWidthRange.value = settings.contentWidth;
+    popWidthVal.textContent = t('widthUnit', { n: settings.contentWidth });
+    popAmbienceSelect.value = settings.ambience;
+    popAmbienceVolRange.value = Math.round(settings.ambienceVolume * 100);
+    popAmbienceVolVal.textContent = `${Math.round(settings.ambienceVolume * 100)}%`;
     syncTtsSettings();
     updateNavHint();
 

@@ -13,7 +13,35 @@
 
 A zero-build, Manifest V3 browser extension for chunking long articles and reading with focus.
 
-Intelligently splits lengthy web pages into digestible chunks, supporting dual reading modes (Immersive Card & In-Place Focus), draggable progress scrubbing with preview, TTS read-aloud, ORP speed reading, adaptive time-left estimates, a local focus-stats dashboard, and Markdown note export.
+Intelligently splits lengthy web pages into digestible chunks, supporting dual reading modes (Immersive Card & In-Place Focus), draggable progress scrubbing with preview, TTS read-aloud, ORP speed reading, adaptive time-left estimates, a local focus-stats dashboard, Markdown note export, synthesized ambient noise, a collapsible outline, and native fullscreen.
+
+## What's New in v2.1.0: Ambient Immersion & Long-Article Navigation
+
+Zero new browser permissions, zero audio files added.
+
+### Ambient Noise via Pure Web Audio API
+
+- New **Ambient Noise** selector (Off / Rain / Fireplace / Soft White) and volume slider in **Appearance & TTS**, synthesized live by the browser's native `AudioContext` (brown-noise integration, pink-noise filtering, smoothed white noise with seamless looping buffers) — no MP3/OGG files shipped.
+- The AudioContext is only created/resumed on an explicit user gesture; closing the reader fully closes the context and releases every audio node.
+- **TTS ducking**: while read-aloud is playing, ambient volume smoothly fades to 30% of your setting and smoothly restores on pause/stop, so voices are never masked. Type and volume persist locally.
+
+### Adjustable Content Width
+
+- New **Content Width** slider (600–960px, default 740px) live-adjusts the `max-width` of both the single card and the flow cards, persisted across sessions; chunk measurement follows the same width.
+
+### Collapsible Table of Contents
+
+- Scans H1–H4 headings across all chunks into a lightweight left-side drawer; new outline icon in the toolbar, shortcut **O**, collapsed by default so it never covers the text.
+- Clicking a heading switches to its chunk (single-card mode) or smooth-scrolls to it (flow mode) with a brief highlight; the drawer auto-highlights the section you're reading as you scroll, and rebuilds itself after re-chunking.
+
+### Hairline Overall Progress & Back-to-Top
+
+- A fixed **3px progress line** at the very top edge (theme accent color) smoothly reflects whole-article progress — blending chunk index and in-chunk scroll in single-card mode.
+- A floating **↑** button fades in at the bottom-right after 400px of scrolling; it smooth-scrolls back to the article top (flow) or first to the chunk top, then to chunk 1 (single-card).
+
+### Native Fullscreen
+
+- New fullscreen button on the toolbar's right side (shortcut **F**, inert while an IME or text field is focused) toggles the Fullscreen API with synced active state and localized tooltips. In fullscreen, **Esc** only exits fullscreen — it never closes the reader.
 
 ## What's New in v2.0.0: Efficiency & Reading Quantification
 

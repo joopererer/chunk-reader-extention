@@ -134,18 +134,22 @@ test('history.js sends OPEN_AND_READ message on continue button click', () => {
 });
 
 // 测试 9: 版本号更新
-test('version is updated to 2.0.0', () => {
+test('version is updated to 2.1.0', () => {
   const manifest = JSON.parse(readFileSync('manifest.json', 'utf8'));
-  assert.equal(manifest.version, '2.0.0', 'manifest.json version should be 2.0.0');
+  assert.equal(manifest.version, '2.1.0', 'manifest.json version should be 2.1.0');
   
   const popupHtml = readFileSync('popup.html', 'utf8');
-  assert.ok(popupHtml.includes('v2.0.0'), 'popup.html should show v2.0.0');
+  assert.ok(popupHtml.includes('v2.1.0'), 'popup.html should show v2.1.0');
 });
 
-// 测试 10: CHANGELOG.md 包含 2.0.0 条目
-test('CHANGELOG.md includes 2.0.0 entry', () => {
+// 测试 10: CHANGELOG.md 包含 2.1.0 与 2.0.0 条目
+test('CHANGELOG.md includes 2.1.0 and 2.0.0 entries', () => {
   const changelog = readFileSync('CHANGELOG.md', 'utf8');
   
+  assert.ok(changelog.includes('## [2.1.0]'), 'Should have 2.1.0 section');
+  assert.ok(changelog.includes('环境白噪音'), 'Should mention ambient noise');
+  assert.ok(changelog.includes('目录大纲'), 'Should mention table of contents');
+  assert.ok(changelog.includes('全屏'), 'Should mention fullscreen');
   assert.ok(changelog.includes('## [2.0.0]'), 'Should have 2.0.0 section');
   assert.ok(changelog.includes('2026-12-15'), 'Should have correct date');
   assert.ok(changelog.includes('ORP'), 'Should mention ORP speed read');

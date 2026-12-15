@@ -23,6 +23,7 @@ test('speak button title follows language and playback state (idle / speaking / 
   const ctx = vm.createContext({
     $: () => btn,
     ttsState: { isSpeaking: false, isPaused: false },
+    applyAmbienceGain: () => {},
     t: key => I18N[ctx.lang][key]
   });
   vm.runInContext(extract('syncSpeakBtnUI'), ctx);
