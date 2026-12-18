@@ -2,6 +2,26 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [2.1.1] - 2026-12-18
+
+「原位聚焦滚动自动跟随与同源跨页自动续读」。零新增浏览器权限。
+
+### 新增
+
+- **原位聚焦（Spotlight）滚动自动跟随聚焦切换块**：
+  - 仅在原位聚焦模式下监听原网页滚动（150ms 防抖），采用「视口阅读线 + 滞回区间」避免边界微滚闪烁：向下滚动时下一块顶部越过视口 40% 切入，向上滚动时上一块底部越过视口 60% 切回；快速跨多块大跳滚动时自动选取距视口 38% 阅读线最近的可见块。
+  - **触底自动聚焦末块**：当页面存在可滚动空间（`scrollHeight - clientHeight > 80`）且滚至底部附近（`scrollTop + clientHeight >= scrollHeight - 24`）时，自动无感聚焦最后一块，解决末块较短无法越过 40% 线的问题；离开底部时沿用 60% 向上滞回；单屏短文不误跳尾块。
+  - **无感同步与冲突防护锁**：自动切块通过 `focusChunk(newIndex, { scroll: false })` 仅更新高亮态、顶部进度条、左侧目录当前章节与进度持久化，绝不反向调用 `scrollIntoView`；在恢复定位（`isRestoringPosition`）、退出销毁（`isTearingDown`）、TTS 朗读中以及手动点击/翻页/快捷键/目录跳转后的 600ms 冷却期内自动屏蔽。
+
+- **同源跨页自动续读（点击「下一章」自动保持阅读模式）**：
+  - 零新增权限（复用既有 `scripting` + `https://*/*` 主机权限）：阅读器启动时在 `chrome.storage.local` 写入 `autoResumeSession`，仅在用户主动关闭（关闭按钮 / `Esc` / 再次切换关闭）时清除，`pagehide` / `beforeunload` 页面跳转不清除。
+  - 跳转同源新页面（30 分钟有效期内）且正文达到分块阈值时，自动接力启动 ChunkReader，沿用上一页的阅读模式（原位聚焦 / 沉浸卡片）、外观设置与分块策略，并从新页面第 1 块开始。
+  - 内置 URL 去重与非正文排除规则，自动跳过纯首页、登录/注册/认证页、搜索页及设置/404 页面。
+
+### 测试
+
+- 新增 `tests/inplace-scroll-follow.test.cjs` 与 `tests/auto-resume.test.cjs`，覆盖滞回阈值、大跳 38% 选块、触底聚焦与单屏防误跳、冷却期/TTS 屏蔽、同源 30 分钟 TTL 与非正文排除规则。
+
 ## [2.1.0] - 2026-12-15
 
 「沉浸环境与长文导航增强」。零新增浏览器权限、零新增音频文件。

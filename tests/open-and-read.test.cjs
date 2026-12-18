@@ -134,18 +134,19 @@ test('history.js sends OPEN_AND_READ message on continue button click', () => {
 });
 
 // 测试 9: 版本号更新
-test('version is updated to 2.1.0', () => {
+test('version is updated to 2.1.1', () => {
   const manifest = JSON.parse(readFileSync('manifest.json', 'utf8'));
-  assert.equal(manifest.version, '2.1.0', 'manifest.json version should be 2.1.0');
+  assert.equal(manifest.version, '2.1.1', 'manifest.json version should be 2.1.1');
   
   const popupHtml = readFileSync('popup.html', 'utf8');
-  assert.ok(popupHtml.includes('v2.1.0'), 'popup.html should show v2.1.0');
+  assert.ok(popupHtml.includes('v2.1.1'), 'popup.html should show v2.1.1');
 });
 
-// 测试 10: CHANGELOG.md 包含 2.1.0 与 2.0.0 条目
-test('CHANGELOG.md includes 2.1.0 and 2.0.0 entries', () => {
+// 测试 10: CHANGELOG.md 包含 2.1.1、2.1.0 与 2.0.0 条目
+test('CHANGELOG.md includes 2.1.1, 2.1.0 and 2.0.0 entries', () => {
   const changelog = readFileSync('CHANGELOG.md', 'utf8');
   
+  assert.ok(changelog.includes('## [2.1.1]'), 'Should have 2.1.1 section');
   assert.ok(changelog.includes('## [2.1.0]'), 'Should have 2.1.0 section');
   assert.ok(changelog.includes('环境白噪音'), 'Should mention ambient noise');
   assert.ok(changelog.includes('目录大纲'), 'Should mention table of contents');

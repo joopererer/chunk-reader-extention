@@ -15,6 +15,21 @@ A zero-build, Manifest V3 browser extension for chunking long articles and readi
 
 Intelligently splits lengthy web pages into digestible chunks, supporting dual reading modes (Immersive Card & In-Place Focus), draggable progress scrubbing with preview, TTS read-aloud, ORP speed reading, adaptive time-left estimates, a local focus-stats dashboard, Markdown note export, synthesized ambient noise, a collapsible outline, and native fullscreen.
 
+## What's New in v2.1.1: In-Place Scroll-Follow & Same-Origin Auto-Resume
+
+Zero new browser permissions.
+
+### In-Place Focus Scroll Auto-Follow & Bottom Snap
+
+- In **In-Place Focus** mode, scrolling the original page automatically updates the active chunk highlight (150ms debounce) using a hysteresis band (**40%** downward / **60%** upward) to prevent micro-scroll flicker, and picks the visible chunk closest to the **38%** reading line during fast multi-chunk jumps.
+- Reaching the bottom of a scrollable page automatically focuses a short final chunk that cannot cross the 40% line, while single-screen short articles never jump prematurely and scrolling back up respects the 60% hysteresis.
+- Updates highlight, top progress bar, TOC active heading, and saved progress silently (`scroll: false`) without fighting scroll inertia, and automatically yields during position restore, teardown, TTS playback, and a **600ms** cooldown after manual clicks, shortcuts, or TOC jumps.
+
+### Same-Origin Cross-Page Auto-Resume
+
+- Clicking a "Next Chapter" link on the same origin automatically restores ChunkReader on the new page (within a 30-minute session window) with your previous reading mode, appearance, and chunking strategy, starting from chunk 1.
+- Only explicit user exits (Close button, **Esc**, or toggling off) end the session; `pagehide`/`beforeunload` navigations preserve it. Built-in URL deduplication, content-length threshold checks, and exclusions prevent false triggers on homepages, login, or search pages.
+
 ## What's New in v2.1.0: Ambient Immersion & Long-Article Navigation
 
 Zero new browser permissions, zero audio files added.
