@@ -13,6 +13,12 @@ const edgeRequestFilter = {
 const pendingAutoReadTabs = new Map();
 const PENDING_AUTO_READ_TTL = 60000; // 60 秒过期时间
 
+// 同源跨页自动续读会话常量与标签页去重表
+const AUTO_RESUME_SESSION_KEY = 'autoResumeSession';
+const AUTO_RESUME_TTL_MS = 30 * 60 * 1000; // 30 分钟有效
+const AUTO_RESUME_DEDUP_MS = 5000;
+const lastAutoResumedByTab = new Map();
+
 function rememberEdgeHandshake(details) {
   if (details.initiator !== chrome.runtime.getURL('').slice(0, -1) || details.statusCode === 101) return;
   const id = new URL(details.url).searchParams.get('ConnectionId');
@@ -218,9 +224,107 @@ function cleanupPendingAutoReadTabs() {
   }
 }
 
+/**
+ * 判断 URL 是否属于应排除自动续读的非正文页面（纯首页、登录/注册/认证页、搜索页等）
+ */
+function isExcludedAutoResumeUrl(url) {
+  if (!url) return true;
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return true;
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return true;
+
+  const lowerPath = (u.pathname || '/').toLowerCase();
+  if ((lowerPath === '/' || /^\/(?:index|home|default)(?:\.[a-z0-9]+)?\/?$/.test(lowerPath)) && !u.search) {
+    return true;
+  }
+  if (/(?:^|\/)(?:login|signin|sign-in|log-in|logout|register|signup|sign-up|auth|oauth|sso|account|password|reset-password|forgot-password|verify|captcha|settings|preferences|cart|checkout|404)(?:\/|$|\.)/.test(lowerPath)) {
+    return true;
+  }
+  if (/(?:^|\/)(?:search|find|query)(?:\/|$|\.)/.test(lowerPath)) {
+    return true;
+  }
+  if (lowerPath === '/' && ['q', 's', 'query', 'keyword', 'wd', 'search'].some(k => u.searchParams.has(k))) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * 判断新页面是否满足同源跨页自动续读条件（含 30 分钟 TTL、排除页与 URL 去重）
+ */
+function shouldAutoResumeUrl(url, session, now = Date.now(), lastResumed = null) {
+  if (!session || session.enabled !== true) return false;
+  if (typeof session.origin !== 'string' || typeof session.updatedAt !== 'number') return false;
+  const age = now - session.updatedAt;
+  if (age < 0 || age >= AUTO_RESUME_TTL_MS) return false;
+  if (isExcludedAutoResumeUrl(url)) return false;
+
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  if (u.origin !== session.origin) return false;
+
+  const normalized = normalizeUrl(url);
+  if (session.lastUrl && normalizeUrl(session.lastUrl) === normalized) return false;
+  if (lastResumed && lastResumed.url === normalized && now - lastResumed.at < AUTO_RESUME_DEDUP_MS) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * 尝试在同源新页面加载完成后自动接力启动阅读器
+ */
+async function maybeAutoResumeTab(tabId, url) {
+  if (!url) return false;
+  try {
+    const res = await chrome.storage.local.get(AUTO_RESUME_SESSION_KEY);
+    const session = res?.[AUTO_RESUME_SESSION_KEY];
+    if (!session) return false;
+
+    const now = Date.now();
+    if (session.enabled === true && typeof session.updatedAt === 'number' && now - session.updatedAt >= AUTO_RESUME_TTL_MS) {
+      chrome.storage.local.remove(AUTO_RESUME_SESSION_KEY).catch(() => {});
+      return false;
+    }
+
+    const lastResumed = lastAutoResumedByTab.get(tabId) || null;
+    if (!shouldAutoResumeUrl(url, session, now, lastResumed)) return false;
+
+    lastAutoResumedByTab.set(tabId, { url: normalizeUrl(url), at: now });
+
+    setTimeout(async () => {
+      try {
+        const latest = (await chrome.storage.local.get(AUTO_RESUME_SESSION_KEY))?.[AUTO_RESUME_SESSION_KEY];
+        if (!latest || latest.enabled !== true) return;
+        if (Date.now() - latest.updatedAt >= AUTO_RESUME_TTL_MS) return;
+        await chrome.scripting.executeScript({
+          target: { tabId },
+          func: (mode) => { window.__crAutoResume = { mode }; },
+          args: [latest.mode === 'focus' ? 'focus' : 'card']
+        });
+        await toggleReaderOnTab(tabId);
+      } catch (_) {
+        // 无主机权限或受限页面静默跳过
+      }
+    }, 300);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 // 监听标签页关闭，清理一次性标记
 chrome.tabs.onRemoved.addListener((tabId) => {
   pendingAutoReadTabs.delete(tabId);
+  lastAutoResumedByTab.delete(tabId);
   stopTabSpeech(tabId);
 });
 
@@ -240,6 +344,12 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
     setTimeout(() => {
       toggleReaderOnTab(tabId).catch(() => {});
     }, 300);
+    return;
+  }
+
+  // 同源跨页自动续读接力（仅在存在有效 autoResumeSession 时触发）
+  if (changeInfo.status === 'complete' && tab?.url) {
+    void maybeAutoResumeTab(tabId, tab.url);
   }
 });
 

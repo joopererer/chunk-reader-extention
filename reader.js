@@ -2,8 +2,18 @@
   const ROOT_ID = 'chunk-reader-root';
   const FOCUS_STYLE_ID = 'chunk-reader-focus-style';
 
+  const autoResumePayload = window.__crAutoResume || null;
+  if (autoResumePayload) {
+    delete window.__crAutoResume;
+  }
+
   if (window.__chunkReaderCleanup) {
-    window.__chunkReaderCleanup();
+    if (autoResumePayload) return;
+    if (window.__chunkReaderManualExit) {
+      window.__chunkReaderManualExit();
+    } else {
+      window.__chunkReaderCleanup();
+    }
     return;
   }
 
@@ -634,6 +644,24 @@
     const wordCount = wordMatches ? wordMatches.length : 0;
     
     return cjkCount + wordCount;
+  }
+
+  function meetsAutoResumeContentThreshold(blocks, minUnits = 120) {
+    if (!Array.isArray(blocks) || blocks.length === 0) return false;
+    let totalUnits = 0;
+    for (const node of blocks) {
+      if (!node || typeof node !== 'object') continue;
+      const text = (node.innerText ?? node.textContent ?? '').trim();
+      const units = countReadingUnits(text);
+      const tag = node.tagName ? String(node.tagName).toUpperCase() : '';
+      if (tag === 'IMG' || tag === 'FIGURE' || tag === 'TABLE') {
+        totalUnits += Math.max(60, units);
+      } else {
+        totalUnits += units;
+      }
+      if (totalUnits >= minUnits) return true;
+    }
+    return totalUnits >= minUnits;
   }
 
   // ==================== 3c. 原子块检测 ====================
@@ -1494,13 +1522,13 @@
         });
 
       if (rawBlocks.length === 0) {
-        alert(t('toastNoContent'));
+        if (!autoResumePayload) alert(t('toastNoContent'));
         return;
       }
     } catch (err) {
       loadingOverlay.remove();
       console.error('[ChunkReader] PDF parse error:', err);
-      alert(t('pdfParseError'));
+      if (!autoResumePayload) alert(t('pdfParseError'));
       return;
     }
   } else {
@@ -1508,7 +1536,10 @@
     const mainContainer = findMainContainer();
     rawBlocks = extractBlocks(mainContainer);
     if (rawBlocks.length === 0) {
-      alert(t('toastNoContent'));
+      if (!autoResumePayload) alert(t('toastNoContent'));
+      return;
+    }
+    if (autoResumePayload && !meetsAutoResumeContentThreshold(rawBlocks)) {
       return;
     }
   }
@@ -1580,6 +1611,11 @@
   let restoreCalibrateDeadline = 0;
   let restoreResizeObserver = null;
   let restoreCalibrateTimer = null;
+  const IN_PLACE_SCROLL_DEBOUNCE_MS = 150;
+  const IN_PLACE_MANUAL_COOLDOWN_MS = 600;
+  let inPlaceScrollTimer = null;
+  let inPlaceLastScrollY = null;
+  let inPlaceManualCooldownUntil = 0;
 
   window.__crActiveUtterance = null;
 
@@ -3269,6 +3305,38 @@
     }
   }
 
+  const AUTO_RESUME_SESSION_KEY = 'autoResumeSession';
+  function normalizeResumeUrl(url) {
+    try {
+      const u = new URL(url);
+      return u.origin + u.pathname + u.search;
+    } catch {
+      return url;
+    }
+  }
+
+  function persistAutoResumeSession() {
+    if (!chrome.runtime?.id || isTearingDown) return;
+    try {
+      chrome.storage.local.set({
+        [AUTO_RESUME_SESSION_KEY]: {
+          enabled: true,
+          origin: location.origin,
+          mode: settings.mode,
+          lastUrl: normalizeResumeUrl(location.href),
+          updatedAt: Date.now()
+        }
+      });
+    } catch (_) {}
+  }
+
+  function clearAutoResumeSession() {
+    if (!chrome.runtime?.id) return;
+    try {
+      chrome.storage.local.remove(AUTO_RESUME_SESSION_KEY);
+    } catch (_) {}
+  }
+
   function renderProgressNodes() {
     const nodesContainer = $('progressNodes');
     const total = chunks.length;
@@ -4040,6 +4108,7 @@
     if (snapshot.chunkIndex !== currentIndex) goToChunk(snapshot.chunkIndex, 'none', true);
     const jump = () => {
       if (settings.mode !== 'card') {
+        markInPlaceManualSwitch();
         chunks[currentIndex]?.[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
@@ -4741,6 +4810,162 @@
   });
 
   // ==================== 9. 原位聚焦模式 ====================
+  function getInPlaceChunkRect(nodes) {
+    if (!nodes || !nodes.length) return null;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const node of nodes) {
+      if (!node || typeof node.getBoundingClientRect !== 'function') continue;
+      if ('isConnected' in node && !node.isConnected) continue;
+      const r = node.getBoundingClientRect();
+      if (r.top < top) top = r.top;
+      if (r.bottom > bottom) bottom = r.bottom;
+    }
+    if (!Number.isFinite(top) || !Number.isFinite(bottom)) return null;
+    return { top, bottom };
+  }
+
+  function pickInPlaceScrollChunk(rects, currentIdx, viewportHeight, scrollDelta = 0, scrollMetrics = null) {
+    if (!Array.isArray(rects) || rects.length === 0 || !(viewportHeight > 0)) return currentIdx;
+    const total = rects.length;
+    const clampedIdx = Math.max(0, Math.min(total - 1, currentIdx));
+
+    if (scrollMetrics) {
+      const { scrollTop = 0, clientHeight = viewportHeight, scrollHeight = 0 } = scrollMetrics;
+      if (scrollHeight - clientHeight > 80 && scrollTop + clientHeight >= scrollHeight - 24) {
+        return total - 1;
+      }
+    }
+
+    const downLine = viewportHeight * 0.4;
+    const upLine = viewportHeight * 0.6;
+    const focusLine = viewportHeight * 0.38;
+
+    const pickNearestVisible = () => {
+      let bestIdx = -1;
+      let bestEdgeDist = Infinity;
+      let bestCenterDist = Infinity;
+      for (let i = 0; i < total; i++) {
+        const r = rects[i];
+        if (!r || r.bottom <= 0 || r.top >= viewportHeight) continue;
+        const edgeDist = r.top <= focusLine && r.bottom >= focusLine
+          ? 0
+          : (r.bottom < focusLine ? focusLine - r.bottom : r.top - focusLine);
+        const centerDist = Math.abs((r.top + r.bottom) / 2 - focusLine);
+        if (edgeDist < bestEdgeDist || (edgeDist === bestEdgeDist && centerDist < bestCenterDist)) {
+          bestEdgeDist = edgeDist;
+          bestCenterDist = centerDist;
+          bestIdx = i;
+        }
+      }
+      return bestIdx >= 0 ? bestIdx : clampedIdx;
+    };
+
+    const currRect = rects[clampedIdx];
+    const isCurrOutOfView = !currRect || currRect.bottom <= 0 || currRect.top >= viewportHeight;
+    const isBigJump = isCurrOutOfView || Math.abs(scrollDelta) >= viewportHeight * 0.8;
+    if (isBigJump) {
+      return pickNearestVisible();
+    }
+
+    if (scrollDelta >= 0 && clampedIdx + 1 < total) {
+      const nextRect = rects[clampedIdx + 1];
+      if (nextRect && nextRect.top <= downLine) {
+        if (nextRect.bottom < focusLine) return pickNearestVisible();
+        return clampedIdx + 1;
+      }
+    }
+
+    if (scrollDelta <= 0 && clampedIdx - 1 >= 0) {
+      const prevRect = rects[clampedIdx - 1];
+      if (prevRect && prevRect.bottom >= upLine) {
+        if (prevRect.top > focusLine) return pickNearestVisible();
+        return clampedIdx - 1;
+      }
+    }
+
+    return clampedIdx;
+  }
+
+  function canAutoFollowInPlaceScroll(state) {
+    if (!state) return false;
+    if (state.mode !== 'focus') return false;
+    if (state.isTearingDown || state.isRestoringPosition) return false;
+    if (state.isTtsSpeaking) return false;
+    if ((state.now ?? Date.now()) < (state.manualCooldownUntil || 0)) return false;
+    return true;
+  }
+
+  function markInPlaceManualSwitch(now = Date.now()) {
+    inPlaceManualCooldownUntil = now + IN_PLACE_MANUAL_COOLDOWN_MS;
+    clearTimeout(inPlaceScrollTimer);
+    inPlaceScrollTimer = null;
+  }
+
+  function focusChunk(nextIdx, options = {}) {
+    if (nextIdx < 0 || nextIdx >= chunks.length) return;
+    const shouldScroll = options.scroll !== false;
+    if (nextIdx !== currentIndex) {
+      flushReadingSample();
+      readingSample.chunkIdx = nextIdx;
+      readingSample.activeMs = 0;
+      if (focusPending.words > 0) flushFocusStats();
+    }
+    currentIndex = nextIdx;
+    if (shouldScroll && settings.mode !== 'card') {
+      markInPlaceManualSwitch();
+    }
+    if (settings.mode === 'card') {
+      renderCardMode('none', shouldScroll);
+    } else {
+      renderInPlaceFocus(shouldScroll);
+    }
+  }
+
+  function runInPlaceScrollFollow() {
+    const currentScrollY = window.scrollY ?? (document.scrollingElement?.scrollTop || 0);
+    const prevScrollY = inPlaceLastScrollY === null ? currentScrollY : inPlaceLastScrollY;
+    const scrollDelta = currentScrollY - prevScrollY;
+    inPlaceLastScrollY = currentScrollY;
+
+    if (!canAutoFollowInPlaceScroll({
+      mode: settings.mode,
+      isTearingDown,
+      isRestoringPosition,
+      isTtsSpeaking: ttsState.isSpeaking,
+      manualCooldownUntil: inPlaceManualCooldownUntil,
+      now: Date.now()
+    })) {
+      return;
+    }
+    if (!chunks.length) return;
+
+    const scrollEl = document.scrollingElement || document.documentElement;
+    const rects = chunks.map(nodes => getInPlaceChunkRect(nodes));
+    const scrollMetrics = scrollEl ? {
+      scrollTop: currentScrollY,
+      clientHeight: scrollEl.clientHeight || window.innerHeight,
+      scrollHeight: scrollEl.scrollHeight || 0
+    } : null;
+    const nextIdx = pickInPlaceScrollChunk(rects, currentIndex, window.innerHeight, scrollDelta, scrollMetrics);
+    if (nextIdx !== currentIndex) {
+      focusChunk(nextIdx, { scroll: false });
+    }
+  }
+
+  function scheduleInPlaceScrollFollow() {
+    if (isTearingDown || settings.mode !== 'focus') return;
+    const currentScrollY = window.scrollY ?? (document.scrollingElement?.scrollTop || 0);
+    if (inPlaceLastScrollY === null) {
+      inPlaceLastScrollY = currentScrollY;
+    }
+    clearTimeout(inPlaceScrollTimer);
+    inPlaceScrollTimer = setTimeout(() => {
+      inPlaceScrollTimer = null;
+      runInPlaceScrollFollow();
+    }, IN_PLACE_SCROLL_DEBOUNCE_MS);
+  }
+
   function clearInPlaceMarks() {
     document.body.classList.remove('cr-focus-active');
     document.documentElement.style.removeProperty('--cr-focus-accent');
@@ -4929,6 +5154,9 @@
     }
 
     currentIndex = nextIdx;
+    if (settings.mode !== 'card' && !autoContinueSpeech) {
+      markInPlaceManualSwitch();
+    }
     const afterRender = () => {
       if (session && session === ttsState.session && autoContinueSpeech) {
         continueTts(() => speakFromSentence(0, ttsState.fallback));
@@ -4957,6 +5185,7 @@
     btn.addEventListener('click', () => {
       settings.mode = btn.dataset.mode;
       syncModeButtons();
+      persistAutoResumeSession();
       goToChunk(currentIndex, 'none', true);
     });
   });
@@ -5490,6 +5719,7 @@
   function jumpToTocEntry(index) {
     const entry = tocEntries[index];
     if (!entry) return;
+    if (settings.mode !== 'card') markInPlaceManualSwitch();
     if (entry.chunkIndex !== currentIndex) goToChunk(entry.chunkIndex, 'none', false);
     const target = tocEntryElement(entry);
     if (!target) return;
@@ -5562,8 +5792,9 @@
   }
 
   function onDocumentScrollSync() {
-    if (settings.mode === 'card') return;
+    if (isTearingDown || settings.mode === 'card') return;
     scheduleScrollSync();
+    scheduleInPlaceScrollFollow();
   }
 
   $('tocBtn').addEventListener('click', () => toggleTocDrawer());
@@ -5813,7 +6044,7 @@
     }
 
     if (e.key === 'Escape') {
-      window.__chunkReaderCleanup();
+      exitReaderManually();
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       if (settings.mode === 'card' && settings.cardLayout === 'scroll') return;
       e.preventDefault();
@@ -5931,9 +6162,17 @@
   shadow.addEventListener('wheel', onWheel, { passive: false });
   document.addEventListener('wheel', onWheel, { passive: false });
 
+  function exitReaderManually() {
+    clearAutoResumeSession();
+    window.__chunkReaderCleanup?.();
+  }
+  window.__chunkReaderManualExit = exitReaderManually;
+
   window.__chunkReaderCleanup = () => {
     // 第一步：立即置销毁锁并摘除滚动监听，杜绝卸载节点/容器高度归零瞬间 saveState 覆写历史进度
     isTearingDown = true;
+    clearTimeout(inPlaceScrollTimer);
+    inPlaceScrollTimer = null;
     stageScrollEl.removeEventListener('scroll', onStageScroll);
     pagedCardEl.removeEventListener('scroll', onPagedCardScroll);
     window.removeEventListener('pagehide', onPageUnload);
@@ -5976,16 +6215,17 @@
       if (focusStyleEl?.parentNode) focusStyleEl.remove();
       if (host?.parentNode) host.remove();
       delete window.__chunkReaderCleanup;
+      delete window.__chunkReaderManualExit;
     }
   };
-  $('closeBtn').addEventListener('click', window.__chunkReaderCleanup);
-  // 页面卸载/隐藏（beforeunload / pagehide）同样走销毁锁流程，防止退出瞬间进度被覆写
+  $('closeBtn').addEventListener('click', exitReaderManually);
+  // 页面卸载/隐藏（beforeunload / pagehide）同样走销毁锁流程，防止退出瞬间进度被覆写，且绝不清除 autoResumeSession
   function onPageUnload() { window.__chunkReaderCleanup?.(); }
   window.addEventListener('pagehide', onPageUnload);
   window.addEventListener('beforeunload', onPageUnload);
 
   // ==================== 12. 初始化 ====================
-  chrome.storage.local.get(['cr_settings', pageKey], (res) => {
+  chrome.storage.local.get(['cr_settings', pageKey, AUTO_RESUME_SESSION_KEY], (res) => {
     if (res.cr_settings) {
       const { edgeGecVersion, ...saved } = res.cr_settings;
       settings = { ...settings, ...saved };
@@ -5999,6 +6239,14 @@
       settings.contentWidth = clampContentWidth(settings.contentWidth);
       if (!['off', 'rain', 'fireplace', 'white'].includes(settings.ambience)) settings.ambience = 'off';
       settings.ambienceVolume = Math.max(0, Math.min(1, Number(settings.ambienceVolume) || 0));
+    }
+
+    // 跨页自动续读：沿用上一页的阅读模式（原位聚焦 / 沉浸卡片）
+    if (autoResumePayload) {
+      const resumeMode = autoResumePayload.mode || res[AUTO_RESUME_SESSION_KEY]?.mode;
+      if (resumeMode === 'focus' || resumeMode === 'card') {
+        settings.mode = resumeMode;
+      }
     }
 
     // 解析语言设置
@@ -6078,6 +6326,9 @@
       settings.mode = 'card';
       syncModeButtons();
     }
+
+    // 阅读器启动成功：写入/刷新跨页自动续读会话
+    persistAutoResumeSession();
 
     if (settings.mode === 'card' && settings.cardLayout === 'scroll') {
       buildScrollStage();
