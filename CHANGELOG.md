@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [2.1.2] - 2026-12-19
+
+「Chrome Web Store Manifest V3 合规修复」。零新增浏览器权限。
+
+### 修复
+
+- **彻底移除远程托管代码（Blue Argon）CDN 回退 URL**：
+  - 在 `build-kokoro.mjs` 构建流程中，将 `@huggingface/transformers` 内置的 `https://cdn.jsdelivr.net/npm/@huggingface/transformers@${version}/dist/` 默认 `wasmPaths` 回退地址替换为本地打包路径 `new URL("./", import.meta.url).href`，并在构建结束时增加远程 CDN 关键字自检断言，确保 `lib/kokoro/runtime.js` 及扩展包内不再包含任何指向远程 `.js` / `.mjs` / `.wasm` 运行时脚本的 CDN URL。
+  - 保持 Kokoro 离线语音引擎完全使用本地打包的 `lib/kokoro/ort-wasm-simd-threaded.jsep.js` 与 `.wasm` 运行时文件。
+
+### 测试
+
+- 新增 `tests/mv3-compliance.test.cjs` 防呆测试：全量扫描所有打入扩展包的 JS 文件，拦截 `cdn.jsdelivr.net`、`unpkg.com`、`esm.sh` 及任何远程 `.mjs` / `.wasm` / `.js` 脚本引用，并校验 Kokoro 本地 `wasmPaths` 配置与打包资产完整性。
+
 ## [2.1.1] - 2026-12-18
 
 「原位聚焦滚动自动跟随与同源跨页自动续读」。零新增浏览器权限。

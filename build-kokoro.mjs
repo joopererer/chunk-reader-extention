@@ -30,9 +30,23 @@ await build({
           + 'if(!voice.ok)throw new Error("Missing bundled Kokoro voice");return await voice.arrayBuffer()';
         return { contents: source.slice(0, start) + local + source.slice(end + 'return n'.length) };
       });
+      plugin.onLoad({ filter: /@huggingface[\\/]transformers[\\/].*\.js$/ }, async ({ path }) => {
+        const source = await readFile(path, 'utf8');
+        if (!source.includes('cdn.jsdelivr.net')) return null;
+        const pattern = /`https:\/\/cdn\.jsdelivr\.net\/npm\/@huggingface\/transformers@\$\{[^}]+\}\/dist\/`/g;
+        if (!pattern.test(source)) {
+          throw new Error(`Review @huggingface/transformers CDN wasmPaths before upgrading: ${path}`);
+        }
+        return { contents: source.replace(pattern, 'new URL("./", import.meta.url).href') };
+      });
     }
   }]
 });
+
+const builtRuntime = await readFile(resolve(output, 'runtime.js'), 'utf8');
+if (/cdn\.jsdelivr\.net|unpkg\.com|esm\.sh/i.test(builtRuntime)) {
+  throw new Error('Built lib/kokoro/runtime.js must not contain remote CDN URLs');
+}
 
 for (const voice of voices) {
   await copyFile(`node_modules/kokoro-js/voices/${voice}.bin`, resolve(output, 'voices', `${voice}.bin`));
