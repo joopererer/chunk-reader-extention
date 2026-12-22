@@ -147,6 +147,7 @@
       rsvpCloseTitle: '关闭 (Esc)', rsvpDone: '本块闪读完成', rsvpEmpty: '当前块没有可闪读的文本', rsvpPausedBadge: '已暂停',
       tocBtnTitle: '目录大纲 (O)', tocTitle: '目录大纲', tocCloseTitle: '收起目录',
       tocEmpty: '本文未检测到 H1–H4 标题，无法生成目录。',
+      tocChunkLabel: '第 {n} 块',
       fullscreenTitle: '进入全屏 (F)', fullscreenExitTitle: '退出全屏 (F / Esc)',
       toastFullscreenUnsupported: '当前浏览器不支持全屏模式',
       backToTopTitle: '回到顶部',
@@ -258,6 +259,7 @@
       rsvpCloseTitle: 'Close (Esc)', rsvpDone: 'Chunk speed-read complete', rsvpEmpty: 'No readable text in this chunk', rsvpPausedBadge: 'Paused',
       tocBtnTitle: 'Table of contents (O)', tocTitle: 'Contents', tocCloseTitle: 'Collapse contents',
       tocEmpty: 'No H1–H4 headings found in this article, so no outline is available.',
+      tocChunkLabel: 'Chunk {n}',
       fullscreenTitle: 'Enter fullscreen (F)', fullscreenExitTitle: 'Exit fullscreen (F / Esc)',
       toastFullscreenUnsupported: 'Fullscreen is not supported in this browser',
       backToTopTitle: 'Back to top',
@@ -369,6 +371,7 @@
       rsvpCloseTitle: 'Fermer (Échap)', rsvpDone: 'Lecture éclair du bloc terminée', rsvpEmpty: 'Aucun texte lisible dans ce bloc', rsvpPausedBadge: 'En pause',
       tocBtnTitle: 'Sommaire (O)', tocTitle: 'Sommaire', tocCloseTitle: 'Réduire le sommaire',
       tocEmpty: 'Aucun titre H1–H4 détecté dans cet article : sommaire indisponible.',
+      tocChunkLabel: 'Bloc {n}',
       fullscreenTitle: 'Passer en plein écran (F)', fullscreenExitTitle: 'Quitter le plein écran (F / Échap)',
       toastFullscreenUnsupported: 'Le plein écran n’est pas pris en charge par ce navigateur',
       backToTopTitle: 'Retour en haut',
@@ -608,6 +611,168 @@
       }
       return el.innerText.trim().length > 0;
     });
+  }
+
+  // ==================== 2.9 超长单节点拆段预处理 ====================
+  // 处理传统论坛页面（如 cool18.com）中整篇长文被包裹在单个 <pre> 或 <div>/<p>/<td> 内
+  // （仅用 <br><br> 或 \n\n 分段）的情况，将其拆分为多个独立段落
+  // 设计要点：
+  //   - 纯文本快照 + 静态数组遍历，单趟执行（Single Pass）
+  //   - 不触发 layout（仅用 textContent，不用 innerText）
+  //   - 不依赖 innerHTML（避免序列化巨大 DOM）
+  //   - 安全熔断上限，防止异常 HTML 打爆内存/主线程
+  //   - 拆分后的 <p> 节点替换原网页 DOM 中的容器节点，确保原位聚焦模式可高亮/可测高
+  //   - 退出阅读器时 100% 还原原始 DOM（通过 _normalizedRestorations 追踪）
+  const _normalizedRestorations = [];
+
+  function normalizeFlatBlocks(blocks) {
+    const result = [];
+    const BR_THRESHOLD = 200;
+    const PRE_TEXT_THRESHOLD = 300;
+    const MAX_FRAGMENTS = 2000;
+    const MAX_CHILD_SCAN = 10000;
+
+    // 将拆分出的 <p> 片段插入原网页 DOM 替换原始容器，确保原位聚焦可定位/可高亮
+    function spliceIntoDOM(originalNode, newNodes) {
+      const parent = originalNode.parentNode;
+      if (!parent) return; // 已脱离 DOM 的节点无需处理
+      const nextSib = originalNode.nextSibling;
+      for (const p of newNodes) {
+        parent.insertBefore(p, originalNode);
+      }
+      parent.removeChild(originalNode);
+      _normalizedRestorations.push({ parent, originalNode, newNodes, nextSib });
+    }
+
+    for (const node of blocks) {
+      if (!node || !node.tagName) { result.push(node); continue; }
+      // 跳过已拆分的节点，防止重入
+      if (node._normalized) { result.push(node); continue; }
+
+      const tag = node.tagName.toUpperCase();
+
+      // ---- <pre>：区分代码块 vs 纯文本/小说 ----
+      if (tag === 'PRE') {
+        const hasCodeChild = node.querySelector && node.querySelector('code');
+        const text = (node.textContent || '').trim();
+        const textLen = text.length;
+
+        if (hasCodeChild || textLen < PRE_TEXT_THRESHOLD) { result.push(node); continue; }
+
+        // 代码特征检测（≥2 命中 → 保护）
+        const codeIndicators = [
+          /[{};]/,
+          /\b(function|class|const|let|var|import|export|def|return|if|else|for|while)\b/,
+          /\b(void|int|char|float|double|string|bool)\b/,
+          /=>\s*\{/,
+          /<\/?[a-z]+>/i,
+        ];
+        const codeScore = codeIndicators.filter(re => re.test(text)).length;
+        if (codeScore >= 2) { result.push(node); continue; }
+
+        // 纯文本 pre：先按空行拆分
+        const paragraphs = text.split(/\n\n+/).filter(p => p.trim().length > 0);
+        if (paragraphs.length > 1) {
+          const count = Math.min(paragraphs.length, MAX_FRAGMENTS);
+          const frags = [];
+          for (let i = 0; i < count; i++) {
+            const p = document.createElement('p');
+            p.textContent = paragraphs[i].trim();
+            p._normalized = true;
+            frags.push(p);
+          }
+          spliceIntoDOM(node, frags);
+          result.push(...frags);
+          continue;
+        }
+        // 无空行 → 按单换行拆分
+        if (textLen > PRE_TEXT_THRESHOLD * 2) {
+          const lines = text.split(/\n/).filter(l => l.trim().length > 0);
+          if (lines.length > 3) {
+            const count = Math.min(lines.length, MAX_FRAGMENTS);
+            const frags = [];
+            for (let i = 0; i < count; i++) {
+              const p = document.createElement('p');
+              p.textContent = lines[i].trim();
+              p._normalized = true;
+              frags.push(p);
+            }
+            spliceIntoDOM(node, frags);
+            result.push(...frags);
+            continue;
+          }
+        }
+        result.push(node);
+        continue;
+      }
+
+      // ---- <br> 分段的巨型容器（div/p/td/font/span 等） ----
+      if (tag === 'DIV' || tag === 'P' || tag === 'TD' || tag === 'FONT' || tag === 'SPAN') {
+        const text = (node.textContent || '').trim();
+        const textLen = text.length;
+
+        if (textLen > BR_THRESHOLD) {
+          // 直接遍历 childNodes（不创建中间数组），仅扫描前 MAX_CHILD_SCAN 个节点
+          // 仅在连续 ≥2 个 <br> 时才分段，单 <br> 的文本累积到同一段落
+          const children = node.childNodes || [];
+          const limit = Math.min(children.length, MAX_CHILD_SCAN);
+
+          const fragments = [];
+          let currentFragment = '';
+          let brCount = 0;
+
+          for (let i = 0; i < limit; i++) {
+            const child = children[i];
+            if (!child) continue;
+
+            if (child.nodeType === 1 && child.tagName === 'BR') {
+              brCount++;
+            } else {
+              const ct = (child.textContent || '').trim();
+              if (ct.length > 0) {
+                if (brCount >= 2 && currentFragment.length > 0) {
+                  // 连续 ≥2 个 <br>：开启新段落
+                  fragments.push(currentFragment.trim());
+                  currentFragment = ct;
+                  if (fragments.length >= MAX_FRAGMENTS) break;
+                } else {
+                  // 单 <br> 或开头：累积到当前段落
+                  if (currentFragment.length > 0) {
+                    currentFragment += ' ' + ct;
+                  } else {
+                    currentFragment = ct;
+                  }
+                }
+                brCount = 0;
+              }
+            }
+          }
+
+          // 添加最后一个段落
+          if (currentFragment.trim().length > 0 && fragments.length < MAX_FRAGMENTS) {
+            fragments.push(currentFragment.trim());
+          }
+
+          if (fragments.length > 1) {
+            const frags = [];
+            for (const frag of fragments) {
+              const p = document.createElement('p');
+              p.textContent = frag;
+              p._normalized = true;
+              frags.push(p);
+            }
+            spliceIntoDOM(node, frags);
+            result.push(...frags);
+            continue;
+          }
+        }
+      }
+
+      // 其他情况保持原样
+      result.push(node);
+    }
+
+    return result;
   }
 
   function getNodeReadingWeight(node) {
@@ -854,20 +1019,22 @@
     return chunks;
   }
 
-  // ==================== 3f. 策略2: 视觉视口 (viewport) - 真实DOM测量 + 双向区间约束 ====================
+  // ==================== 3f. 策略2: 视觉视口 (viewport) - 批量测量 + 纯数字累加 ====================
   function buildChunksViewport(blocks) {
     const chunks = [];
     let currentNodes = [];
     let currentHeight = 0;
     let hasOnlyHeading = false;
-    
+
     // Target height with min/max bounds for uniform card heights
-    const targetHeight = (window.innerHeight || 800) * settings.viewportRatio;
+    const topbarH = topbarEl?.offsetHeight || 64;
+    const availableH = (window.innerHeight || 800) - topbarH;
+    const targetHeight = availableH * settings.viewportRatio;
     const minHeight = targetHeight * 0.72;
     const maxHeight = targetHeight * 1.12;
     const smallTailThreshold = targetHeight * 0.25;
-    
-    // Create off-screen measurement container
+
+    // ---- Phase 1: 批量测量（一次性放入所有节点，单次循环读取高度） ----
     const measureContainer = document.createElement('div');
     measureContainer.style.cssText = `
       position: fixed;
@@ -881,10 +1048,14 @@
       line-height: 1.85;
     `;
     shadow.appendChild(measureContainer);
-    
-    function measureNodeHeight(node) {
-      measureContainer.innerHTML = '';
-      const clone = node.cloneNode(true);
+
+    // 一次性把所有节点放入测量容器
+    const wrapperNodes = [];
+    const heights = new Array(blocks.length);
+    for (let i = 0; i < blocks.length; i++) {
+      const wrapper = document.createElement('div');
+      wrapper.style.display = 'block';
+      const clone = blocks[i].cloneNode(true);
       if (clone.tagName === 'P') {
         clone.style.marginBottom = '1.15em';
       }
@@ -894,34 +1065,20 @@
         clone.style.borderLeft = '4px solid transparent';
         clone.style.paddingLeft = '12px';
       }
-      measureContainer.appendChild(clone);
-      return measureContainer.offsetHeight;
+      wrapper.appendChild(clone);
+      measureContainer.appendChild(wrapper);
+      wrapperNodes.push(wrapper);
     }
-    
-    function extractSentences(text) {
-      const sentences = [];
-      const sentenceRegex = /[^.!?。！？]+[.!?。！？]+[""')\]]?/g;
-      let match;
-      let lastIndex = 0;
-      
-      while ((match = sentenceRegex.exec(text)) !== null) {
-        sentences.push(match[0]);
-        lastIndex = sentenceRegex.lastIndex;
-      }
-      
-      if (lastIndex < text.length) {
-        sentences.push(text.slice(lastIndex));
-      }
-      
-      return sentences;
+
+    // 单次循环读取所有高度（此时只触发一次 reflow）
+    for (let i = 0; i < blocks.length; i++) {
+      heights[i] = wrapperNodes[i].offsetHeight;
     }
-    
-    function createVirtualNode(tagName, textContent) {
-      const el = document.createElement(tagName || 'p');
-      el.textContent = textContent;
-      return el;
-    }
-    
+
+    // 清理测量容器
+    shadow.removeChild(measureContainer);
+
+    // ---- Phase 2: 纯数字累加切分（零 DOM 操作） ----
     function flushChunk() {
       if (currentNodes.length > 0) {
         chunks.push(currentNodes);
@@ -929,62 +1086,77 @@
         currentHeight = 0;
       }
     }
-    
-    // Fill current chunk with sentences from a paragraph up to targetHeight
-    function fillWithSentences(node, sentences, startIndex) {
-      let i = startIndex;
+
+    // 超长段落按字符比例估算切分点（不再克隆 DOM）
+    function splitLongParagraph(nodeIdx, nodeHeight) {
+      const node = blocks[nodeIdx];
+      const text = node.innerText || node.textContent || '';
+      if (text.length === 0) return;
+
+      // 按句子拆分
+      const sentences = [];
+      const sentenceRegex = /[^.!?。！？]+[.!?。！？]+[""')\]]?/g;
+      let match;
+      let lastIndex = 0;
+      while ((match = sentenceRegex.exec(text)) !== null) {
+        sentences.push(match[0]);
+        lastIndex = sentenceRegex.lastIndex;
+      }
+      if (lastIndex < text.length) {
+        sentences.push(text.slice(lastIndex));
+      }
+
+      // 按字符比例估算每句高度（总高度 / 总字符数 × 句子字符数）
+      const totalChars = text.length;
+      const charHeight = nodeHeight / totalChars;
+
       let currentText = '';
-      
-      while (i < sentences.length) {
-        const sentence = sentences[i];
-        const testText = currentText + sentence;
-        const virtualNode = createVirtualNode(node.tagName, testText);
-        const testHeight = measureNodeHeight(virtualNode);
-        
-        if (currentHeight + testHeight > maxHeight && currentText.length > 0) {
-          // Flush current sentences as a chunk piece
-          if (currentText.length > 0) {
-            const pieceNode = createVirtualNode(node.tagName, currentText);
-            currentNodes.push(pieceNode);
-            currentHeight += measureNodeHeight(pieceNode);
-          }
+      let currentEstHeight = 0;
+
+      for (let si = 0; si < sentences.length; si++) {
+        const sentence = sentences[si];
+        const sentenceEstHeight = sentence.length * charHeight;
+
+        if (currentEstHeight + sentenceEstHeight > maxHeight && currentText.length > 0) {
+          // 切出当前累积的句子作为一块
+          const pieceNode = document.createElement(node.tagName || 'p');
+          pieceNode.textContent = currentText;
+          currentNodes.push(pieceNode);
+          currentHeight += currentEstHeight;
           flushChunk();
           currentText = sentence;
+          currentEstHeight = sentenceEstHeight;
         } else {
-          currentText = testText;
+          currentText += sentence;
+          currentEstHeight += sentenceEstHeight;
         }
-        i++;
       }
-      
-      return { consumed: i - startIndex, remainingText: currentText };
+
+      // 处理剩余
+      if (currentText.length > 0) {
+        const pieceNode = document.createElement(node.tagName || 'p');
+        pieceNode.textContent = currentText;
+        currentNodes.push(pieceNode);
+        currentHeight += currentEstHeight;
+      }
     }
 
     for (let i = 0; i < blocks.length; i++) {
       const node = blocks[i];
       const isHeading = /^H[1-4]$/.test(node.tagName);
       const isAtomic = isAtomicBlock(node);
-      const nodeHeight = measureNodeHeight(node);
+      const nodeHeight = heights[i];
 
-      // Heading Forward-Glue: if current chunk only has a heading, force-glue next node
+      // Heading Forward-Glue
       if (hasOnlyHeading) {
         if (!isHeading && !isAtomic && nodeHeight > maxHeight) {
-          // Split long paragraph, keep first piece with heading
-          const text = node.innerText || node.textContent || '';
-          const sentences = extractSentences(text);
-          const result = fillWithSentences(node, sentences, 0);
-          if (result.remainingText.length > 0) {
-            const pieceNode = createVirtualNode(node.tagName, result.remainingText);
-            currentNodes.push(pieceNode);
-            currentHeight += measureNodeHeight(pieceNode);
-          }
+          splitLongParagraph(i, nodeHeight);
         } else {
           currentNodes.push(node);
           currentHeight += nodeHeight;
         }
         hasOnlyHeading = false;
-        if (isHeading) {
-          hasOnlyHeading = true;
-        }
+        if (isHeading) hasOnlyHeading = true;
         if (currentHeight >= minHeight && !hasOnlyHeading) {
           flushChunk();
         }
@@ -1002,19 +1174,10 @@
         continue;
       }
 
-      // Ultra-tall single paragraph: split by sentences
+      // Ultra-tall single paragraph: split by sentences (字符比例估算)
       if (!isHeading && nodeHeight > maxHeight) {
-        const text = node.innerText || node.textContent || '';
-        const sentences = extractSentences(text);
-        const result = fillWithSentences(node, sentences, 0);
-        if (result.remainingText.length > 0) {
-          const pieceNode = createVirtualNode(node.tagName, result.remainingText);
-          currentNodes.push(pieceNode);
-          currentHeight += measureNodeHeight(pieceNode);
-        }
-        // Check for small tail - merge with next if too small
+        splitLongParagraph(i, nodeHeight);
         if (currentHeight < smallTailThreshold && i + 1 < blocks.length) {
-          // Continue to next iteration to absorb more content
           continue;
         }
         if (currentHeight >= minHeight) {
@@ -1025,33 +1188,19 @@
 
       // Heading lookahead
       if (isHeading && currentNodes.length > 0) {
-        const nextNode = blocks[i + 1];
-        if (nextNode) {
-          const nextHeight = measureNodeHeight(nextNode);
+        if (i + 1 < blocks.length) {
+          const nextHeight = heights[i + 1];
           if (currentHeight + nodeHeight + nextHeight > maxHeight) {
             flushChunk();
           }
         }
       }
 
-      // Check if we should fill by sentences (current < minHeight, node would exceed maxHeight)
+      // Check if we should split (current < minHeight, node would exceed maxHeight)
       if (currentHeight < minHeight && currentHeight + nodeHeight > maxHeight && !isHeading) {
-        const text = node.innerText || node.textContent || '';
-        const sentences = extractSentences(text);
-        const result = fillWithSentences(node, sentences, 0);
-        if (result.remainingText.length > 0) {
-          const pieceNode = createVirtualNode(node.tagName, result.remainingText);
-          // Check if remaining is a small tail
-          const remainingHeight = measureNodeHeight(pieceNode);
-          if (remainingHeight < smallTailThreshold) {
-            // Absorb remaining into current chunk
-            currentNodes.push(pieceNode);
-            currentHeight += remainingHeight;
-          } else {
-            // Keep remaining for next chunk - create a virtual block for it
-            const nextBlock = createVirtualNode(node.tagName, result.remainingText);
-            blocks.splice(i + 1, 0, nextBlock);
-          }
+        splitLongParagraph(i, nodeHeight);
+        if (currentHeight < smallTailThreshold && i + 1 < blocks.length) {
+          continue;
         }
         if (currentHeight >= minHeight) {
           flushChunk();
@@ -1070,7 +1219,7 @@
       if (isHeading && currentNodes.length === 1) {
         hasOnlyHeading = true;
       }
-      
+
       // Flush when we've reached at least minHeight
       if (currentHeight >= minHeight && !hasOnlyHeading) {
         flushChunk();
@@ -1078,8 +1227,7 @@
     }
 
     flushChunk();
-    shadow.removeChild(measureContainer);
-    
+
     return chunks;
   }
 
@@ -1533,8 +1681,18 @@
     }
   } else {
     // 非 PDF 页面：使用原有逻辑
+    console.time('[ChunkReader] extractBlocks');
     const mainContainer = findMainContainer();
     rawBlocks = extractBlocks(mainContainer);
+    console.timeEnd('[ChunkReader] extractBlocks');
+    console.log('[ChunkReader] rawBlocks after extract:', rawBlocks.length);
+    
+    // 预处理：拆分超长单节点（传统论坛 <br> 分段 / 纯文本 <pre>）
+    console.time('[ChunkReader] normalizeFlatBlocks');
+    rawBlocks = normalizeFlatBlocks(rawBlocks);
+    console.timeEnd('[ChunkReader] normalizeFlatBlocks');
+    console.log('[ChunkReader] rawBlocks after normalize:', rawBlocks.length);
+    
     if (rawBlocks.length === 0) {
       if (!autoResumePayload) alert(t('toastNoContent'));
       return;
@@ -3268,6 +3426,37 @@
       el.classList.toggle('active', el.dataset.theme === settings.theme);
     });
     $('fontSelect').value = settings.fontFamily;
+  }
+
+  // ==================== 排版变量变化后的联动处理 ====================
+  // viewport 策略依赖像素测量，字号/宽度/字体/窗口变化后需防抖重分块；
+  // 其他策略（units/semantic/cognitive）纯文本计量，仅重渲染当前块校准锚点。
+  let _relayoutTimer = null;
+  function scheduleRelayoutRechunk() {
+    clearTimeout(_relayoutTimer);
+    _relayoutTimer = setTimeout(() => {
+      _relayoutTimer = null;
+      const strategy = settings.chunkStrategy || 'units';
+      if (strategy === 'viewport') {
+        // 视口策略：字号/宽度/字体/窗口变化均影响像素高度，需重新测量分块
+        const ratio = chunks.length > 1 ? currentIndex / (chunks.length - 1) : 0;
+        chunks = buildChunks(rawBlocks, settings.chunkSize);
+        currentIndex = Math.min(Math.round(ratio * (chunks.length - 1)), chunks.length - 1);
+        renderProgressNodes();
+        if (settings.cardLayout === 'scroll') buildScrollStage();
+        goToChunk(currentIndex, 'none', true);
+        updateProgressUI();
+      } else {
+        // 纯文本策略：CSS 变量已由 applyThemeAndFont 更新，仅需重渲染当前块校准锚点
+        if (settings.mode === 'card') {
+          if (settings.cardLayout === 'scroll') buildScrollStage();
+          renderCardMode('none', true);
+        } else {
+          renderInPlaceFocus(true);
+        }
+        updateProgressUI();
+      }
+    }, 200);
   }
 
   function saveState() {
@@ -5294,6 +5483,7 @@
   $('fontSelect').addEventListener('change', (e) => {
     settings.fontFamily = e.target.value;
     applyThemeAndFont();
+    scheduleRelayoutRechunk();
     saveState();
   });
 
@@ -5303,6 +5493,7 @@
     settings.fontSize = Number(popFontRange.value);
     popFontVal.textContent = t('fontSizeUnit', { n: settings.fontSize });
     applyThemeAndFont();
+    scheduleRelayoutRechunk();
   });
   popFontRange.addEventListener('change', () => saveState());
 
@@ -5559,6 +5750,7 @@
     settings.contentWidth = clampContentWidth(popWidthRange.value);
     popWidthVal.textContent = t('widthUnit', { n: settings.contentWidth });
     applyThemeAndFont();
+    scheduleRelayoutRechunk();
   });
   popWidthRange.addEventListener('change', () => saveState());
 
@@ -5631,6 +5823,44 @@
     tocEntries = extractTocEntries(chunks);
     tocListEl.replaceChildren();
     if (!tocEntries.length) {
+      // 兜底：无 H1–H4 且总块数 >= 2 时，按分块生成简易目录
+      const validChunks = chunks.filter(c => Array.isArray(c) && c.length > 0);
+      if (validChunks.length >= 2) {
+        tocEntries = [];
+        validChunks.forEach((nodes, vi) => {
+          // 找到该 valid chunk 在原始 chunks 中的真实索引
+          let realIdx = 0, seen = 0;
+          for (let ci = 0; ci < chunks.length; ci++) {
+            if (Array.isArray(chunks[ci]) && chunks[ci].length > 0) {
+              if (seen === vi) { realIdx = ci; break; }
+              seen++;
+            }
+          }
+          const firstNode = nodes[0];
+          const raw = String(firstNode?.innerText || firstNode?.textContent || '').trim().replace(/\s+/g, ' ');
+          const preview = raw.length > 14 ? raw.slice(0, 14) + '…' : (raw || '—');
+          tocEntries.push({
+            chunkIndex: realIdx,
+            nodeIndex: 0,
+            level: 1,
+            text: `${t('tocChunkLabel', { n: vi + 1 })} · ${preview}`,
+            node: firstNode,
+            _fallback: true
+          });
+        });
+        tocEntries.forEach((entry, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'toc-item';
+          btn.dataset.i = String(i);
+          btn.dataset.level = '1';
+          btn.textContent = entry.text;
+          btn.title = entry.text;
+          btn.addEventListener('click', () => jumpToTocEntry(i));
+          tocListEl.append(btn);
+        });
+        syncTocActive();
+        return;
+      }
       const empty = document.createElement('div');
       empty.className = 'toc-empty';
       empty.textContent = t('tocEmpty');
@@ -6177,6 +6407,8 @@
     pagedCardEl.removeEventListener('scroll', onPagedCardScroll);
     window.removeEventListener('pagehide', onPageUnload);
     window.removeEventListener('beforeunload', onPageUnload);
+    window.removeEventListener('resize', scheduleRelayoutRechunk);
+    clearTimeout(_relayoutTimer);
     try {
       stopSpeaking(true);
       if (subscribedToKokoro) void sendTts('KOKORO_UNSUBSCRIBE');
@@ -6201,6 +6433,19 @@
       clearTimeout(driftFadeTimer);
       clearTimeout(driftPulseTimer);
       clearInPlaceMarks();
+      // 还原 normalizeFlatBlocks 拆分的 DOM：移除新 <p>，插回原始容器节点
+      try {
+        for (const entry of _normalizedRestorations) {
+          const { parent, originalNode, newNodes, nextSib } = entry;
+          for (const n of newNodes) {
+            if (n.parentNode) n.parentNode.removeChild(n);
+          }
+          parent.insertBefore(originalNode, nextSib || null);
+        }
+        _normalizedRestorations.length = 0;
+      } catch (e) {
+        console.warn('[ChunkReader] restore normalized DOM warning:', e);
+      }
       // v2.1：关闭白噪音音频节点 / 目录高亮定时器 / 全屏与滚动监听
       closeAmbience();
       clearTimeout(tocFlashTimer);
@@ -6223,6 +6468,9 @@
   function onPageUnload() { window.__chunkReaderCleanup?.(); }
   window.addEventListener('pagehide', onPageUnload);
   window.addEventListener('beforeunload', onPageUnload);
+
+  // 窗口 resize：viewport 策略需防抖重分块，其他策略仅校准锚点
+  window.addEventListener('resize', scheduleRelayoutRechunk, { passive: true });
 
   // ==================== 12. 初始化 ====================
   chrome.storage.local.get(['cr_settings', pageKey, AUTO_RESUME_SESSION_KEY], (res) => {
@@ -6276,7 +6524,16 @@
     syncTtsSettings();
     updateNavHint();
 
-    chunks = buildChunks(rawBlocks, settings.chunkSize);
+    console.time('[ChunkReader] buildChunks');
+    console.log('[ChunkReader] buildChunks: strategy=' + settings.chunkStrategy + ', rawBlocks=' + rawBlocks.length);
+    try {
+      chunks = buildChunks(rawBlocks, settings.chunkSize);
+      console.timeEnd('[ChunkReader] buildChunks');
+      console.log('[ChunkReader] chunks built:', chunks.length);
+    } catch (err) {
+      console.error('[ChunkReader] buildChunks error:', err);
+      chunks = [];
+    }
     renderProgressNodes();
 
     let restoredAnchorIndex = -1;
@@ -6340,7 +6597,15 @@
       isRestoringPosition = true;
       userScrolledSinceRestore = false;
     }
-    goToChunk(currentIndex, 'none', !willRestoreAnchor);
+    console.time('[ChunkReader] goToChunk(init)');
+    console.log('[ChunkReader] goToChunk: currentIndex=' + currentIndex + ', chunks.length=' + chunks.length);
+    try {
+      goToChunk(currentIndex, 'none', !willRestoreAnchor);
+      console.timeEnd('[ChunkReader] goToChunk(init)');
+    } catch (err) {
+      console.error('[ChunkReader] goToChunk error:', err);
+      console.timeEnd('[ChunkReader] goToChunk(init)');
+    }
     if (!isRestoringPosition) return;
 
     // 解锁恢复：恢复滚动采样并持久化最终位置（销毁期间不得解锁覆写）

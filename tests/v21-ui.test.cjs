@@ -131,7 +131,7 @@ test('toc drawer stacks above the reading stage and slides in without clipping',
 test('renderToc shows a trilingual empty state when the article has no H1-H4', () => {
   const list = fakeList();
   const ctx = load(['extractTocEntries', 'renderToc'], {
-    chunks: [[{ tagName: 'P', innerText: '正文' }], [{ tagName: 'H5', innerText: '五级标题不计入' }], null],
+    chunks: [[{ tagName: 'P', innerText: '正文' }], null],
     tocListEl: list,
     document: fakeDocument,
     syncTocActive: () => {},
@@ -146,7 +146,39 @@ test('renderToc shows a trilingual empty state when the article has no H1-H4', (
     assert.equal(list.children[0].className, 'toc-empty');
     assert.equal(list.children[0].textContent, I18N[lang].tocEmpty);
     assert.ok(I18N[lang].tocEmpty.length > 0);
+    list.replaceChildren();
   }
+});
+
+test('renderToc fallback generates chunk-based TOC when no H1-H4 and >= 2 chunks', () => {
+  const list = fakeList();
+  const ctx = load(['extractTocEntries', 'renderToc'], {
+    chunks: [
+      [{ tagName: 'P', innerText: '第一段正文内容，测试兜底目录生成' }],
+      [{ tagName: 'P', innerText: '第二段正文内容，继续测试兜底功能' }],
+      [{ tagName: 'P', innerText: '第三段比较短的文本' }]
+    ],
+    tocListEl: list,
+    document: fakeDocument,
+    syncTocActive: () => {},
+    jumpToTocEntry: () => {},
+    lang: 'zh_CN',
+    t: (key, vars) => {
+      let s = I18N[ctx.lang][key];
+      if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+      return s;
+    }
+  });
+  vm.runInContext('var tocSource = null, tocEntries = [];', ctx);
+  vm.runInContext('renderToc()', ctx);
+  assert.equal(list.children.length, 3);
+  assert.equal(list.children[0].className, 'toc-item');
+  assert.ok(list.children[0].textContent.includes('第 1 块'));
+  assert.ok(list.children[1].textContent.includes('第 2 块'));
+  assert.ok(list.children[2].textContent.includes('第 3 块'));
+  // 验证预览文本包含块首句的前几个字符
+  assert.ok(list.children[0].textContent.includes('第一段正文内容'));
+  assert.ok(list.children[2].textContent.includes('第三段比较短的文本'));
 });
 
 test('clicking TOC on a heading-less article still opens the drawer with visible feedback', () => {

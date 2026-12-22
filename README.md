@@ -63,7 +63,7 @@ Zero new browser permissions, zero audio files added.
 ### RSVP Speed Read Overlay (ORP)
 
 - New **"⚡ Speed Read"** button in the card toolbar (shortcut **Shift+S**) opens a clean, centered RSVP modal that adapts to all four themes. The original card DOM is untouched — closing or finishing the chunk returns you seamlessly to your exact reading position.
-- English words are aligned on the **Optimal Recognition Point** (~30% into the word: 1 letter → 1st, 2–5 → 2nd, 6–9 → 3rd, 10–13 → 4th, 14+ → 5th), with the ORP letter highlighted in coral on the central crosshair.
+- English words are aligned on the **Optimal Recognition Point** (\~30% into the word: 1 letter → 1st, 2–5 → 2nd, 6–9 → 3rd, 10–13 → 4th, 14+ → 5th), with the ORP letter highlighted in coral on the central crosshair.
 - Chinese/CJK text is split into semantic 2–3 character groups (breaking at punctuation) with the center character on the crosshair; code blocks and media become compact placeholders like `[Code block skipped]`.
 - **150–650 WPM** slider (default 300, persisted). Natural rhythm pauses: commas/semicolons 1.4x, sentence ends/paragraph breaks 2.0x, long words (≥10 letters) 1.25x.
 - **Space** pause/resume, **←/→** jump ±5 words, **Esc** exit; a per-chunk progress bar runs along the bottom.
@@ -72,7 +72,7 @@ Zero new browser permissions, zero audio files added.
 
 - The reader samples your real effective reading speed (EWPM) from focused dwell time per chunk — tab-away and >60s idle time are excluded — smoothed with a moving average (cold start: 350 CJK chars/min, 220 latin words/min).
 - While TTS is speaking, the estimate follows the current speech rate. Your calibrated base speed (`calibratedWpm`) persists locally.
-- Next to the top progress indicator (Chunk 3/7 · 43%) a live estimate appears: **· ~4 min left** or **· < 1 min left**, updating as you navigate.
+- Next to the top progress indicator (Chunk 3/7 · 43%) a live estimate appears: **· \~4 min left** or **· < 1 min left**, updating as you navigate.
 
 ### Local Focus Stats Dashboard & Full Notes Export
 
@@ -103,7 +103,7 @@ Zero new browser permissions, zero audio files added.
 ### Legible Fonts & Bionic Bold
 
 - New font presets: **Atkinson Hyperlegible** and **Lexend** (local installs first, high-legibility sans-serif fallback).
-- A new, off-by-default **Bionic Bold** toggle at the bottom of the appearance panel bolds the first ~40% of English words (length ≥3) in the view layer only; CJK characters, code blocks, formulas and links are skipped.
+- A new, off-by-default **Bionic Bold** toggle at the bottom of the appearance panel bolds the first \~40% of English words (length ≥3) in the view layer only; CJK characters, code blocks, formulas and links are skipped.
 - Markdown export, text excerpts and TTS input always stay pristine — never any bold tags.
 
 ## Key Features (v1.0.0)
@@ -165,7 +165,7 @@ The engines share sentence highlighting, speed controls, pause and resume, and o
 
 ### Reading History & Notes Manager
 
-- **Standalone history page** (`history.html`): Full theme support (4 themes), trilingual UI (zh_CN / en / fr), cross-tab real-time sync for theme, language, and progress.
+- **Standalone history page** (`history.html`): Full theme support (4 themes), trilingual UI (zh\_CN / en / fr), cross-tab real-time sync for theme, language, and progress.
 - **Stats dashboard**: Total articles read, completed count, and total notes.
 - **Search & filter**: Real-time search by title or URL, filter capsules (All / Reading / Done / With Notes).
 - **Progress cards**: Article title (click to open original page), domain & relative time, visual progress bar with percentage, notes badge.
@@ -211,17 +211,17 @@ The engines share sentence highlighting, speed controls, pause and resume, and o
 
 ### Keyboard Shortcuts
 
-| Key | Action |
-|-----|--------|
-| `Alt+Shift+R` | Toggle ChunkReader on current page (global shortcut) |
-| `←` / `→` | Navigate previous / next chunk |
-| `R` | Start / pause read-aloud |
-| `P` | Pause / resume read-aloud |
-| `[` / `]` | Decrease / increase TTS speed by 0.1x |
-| `B` | Bookmark current chunk to notes |
-| `Shift+S` | Speed-read current chunk (RSVP overlay) |
-| `Space` / `←` `→` / `Esc` (in RSVP) | Pause & resume / jump ±5 words / exit overlay |
-| `ESC` | Exit reading mode |
+| Key                                 | Action                                               |
+| ----------------------------------- | ---------------------------------------------------- |
+| `Alt+Shift+R`                       | Toggle ChunkReader on current page (global shortcut) |
+| `←` / `→`                           | Navigate previous / next chunk                       |
+| `R`                                 | Start / pause read-aloud                             |
+| `P`                                 | Pause / resume read-aloud                            |
+| `[` / `]`                           | Decrease / increase TTS speed by 0.1x                |
+| `B`                                 | Bookmark current chunk to notes                      |
+| `Shift+S`                           | Speed-read current chunk (RSVP overlay)              |
+| `Space` / `←` `→` / `Esc` (in RSVP) | Pause & resume / jump ±5 words / exit overlay        |
+| `ESC`                               | Exit reading mode                                    |
 
 ## Project Structure
 
