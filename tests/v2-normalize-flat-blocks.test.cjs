@@ -582,3 +582,419 @@ test('normalizeFlatBlocks: DOM restoration preserves original container and chil
   assert.ok(body.childNodes.includes(pre), 'original pre should be back');
   assert.equal(pre.textContent, fullText, 'original pre textContent should be preserved');
 });
+
+// ==================== 测试 15: FrontPage 单一 <p><font> 包裹层穿透拆段与无损还原 ====================
+test('normalizeFlatBlocks: unwraps single <font> inside <p> (FrontPage style) and restores intact', () => {
+  const fn = extractNormalizeFlatBlocks();
+
+  function createConnectedMockNode(tagName, textContent, children = [], attributes = {}) {
+    const node = {
+      tagName: tagName.toUpperCase(),
+      textContent,
+      innerText: textContent,
+      childNodes: [...children],
+      children: children.filter(c => c.nodeType === 1),
+      nodeType: 1,
+      parentNode: null,
+      nextSibling: null,
+      attributes,
+      _attributes: {},
+      setAttribute(k, v) { this._attributes[k] = v; },
+      removeAttribute(k) { delete this._attributes[k]; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      insertBefore(newChild, refChild) {
+        newChild.parentNode = this;
+        const idx = refChild ? this.childNodes.indexOf(refChild) : this.childNodes.length;
+        if (idx >= 0) this.childNodes.splice(idx, 0, newChild);
+        else this.childNodes.push(newChild);
+        for (let i = 0; i < this.childNodes.length; i++) {
+          this.childNodes[i].nextSibling = this.childNodes[i + 1] || null;
+        }
+        return newChild;
+      },
+      removeChild(child) {
+        const idx = this.childNodes.indexOf(child);
+        if (idx >= 0) this.childNodes.splice(idx, 1);
+        child.parentNode = null;
+        for (let i = 0; i < this.childNodes.length; i++) {
+          this.childNodes[i].nextSibling = this.childNodes[i + 1] || null;
+        }
+        return child;
+      },
+      appendChild(child) {
+        child.parentNode = this;
+        this.childNodes.push(child);
+        return child;
+      }
+    };
+    for (const child of children) child.parentNode = node;
+    return node;
+  }
+
+  function createText(text) {
+    return { nodeType: 3, textContent: text, parentNode: null, nextSibling: null };
+  }
+
+  function createBr() {
+    return { nodeType: 1, tagName: 'BR', textContent: '', parentNode: null, nextSibling: null };
+  }
+
+  const p1 = '第一段文字內容：這是早期 Microsoft FrontPage 靜態網頁常見的排版方式，整篇文章都包裹在同一個段落與字型標籤中，並以連續換行來區隔不同的段落內容。'.repeat(2);
+  const p2 = '第二段文字內容：如果閱讀器沒有先穿透純排版內聯容器，就會誤以為這裡只有一段長文字，導致無法正確拆分為多個適合分段閱讀的段落。'.repeat(2);
+  const p3 = '第三段文字內容：透過穿透字型標籤並掃描內部的雙重換行，閱讀器可以無損地拆出多個獨立段落，並在退出時完整還原原始網頁結構。'.repeat(2);
+
+  const font = createConnectedMockNode(
+    'font',
+    p1 + p2 + p3,
+    [
+      createText(p1),
+      createBr(),
+      createBr(),
+      createText(p2),
+      createBr(),
+      createBr(),
+      createText(p3),
+    ],
+    { face: '標楷體' }
+  );
+
+  // 外层仅 1 个 <p> 包裹 1 个 <font>（并带有空白文本节点模拟真实 HTML 缩进）
+  const p = createConnectedMockNode('p', font.textContent, [createText('\n  '), font, createText('\n')]);
+  const body = createConnectedMockNode('body', '', []);
+  body.insertBefore(p, null);
+
+  assert.ok(p.textContent.length > 300, `expected 300+ chars, got ${p.textContent.length}`);
+
+  const restorations = [];
+  const ctx = vm.createContext({
+    _normalizedRestorations: restorations,
+    document: {
+      createElement(tag) {
+        return createConnectedMockNode(tag, '', []);
+      }
+    }
+  });
+  vm.runInContext(fn, ctx);
+
+  ctx.blocks = [p];
+  const result = vm.runInContext('normalizeFlatBlocks(blocks)', ctx);
+
+  // 成功穿透 <font> 拆出 3 个 <p>
+  assert.equal(result.length, 3, `should split into 3 <p> paragraphs, got ${result.length}`);
+  assert.equal(result[0].tagName, 'P');
+  assert.equal(result[0].textContent, p1);
+  assert.equal(result[1].textContent, p2);
+  assert.equal(result[2].textContent, p3);
+  for (const node of result) {
+    assert.equal(node._normalized, true, 'each split paragraph should carry _normalized flag');
+    assert.equal(node.parentNode, body, 'split paragraphs should be spliced into body');
+  }
+
+  // 验证原外层 <p> 已被替换，且还原逻辑能完整恢复 <p><font>...</font></p>
+  assert.ok(!body.childNodes.includes(p), 'original <p> should be replaced in DOM');
+  assert.equal(restorations.length, 1, 'should record one restoration entry');
+  assert.equal(restorations[0].originalNode, p, 'restoration entry should reference outer <p>');
+
+  for (const entry of restorations) {
+    for (const n of entry.newNodes) {
+      if (n.parentNode) n.parentNode.removeChild(n);
+    }
+    entry.parent.insertBefore(entry.originalNode, entry.nextSib || null);
+  }
+  assert.ok(body.childNodes.includes(p), 'original <p> should be restored into body');
+  assert.ok(p.childNodes.includes(font), 'original <font> inside <p> should remain intact');
+
+  // 确认 reader.js 在执行 normalizeFlatBlocks 之后才进行空内容拦截
+  const checkOrder = reader.match(
+    /rawBlocks\s*=\s*normalizeFlatBlocks\(rawBlocks\);[\s\S]*?if\s*\(rawBlocks\.length\s*===\s*0\)\s*\{\s*if\s*\(!autoResumePayload\)\s*alert\(t\('toastNoContent'\)\);/
+  );
+  assert.ok(checkOrder, 'toastNoContent guard must run after normalizeFlatBlocks');
+});
+
+// ==================== 测试 16: vin.dynalias.com 最小骨架全链路（findMainContainer → extractBlocks → normalizeFlatBlocks） ====================
+test('full pipeline: vin.dynalias.com skeleton extracts >=1 block and normalizes into >=3 <p> paragraphs', () => {
+  const findMainFn = reader.match(/function findMainContainer\(\)[\s\S]+?\n  \}/);
+  const meaningfulImgFn = reader.match(/function isMeaningfulImage\(img\)[\s\S]+?\n  \}/);
+  const extractFn = reader.match(/function extractBlocks\(container\)[\s\S]+?\n  \}/);
+  const normalizeFn = extractNormalizeFlatBlocks();
+  assert.ok(findMainFn && meaningfulImgFn && extractFn, 'findMainContainer/isMeaningfulImage/extractBlocks must exist');
+
+  function makeEl(tag, children = [], opts = {}) {
+    const tagName = tag.toUpperCase();
+    const el = {
+      nodeType: 1,
+      tagName,
+      children: [],
+      childNodes: [],
+      parentNode: null,
+      nextSibling: null,
+      offsetParent: opts.offsetParent === undefined ? {} : opts.offsetParent,
+      attributes: opts.attributes || {},
+      get textContent() {
+        if (opts.text !== undefined) return opts.text;
+        return this.childNodes.map(c => c.textContent || '').join('');
+      },
+      set textContent(v) {
+        opts.text = v;
+        this.childNodes = [];
+        this.children = [];
+      },
+      get innerText() {
+        return opts.innerText !== undefined ? opts.innerText : this.textContent;
+      },
+      getAttribute(k) { return this.attributes[k] ?? null; },
+      matches(sel) {
+        const parts = sel.split(',').map(s => s.trim().toUpperCase());
+        return parts.includes(this.tagName);
+      },
+      closest(sel) {
+        let cur = this;
+        const selectors = sel.split(',').map(s => s.trim().toLowerCase());
+        while (cur && cur.nodeType === 1) {
+          for (const s of selectors) {
+            if (s.startsWith('.') || s.startsWith('#')) continue;
+            if (cur.tagName.toLowerCase() === s) return cur;
+          }
+          cur = cur.parentNode;
+        }
+        return null;
+      },
+      contains(target) {
+        let cur = target;
+        while (cur) {
+          if (cur === this) return true;
+          cur = cur.parentNode;
+        }
+        return false;
+      },
+      querySelector(sel) {
+        return this.querySelectorAll(sel)[0] || null;
+      },
+      querySelectorAll(sel) {
+        const trimmed = sel.trim();
+        if (trimmed.startsWith(':scope > ')) {
+          const target = trimmed.slice(':scope > '.length).trim().toUpperCase();
+          return this.childNodes.filter(c => c.nodeType === 1 && c.tagName === target);
+        }
+        const allowed = new Set(
+          trimmed.split(',')
+            .map(s => s.trim().toLowerCase())
+            .filter(s => s && !s.startsWith('.') && !s.startsWith('#') && !s.startsWith('['))
+            .map(s => s.toUpperCase())
+        );
+        const out = [];
+        const walk = (n) => {
+          for (const c of n.childNodes) {
+            if (c.nodeType !== 1) continue;
+            if (allowed.has(c.tagName)) out.push(c);
+            walk(c);
+          }
+        };
+        walk(this);
+        return out;
+      },
+      insertBefore(newChild, refChild) {
+        newChild.parentNode = this;
+        const idx = refChild ? this.childNodes.indexOf(refChild) : this.childNodes.length;
+        if (idx >= 0) this.childNodes.splice(idx, 0, newChild);
+        else this.childNodes.push(newChild);
+        this.children = this.childNodes.filter(c => c.nodeType === 1);
+        for (let i = 0; i < this.childNodes.length; i++) {
+          this.childNodes[i].nextSibling = this.childNodes[i + 1] || null;
+        }
+        return newChild;
+      },
+      removeChild(child) {
+        const idx = this.childNodes.indexOf(child);
+        if (idx >= 0) this.childNodes.splice(idx, 1);
+        child.parentNode = null;
+        this.children = this.childNodes.filter(c => c.nodeType === 1);
+        for (let i = 0; i < this.childNodes.length; i++) {
+          this.childNodes[i].nextSibling = this.childNodes[i + 1] || null;
+        }
+        return child;
+      },
+      appendChild(child) {
+        return this.insertBefore(child, null);
+      }
+    };
+    for (const c of children) el.appendChild(c);
+    return el;
+  }
+
+  const makeText = (text) => ({ nodeType: 3, textContent: text, parentNode: null, nextSibling: null });
+  const makeBr = () => makeEl('br');
+
+  // 顶部导航 <table>（带背景与 <select> 表单）
+  const topSelect = makeEl('select', [makeEl('option', [makeText('第一章')])]);
+  const topForm = makeEl('form', [topSelect]);
+  const topTable = makeEl('table', [
+    makeEl('tr', [makeEl('td', [topForm])])
+  ], { attributes: { bgcolor: '#eee' } });
+
+  // <center> 标题与作者
+  const centerTitle = makeEl('center', [
+    makeEl('font', [makeText('示範文章標題\n作者：測試')], { attributes: { size: '5' } })
+  ]);
+
+  // 唯一一个 300+ 字的 <p><font>...<br><br>...</font></p>
+  const p1 = '第一段：這是早期 Microsoft FrontPage 靜態網頁的經典結構，整篇正文只有一個段落標籤與一個字型標籤，內部以雙重換行符號來分隔段落。'.repeat(2);
+  const p2 = '第二段：頁面沒有語意化的 article 或 main 標籤，頂部有一個帶下拉選單的排版表格，中間是置中的標題與作者資訊，底部只有兩個導覽連結。'.repeat(2);
+  const p3 = '第三段：透過先確保 body 主容器勝出、完整提取單一長段落並交給 normalizeFlatBlocks 穿透 font 拆段，即可正確呈現多個獨立閱讀段落。'.repeat(2);
+
+  const fontBody = makeEl('font', [
+    makeText(p1), makeBr(), makeBr(),
+    makeText(p2), makeBr(), makeBr(),
+    makeText(p3),
+  ], { attributes: { face: '標楷體' } });
+  const singleP = makeEl('p', [makeText('\n'), fontBody, makeText('\n')]);
+
+  // 底部 2 个链接
+  const footerLink1 = makeEl('a', [makeText('上一頁')], { attributes: { href: 'prev.htm' } });
+  const footerLink2 = makeEl('a', [makeText('下一頁')], { attributes: { href: 'next.htm' } });
+
+  const body = makeEl('body', [topTable, centerTitle, singleP, footerLink1, footerLink2]);
+  const restorations = [];
+
+  const ctx = vm.createContext({
+    _normalizedRestorations: restorations,
+    document: {
+      body,
+      querySelector(sel) { return body.querySelector(sel); },
+      querySelectorAll(sel) { return body.querySelectorAll(sel); },
+      createElement(tag) { return makeEl(tag); },
+    }
+  });
+
+  vm.runInContext(
+    `${findMainFn[0]}\n${meaningfulImgFn[0]}\n${extractFn[0]}\n${normalizeFn}`,
+    ctx
+  );
+
+  const mainContainer = vm.runInContext('findMainContainer()', ctx);
+  assert.equal(mainContainer, body, 'findMainContainer must select <body> as main container');
+
+  ctx._main = mainContainer;
+  const extracted = vm.runInContext('extractBlocks(_main)', ctx);
+  assert.ok(extracted.length >= 1, `rawBlocks after extract should be >= 1, got ${extracted.length}`);
+  assert.ok(extracted.includes(singleP), 'single long <p> must be preserved in rawBlocks after extract');
+
+  ctx._extracted = extracted;
+  const normalized = vm.runInContext('normalizeFlatBlocks(_extracted)', ctx);
+  assert.ok(normalized.length >= 3, `rawBlocks after normalize should be >= 3, got ${normalized.length}`);
+  const normTexts = normalized.map(n => n.textContent);
+  assert.ok(normTexts.includes(p1) && normTexts.includes(p2) && normTexts.includes(p3), 'all 3 paragraphs should be extracted');
+});
+
+// ==================== 测试 17: 过滤顶部背景更换 <select> 表格与计数器噪音 ====================
+test('extractBlocks: skips top <table> with <select> (背景更換/本計數器) and counter <p>/<td> noise', () => {
+  const meaningfulImgFn = reader.match(/function isMeaningfulImage\(img\)[\s\S]+?\n  \}/);
+  const extractFn = reader.match(/function extractBlocks\(container\)[\s\S]+?\n  \}/);
+  assert.ok(meaningfulImgFn && extractFn, 'isMeaningfulImage and extractBlocks must exist');
+
+  function makeEl(tag, children = [], opts = {}) {
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      children: [],
+      childNodes: [],
+      parentNode: null,
+      offsetParent: opts.offsetParent === undefined ? {} : opts.offsetParent,
+      attributes: opts.attributes || {},
+      get textContent() { return this.childNodes.map(c => c.textContent || '').join(''); },
+      get innerText() { return this.textContent; },
+      getAttribute(k) { return this.attributes[k] ?? null; },
+      closest(sel) {
+        let cur = this;
+        const selectors = sel.split(',').map(s => s.trim().toLowerCase());
+        while (cur && cur.nodeType === 1) {
+          for (const s of selectors) {
+            if (s.startsWith('.') || s.startsWith('#')) continue;
+            if (cur.tagName.toLowerCase() === s) return cur;
+          }
+          cur = cur.parentNode;
+        }
+        return null;
+      },
+      contains(target) {
+        let cur = target;
+        while (cur) {
+          if (cur === this) return true;
+          cur = cur.parentNode;
+        }
+        return false;
+      },
+      querySelector(sel) { return this.querySelectorAll(sel)[0] || null; },
+      querySelectorAll(sel) {
+        const allowed = new Set(sel.split(',').map(s => s.trim().toUpperCase()).filter(Boolean));
+        const out = [];
+        const walk = (n) => {
+          for (const c of n.childNodes) {
+            if (c.nodeType !== 1) continue;
+            if (allowed.has(c.tagName)) out.push(c);
+            walk(c);
+          }
+        };
+        walk(this);
+        return out;
+      },
+      appendChild(child) {
+        child.parentNode = this;
+        this.childNodes.push(child);
+        this.children = this.childNodes.filter(c => c.nodeType === 1);
+        return child;
+      }
+    };
+    for (const c of children) el.appendChild(c);
+    return el;
+  }
+  const makeText = (text) => ({ nodeType: 3, textContent: text, parentNode: null });
+
+  // 模拟顶部「背景更換」+「本計數器」交互表格（含 20 个以上 <option>，总 textContent > 250 字）
+  const bgOptions = Array.from({ length: 20 }, (_, i) =>
+    makeEl('option', [makeText(`背景顏色選項樣式編號 ${String(i + 1).padStart(2, '0')} 預覽`)])
+  );
+  const topControlTable = makeEl('table', [
+    makeEl('tr', [
+      makeEl('td', [
+        makeText('背景更換：'),
+        makeEl('select', bgOptions)
+      ]),
+      makeEl('td', [
+        makeText('本計數器由 2026.05.10 起統計：'),
+        makeEl('img', [], { attributes: { src: 'counter.gif', width: '16', height: '16' } })
+      ])
+    ])
+  ]);
+  assert.ok(topControlTable.textContent.length > 250, `expected raw table text > 250 chars, got ${topControlTable.textContent.length}`);
+
+  // 模拟独立计数器段落
+  const counterP = makeEl('p', [
+    makeText('本計數器累計瀏覽 '),
+    makeEl('img', [], { attributes: { src: 'hit.gif', width: '15', height: '15' } })
+  ]);
+
+  // 模拟真正正文段落
+  const articleP = makeEl('p', [makeText('這是正文段落內容，應被正常保留進 rawBlocks 中。')]);
+
+  const body = makeEl('body', [topControlTable, counterP, articleP]);
+  const ctx = vm.createContext({ document: { body } });
+  vm.runInContext(`${meaningfulImgFn[0]}\n${extractFn[0]}`, ctx);
+
+  ctx._body = body;
+  const blocks = vm.runInContext('extractBlocks(_body)', ctx);
+
+  assert.ok(!blocks.includes(topControlTable), 'top control table with <select> should be filtered out');
+  assert.ok(!blocks.includes(counterP), 'counter <p> with small image should be filtered out');
+  assert.ok(blocks.includes(articleP), 'real article <p> must be kept in rawBlocks');
+});
+
+// ==================== 测试 18: 暗色主题覆盖 <font color> 与 style="color" ====================
+test('theme CSS overrides hardcoded font[color] and [style*="color"] with var(--text) while preserving accent links', () => {
+  const fontOverrideRe = /\.card font\[color\],\s*\.card \[style\*="color"\],\s*\.scroll-card font\[color\],\s*\.scroll-card \[style\*="color"\]\s*\{[^}]*color:\s*var\(--text\)\s*!important;/;
+  assert.ok(fontOverrideRe.test(reader), 'card/scroll-card CSS must force color: var(--text) !important on font[color] and [style*="color"]');
+
+  const linkOverrideRe = /\.card a,\s*\.card a font\[color\],\s*\.card a \[style\*="color"\],\s*\.scroll-card a,\s*\.scroll-card a font\[color\],\s*\.scroll-card a \[style\*="color"\]\s*\{[^}]*color:\s*var\(--accent\)\s*!important;/;
+  assert.ok(linkOverrideRe.test(reader), 'card/scroll-card CSS must preserve color: var(--accent) !important on links and nested font/style colors');
+});

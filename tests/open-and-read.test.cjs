@@ -134,12 +134,12 @@ test('history.js sends OPEN_AND_READ message on continue button click', () => {
 });
 
 // 测试 9: 版本号更新
-test('version is updated to 2.1.2', () => {
+test('version is updated to 2.1.3', () => {
   const manifest = JSON.parse(readFileSync('manifest.json', 'utf8'));
-  assert.equal(manifest.version, '2.1.2', 'manifest.json version should be 2.1.2');
+  assert.equal(manifest.version, '2.1.3', 'manifest.json version should be 2.1.3');
   
   const popupHtml = readFileSync('popup.html', 'utf8');
-  assert.ok(popupHtml.includes('v2.1.2'), 'popup.html should show v2.1.2');
+  assert.ok(popupHtml.includes('v2.1.3'), 'popup.html should show v2.1.3');
 });
 
 // 测试 10: CHANGELOG.md 包含 2.1.2、2.1.1、2.1.0 与 2.0.0 条目

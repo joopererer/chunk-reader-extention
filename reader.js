@@ -560,19 +560,29 @@
 
   // ==================== 2. 正文定位与图文/表格智能分块 ====================
   function findMainContainer() {
+    const EXCLUDE_SELECTOR = 'nav, header, footer, aside, form, .comment, .comments, #chunk-reader-root';
+    const getText = (el) => (el?.innerText || el?.textContent || '').trim();
+    const scoreDirectParagraphs = (el) => {
+      if (!el || !el.querySelectorAll) return 0;
+      return Array.from(el.querySelectorAll(':scope > p'))
+        .filter(p => p.offsetParent !== null && !p.closest?.(EXCLUDE_SELECTOR))
+        .reduce((sum, p) => sum + getText(p).length, 0);
+    };
+
     const selectors = [
       'article', 'main', '[role="main"]',
       '.post-content', '.article-content', '.entry-content', '.markdown-body', '#content'
     ];
     for (const sel of selectors) {
       const el = document.querySelector(sel);
-      if (el && el.innerText.trim().length > 260) return el;
+      if (el && getText(el).length > 260) return el;
     }
+
     let bestEl = document.body;
-    let maxScore = 0;
+    let maxScore = scoreDirectParagraphs(document.body);
     document.querySelectorAll('div, section').forEach(el => {
-      const pLen = Array.from(el.querySelectorAll(':scope > p'))
-        .reduce((sum, p) => sum + p.innerText.trim().length, 0);
+      if (el.offsetParent === null || el.closest?.(EXCLUDE_SELECTOR)) return;
+      const pLen = scoreDirectParagraphs(el);
       if (pLen > maxScore) {
         maxScore = pLen;
         bestEl = el;
@@ -589,28 +599,87 @@
   }
 
   function extractBlocks(container) {
-    return Array.from(
+    if (!container || !container.querySelectorAll) return [];
+    const EXCLUDE_SELECTOR = 'nav, header, footer, aside, form, .comment, .comments, #chunk-reader-root';
+    const FORM_CONTROL_SELECTOR = 'select, input, button, textarea';
+    const COUNTER_NOISE_RE = /計數器|计数器|counter/i;
+    const getText = (el) => (el?.innerText || el?.textContent || '').trim();
+    const getNonControlTextLen = (el) => {
+      const total = getText(el).length;
+      if (!el?.querySelectorAll) return total;
+      const controls = Array.from(el.querySelectorAll('select, option, button, textarea'));
+      let controlTextLen = 0;
+      for (const c of controls) {
+        if (controls.some(other => other !== c && other.contains?.(c))) continue;
+        controlTextLen += getText(c).length;
+      }
+      return Math.max(0, total - controlTextLen);
+    };
+    const isNoiseControlContainer = (el) => {
+      const tag = (el.tagName || '').toUpperCase();
+      const text = getText(el);
+      if (tag === 'TABLE') {
+        if (el.querySelector?.(FORM_CONTROL_SELECTOR)) {
+          const effectiveLen = getNonControlTextLen(el);
+          const hasLongP = Array.from(el.querySelectorAll?.('p') || [])
+            .some(p => getNonControlTextLen(p) >= 120);
+          if (effectiveLen < 200 || !hasLongP) return true;
+        }
+      }
+      if (tag === 'P' || tag === 'TD') {
+        if (
+          getNonControlTextLen(el) < 120 &&
+          COUNTER_NOISE_RE.test(text) &&
+          el.querySelector?.(`img, form, ${FORM_CONTROL_SELECTOR}`)
+        ) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const blocks = Array.from(
       container.querySelectorAll('h1, h2, h3, h4, p, li, blockquote, pre, table, figure, img')
     ).filter(el => {
       if (el.offsetParent === null) return false;
-      if (el.closest('nav, header, footer, aside, .comment, .comments, #chunk-reader-root')) return false;
-      if (el.tagName === 'P' && el.closest('li, blockquote, table, figure')) return false;
-      if (el.tagName === 'IMG' && el.closest('figure, table')) return false;
-      if (el.tagName === 'LI' && el.querySelector('ul, ol')) {
+      if (el.closest?.(EXCLUDE_SELECTOR)) return false;
+      if (isNoiseControlContainer(el)) return false;
+      const tag = (el.tagName || '').toUpperCase();
+      if (tag === 'P' && el.closest?.('li, blockquote, table, figure')) return false;
+      if (tag === 'IMG' && el.closest?.('figure, table')) return false;
+      if (tag === 'LI' && el.querySelector?.('ul, ol')) {
         const clone = el.cloneNode(true);
         clone.querySelectorAll('ul, ol').forEach(sub => sub.remove());
-        return clone.innerText.trim().length > 0;
+        return getText(clone).length > 0;
       }
-      if (el.tagName === 'IMG') return isMeaningfulImage(el);
-      if (el.tagName === 'FIGURE') {
-        const img = el.querySelector('img');
-        return img ? isMeaningfulImage(img) : el.innerText.trim().length > 0;
+      if (tag === 'IMG') return isMeaningfulImage(el);
+      if (tag === 'FIGURE') {
+        const img = el.querySelector?.('img');
+        return img ? isMeaningfulImage(img) : getText(el).length > 0;
       }
-      if (el.tagName === 'TABLE') {
-        return el.querySelectorAll('tr').length > 0;
+      if (tag === 'TABLE') {
+        return el.querySelectorAll?.('tr').length > 0;
       }
-      return el.innerText.trim().length > 0;
+      return getText(el).length > 0;
     });
+
+    if (blocks.length > 0) return blocks;
+
+    // 兜底：当主提取为空（如早期 FrontPage/论坛整篇正文包在单个 <p>/<div>/<td>/<pre> 中）时，
+    // 保留所有长度 >= 120 且非导航/表单的候选文本块，交给 normalizeFlatBlocks 拆段
+    const MIN_FALLBACK_LEN = 120;
+    const candidates = Array.from(
+      container.querySelectorAll('p, div, td, pre, blockquote')
+    ).filter(el => {
+      if (el.offsetParent === null) return false;
+      if (el.closest?.(EXCLUDE_SELECTOR)) return false;
+      if (isNoiseControlContainer(el)) return false;
+      return getText(el).length >= MIN_FALLBACK_LEN;
+    });
+    if (candidates.length > 0) {
+      return candidates.filter(el => !candidates.some(other => other !== el && el.contains?.(other)));
+    }
+    return getText(container).length >= MIN_FALLBACK_LEN ? [container] : [];
   }
 
   // ==================== 2.9 超长单节点拆段预处理 ====================
@@ -712,9 +781,36 @@
         const textLen = text.length;
 
         if (textLen > BR_THRESHOLD) {
+          // 穿透单一纯排版内联包裹层（如 FrontPage 常见的 <p><font>…<br><br>…</font></p>）
+          const INLINE_WRAPPERS = new Set(['FONT', 'SPAN', 'B', 'STRONG', 'EM', 'I', 'U']);
+          let scanNode = node;
+          let unwrapDepth = 0;
+          const MAX_UNWRAP_DEPTH = 8;
+          while (scanNode && unwrapDepth < MAX_UNWRAP_DEPTH) {
+            const rawChildren = scanNode.childNodes || [];
+            const meaningful = [];
+            for (let i = 0; i < rawChildren.length && i < MAX_CHILD_SCAN; i++) {
+              const c = rawChildren[i];
+              if (!c) continue;
+              if (c.nodeType === 3 && !(c.textContent || '').trim()) continue;
+              meaningful.push(c);
+              if (meaningful.length > 1) break;
+            }
+            if (
+              meaningful.length === 1 &&
+              meaningful[0].nodeType === 1 &&
+              INLINE_WRAPPERS.has((meaningful[0].tagName || '').toUpperCase())
+            ) {
+              scanNode = meaningful[0];
+              unwrapDepth++;
+              continue;
+            }
+            break;
+          }
+
           // 直接遍历 childNodes（不创建中间数组），仅扫描前 MAX_CHILD_SCAN 个节点
           // 仅在连续 ≥2 个 <br> 时才分段，单 <br> 的文本累积到同一段落
-          const children = node.childNodes || [];
+          const children = scanNode.childNodes || [];
           const limit = Math.min(children.length, MAX_CHILD_SCAN);
 
           const fragments = [];
@@ -2671,6 +2767,15 @@
       .card th, .scroll-card th {
         background: var(--quote-bg);
         font-weight: 600;
+      }
+      /* 覆盖早期网页硬编码的 <font color="#000000"> 与内联 style="color: ..."，确保暗色主题可读 */
+      .card font[color], .card [style*="color"],
+      .scroll-card font[color], .scroll-card [style*="color"] {
+        color: var(--text) !important;
+      }
+      .card a, .card a font[color], .card a [style*="color"],
+      .scroll-card a, .scroll-card a font[color], .scroll-card a [style*="color"] {
+        color: var(--accent) !important;
       }
 
       .bottom-bar {
